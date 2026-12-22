@@ -1,7 +1,7 @@
 {
-  "versionCode": 149,
-  "versionName": "2.58\n\nNouveau look : gris carbone et or par défaut, huit couleurs au choix dans Réglages\nIcônes pleines dans des ronds, plus grandes\nAccueil : jauges de la batterie, du soleil et de la synchronisation ; tableau de bord en tuiles\nBarre du haut : bouton clair / sombre\nBarre du bas : page active en pastille, SOS et Accueil de même taille\nAccès directs proposés par ordre alphabétique",
-  "version": "2.58",
-  "notes": "Nouveau look : gris carbone et or par défaut, huit couleurs au choix dans Réglages\nIcônes pleines dans des ronds, plus grandes\nAccueil : jauges de la batterie, du soleil et de la synchronisation ; tableau de bord en tuiles\nBarre du haut : bouton clair / sombre\nBarre du bas : page active en pastille, SOS et Accueil de même taille\nAccès directs proposés par ordre alphabétique",
-  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.58/offline-2.58.apk"
+  "versionCode": 163,
+  "versionName": "2.59\n\nTout télécharger avant une coupure : cartes, langues et outils en une fois, même écran éteint\nNouveau look partout, dix-sept couleurs et cinq fonds au choix\nAccueil aéré, Veille nationale sur l'écran de droite\nStock : provisions, dates limites, rappels\nCiel : signes du zodiaque et Étoile Polaire\nBoussole : cadran tournant, précision du cap\nMétéo : température ressentie\nWi-Fi seulement : réglage pour les cartes et les langues\nFiches : partager, imprimer\nVotre avis : Réglages › À propos",
+  "version": "2.59",
+  "notes": "Tout télécharger avant une coupure : cartes, langues et outils en une fois, même écran éteint\nNouveau look partout, dix-sept couleurs et cinq fonds au choix\nAccueil aéré, Veille nationale sur l'écran de droite\nStock : provisions, dates limites, rappels\nCiel : signes du zodiaque et Étoile Polaire\nBoussole : cadran tournant, précision du cap\nMétéo : température ressentie\nWi-Fi seulement : réglage pour les cartes et les langues\nFiches : partager, imprimer\nVotre avis : Réglages › À propos",
+  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.59/offline-2.59.apk"
 }
