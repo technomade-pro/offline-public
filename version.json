@@ -1,7 +1,7 @@
 {
-  "versionCode": 163,
-  "versionName": "2.59\n\nTout télécharger avant une coupure : cartes, langues et outils en une fois, même écran éteint\nNouveau look partout, dix-sept couleurs et cinq fonds au choix\nAccueil aéré, Veille nationale sur l'écran de droite\nStock : provisions, dates limites, rappels\nCiel : signes du zodiaque et Étoile Polaire\nBoussole : cadran tournant, précision du cap\nMétéo : température ressentie\nWi-Fi seulement : réglage pour les cartes et les langues\nFiches : partager, imprimer\nVotre avis : Réglages › À propos",
-  "version": "2.59",
-  "notes": "Tout télécharger avant une coupure : cartes, langues et outils en une fois, même écran éteint\nNouveau look partout, dix-sept couleurs et cinq fonds au choix\nAccueil aéré, Veille nationale sur l'écran de droite\nStock : provisions, dates limites, rappels\nCiel : signes du zodiaque et Étoile Polaire\nBoussole : cadran tournant, précision du cap\nMétéo : température ressentie\nWi-Fi seulement : réglage pour les cartes et les langues\nFiches : partager, imprimer\nVotre avis : Réglages › À propos",
-  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.59/offline-2.59.apk"
+  "versionCode": 166,
+  "versionName": "2.60\n\nOffline en anglais : écrans, fiches, encyclopédies, mode d'emploi, notifications\nLangue du téléphone suivie par défaut, au choix dans Réglages\nAvertissement médical : textes à titre informatif, non relus par un soignant ; consultez un médecin\nFiches de survie et de santé : corrections, avec sources\nRestrictions d'eau : consignes entières\nRappels alimentaires : nom du produit et marque\nCiel : les 88 constellations s'allument quand on les vise\nApplications conseillées : Staying Alive",
+  "version": "2.60",
+  "notes": "Offline en anglais : écrans, fiches, encyclopédies, mode d'emploi, notifications\nLangue du téléphone suivie par défaut, au choix dans Réglages\nAvertissement médical : textes à titre informatif, non relus par un soignant ; consultez un médecin\nFiches de survie et de santé : corrections, avec sources\nRestrictions d'eau : consignes entières\nRappels alimentaires : nom du produit et marque\nCiel : les 88 constellations s'allument quand on les vise\nApplications conseillées : Staying Alive",
+  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.60/offline-2.60.apk"
 }
