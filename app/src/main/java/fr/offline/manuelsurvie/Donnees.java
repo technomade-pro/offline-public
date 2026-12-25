@@ -109,7 +109,7 @@ final class Donnees {
             for (String p : new String[] { "app.comaps.fdroid", "app.comaps", "app.comaps.google", "app.organicmaps" }) {
                 try { pm.getPackageInfo(p, 0); view.setPackage(p); break; } catch (Exception ignored) { }
             }
-            android.content.Intent go = view.getPackage() != null ? view : android.content.Intent.createChooser(view, "Ouvrir les points");
+            android.content.Intent go = view.getPackage() != null ? view : android.content.Intent.createChooser(view, Langue.t(activity, "Ouvrir les points", "Open the points"));
             activity.runOnUiThread(() -> { try { activity.startActivity(go); } catch (Exception ignored) { } });
         } catch (Exception ignored) { }
     }

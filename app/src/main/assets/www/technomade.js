@@ -10,7 +10,7 @@ const TECHNO_GITHUB = 'https://github.com/technomade-pro/offline-public/issues/n
 // Sans compte connecté, GitHub renvoie vers sa page de connexion avec cette adresse encodée une seconde fois :
 // au-delà d'environ 6 500 caractères, elle échoue ou perd le texte (essais du 22/12/2026).
 const TECHNO_GITHUB_MAX = 6000;
-const TECHNO_TYPES = [['probleme', 'Problème'], ['idee', 'Idée'], ['autre', 'Autre']];
+const TECHNO_TYPES = [['probleme', t('Problème')], ['idee', t('Idée')], ['autre', t('Autre')]];
 
 // Brouillon gardé sur le téléphone, exclu de la sauvegarde (BACKUP_SKIP, app.js).
 const technoAvis = () => { const a = store.get('avisBrouillon', null) || {}; return { type: TECHNO_TYPES.some(([k]) => k === a.type) ? a.type : 'probleme', texte: String(a.texte || '') }; };
@@ -23,15 +23,15 @@ const technoMailUrl = m => `mailto:${TECHNO_MAIL}?subject=${encodeURIComponent(m
 const technoGithubUrl = m => `${TECHNO_GITHUB}?title=${encodeURIComponent(m.objet)}&body=${encodeURIComponent(m.corps)}`;
 function technoCopier(m) {
   if (window.Offline) Offline.copy(m.corps); else navigator.clipboard?.writeText(m.corps);
-  toast('Message copié', true);
+  toast(t('Message copié'), true);
 }
 function technoGithub(m) {
   const url = technoGithubUrl(m);
   if (encodeURIComponent(url).length > TECHNO_GITHUB_MAX) {
-    uiConfirm('Message trop long pour GitHub', 'Raccourcissez-le, ou copiez-le pour le coller vous-même sur GitHub.', 'Copier', () => technoCopier(m));
+    uiConfirm(t('Message trop long pour GitHub'), t('Raccourcissez-le, ou copiez-le pour le coller vous-même sur GitHub.'), t('Copier'), () => technoCopier(m));
     return;
   }
-  uiConfirm('Publier sur GitHub ?', 'Votre message sera visible par tout le monde. N’y mettez ni nom, ni adresse, ni position. GitHub s’ouvre dans votre navigateur avec ce texte : rien n’est publié avant votre validation.', 'Ouvrir GitHub',
+  uiConfirm(t('Publier sur GitHub ?'), t('Votre message sera visible par tout le monde. N’y mettez ni nom, ni adresse, ni position. GitHub s’ouvre dans votre navigateur avec ce texte : rien n’est publié avant votre validation.'), t('Ouvrir GitHub'),
     () => { if (window.Device) Device.openUrl(url); else window.open(url, '_blank', 'noopener'); });
 }
 // Ligne GitHub selon le réseau (onNet, app.js) : le texte saisi n'est pas touché.
@@ -39,29 +39,29 @@ function technoReseau(on) {
   const b = $('[data-avis="github"]');
   if (!b) return;
   b.disabled = !on;
-  b.querySelector('small').textContent = on ? 'Message public, compte GitHub nécessaire' : 'Internet nécessaire';
+  b.querySelector('small').textContent = on ? t('Message public, compte GitHub nécessaire') : t('Internet nécessaire');
 }
 // Aucune application e-mail (MainActivity.java).
-window.onMailAbsent = () => toast('Aucune application e-mail : copiez le message');
+window.onMailAbsent = () => toast(t('Aucune application e-mail : copiez le message'));
 
 function renderTechnomade() {
   const a = technoAvis(), version = versionTxt();
   renderPage('Technomade', `<div class="notes settings techno">
-    <h2 class="set-h">Votre avis</h2>
-    <div class="avis">${uiSeg('Type de message', TECHNO_TYPES, a.type, 'avistype')}
-      <textarea id="avist" rows="6" maxlength="2000" aria-label="Votre message" placeholder="Votre message"></textarea>
-      ${listRow({ title: 'Joint au message', val: `Offline ${version}`.trim() })}</div>
+    <h2 class="set-h">${t('Votre avis')}</h2>
+    <div class="avis">${uiSeg(t('Type de message'), TECHNO_TYPES, a.type, 'avistype')}
+      <textarea id="avist" rows="6" maxlength="2000" aria-label="${t('Votre message')}" placeholder="${t('Votre message')}"></textarea>
+      ${listRow({ title: t('Joint au message'), val: `Offline ${version}`.trim() })}</div>
     <div class="plist">
-      ${listRow({ title: 'Envoyer par e-mail', sub: TECHNO_MAIL, ic: 'l-mail', data: { avis: 'mail' } })}
-      ${listRow({ title: 'Publier sur GitHub', sub: ' ', ic: 'github', data: { avis: 'github' } })}
-      ${listRow({ title: 'Copier le message', ic: 'copy', data: { avis: 'copier' }, chev: false })}</div>
-    <h2 class="set-h">Crédits</h2>
+      ${listRow({ title: t('Envoyer par e-mail'), sub: TECHNO_MAIL, ic: 'l-mail', data: { avis: 'mail' } })}
+      ${listRow({ title: t('Publier sur GitHub'), sub: ' ', ic: 'github', data: { avis: 'github' } })}
+      ${listRow({ title: t('Copier le message'), ic: 'copy', data: { avis: 'copier' }, chev: false })}</div>
+    <h2 class="set-h">${t('Crédits')}</h2>
     <div class="plist">
-      ${listRow({ title: 'Offline est créé par Technomade', sub: version ? `Version ${version}` : '', ic: 'info' })}
-      ${listRow({ title: 'Origine du contenu', sub: 'Survival Manual, de ligi et ses contributeurs', ic: 'book', href: '#/c/Credits?s=Origine' })}
-      ${listRow({ title: 'Sources et licences', sub: 'Données, cartes, icônes, GNU GPL version 3', ic: 'layers', href: '#/c/Credits' })}</div>
+      ${listRow({ title: t('Offline est créé par Technomade'), sub: version ? `${t('Version')} ${version}` : '', ic: 'info' })}
+      ${listRow({ title: t('Origine du contenu'), sub: t('Survival Manual, de ligi et ses contributeurs'), ic: 'book', href: '#/c/Credits?s=Origine' })}
+      ${listRow({ title: t('Sources et licences'), sub: t('Données, cartes, icônes, GNU GPL version 3'), ic: 'layers', href: '#/c/Credits' })}</div>
     <h2 class="set-h">Technomade</h2>
-    <div class="plist">${listRow({ title: 'Annonces', ic: 'bell', href: '#/annonces' })}</div></div>`);
+    <div class="plist">${listRow({ title: t('Annonces'), ic: 'bell', href: '#/annonces' })}</div></div>`);
   const zone = $('#avist'), types = [...document.querySelectorAll('[data-avistype]')];
   const garder = () => store.set('avisBrouillon', { type: types.find(b => b.classList.contains('on')).dataset.avistype, texte: zone.value });
   zone.value = a.texte;
@@ -73,7 +73,7 @@ function renderTechnomade() {
   const agir = { mail: m => { location.href = technoMailUrl(m); }, github: technoGithub, copier: technoCopier };
   document.querySelectorAll('[data-avis]').forEach(b => b.onclick = () => {
     const m = technoMessage();
-    if (m.vide) return toast('Écrivez d’abord votre message');
+    if (m.vide) return toast(t('Écrivez d’abord votre message'));
     agir[b.dataset.avis](m);
   });
   technoReseau(window.Maint ? Maint.online() : navigator.onLine);

@@ -85,4 +85,12 @@ Les icônes proviennent de [Remix Icon](https://remixicon.com/) 4.5.0, © Remix 
 
 Ce manuel est un document d'information. Il ne remplace ni une formation aux premiers secours, ni l'avis d'un médecin, ni les consignes des autorités. En cas d'urgence, appelez le **112**.
 
+## Avertissement médical
+
+Les informations d'Offline sont fournies à titre informatif uniquement. Elles n'ont pas été relues par un professionnel de santé. Elles ne remplacent ni un avis médical, ni un diagnostic, ni un traitement.
+
+Consultez toujours un médecin. En cas d'urgence, appelez le 15 ou le 112.
+
+Vous utilisez ces informations sous votre propre responsabilité. Dans les limites prévues par la loi, l'éditeur d'Offline ne pourra en aucun cas être tenu responsable des conséquences de leur utilisation.
+
 Version {{VERSION}}

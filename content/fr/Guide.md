@@ -102,6 +102,8 @@ L'onglet de la page affichée est mis en évidence. Passer d'un onglet à l'autr
 
 L'engrenage de l'accueil ouvre les **Réglages** : le **thème**, la **couleur**, le **fond**, la **lisibilité**, la **police**, puis, sous **Données**, **Synchroniser au démarrage**, **Wi-Fi seulement**, **Sauvegarde automatique** et **Notifications** : l'interrupteur agit tout de suite, un appui sur le nom ouvre la page de détail. Dessous : **Tout télécharger**, **Synchronisation**, **Historique des notifications**, **Modifier l'accueil**, **Tableau de bord**, **Applications conseillées**, **Partager l'application**, **Mode d'emploi** et **À propos**, avec la version d'Offline installée.
 
+**Langue** : **Auto** suit la langue du téléphone (français sur un téléphone en français, anglais pour toute autre langue) ; **Français** et **English** l'imposent, notifications comprises. Le raccourci **Urgence** de l'icône suit toujours la langue du téléphone. Dessous, **Avertissement complet** ouvre l'avertissement médical des [Crédits](Credits).
+
 **Thème** :
 - **Clair** : fond blanc et texte gris, barres du haut et du bas foncées, le plus lisible en plein soleil ;
 - **Sombre** : fond gris foncé, qui économise la batterie sur les écrans OLED ;
@@ -180,6 +182,8 @@ Dans chaque niveau, sous les chapitres, des boutons ouvrent les **outils qui ser
 **Santé** (appelée « encyclopédie médicale » jusqu'à la version 1.86) reprend des articles de Wikipédia, rangés par catégories. Dans Survie, les mots qui ont une fiche dans Santé ou Autonomie sont des liens : un appui ouvre la fiche.
 
 En tête de chaque fiche, un encadré rappelle qu'elle **ne remplace pas un avis médical**, avec la date de la version de Wikipédia reprise (**Mise à jour le**). Une fiche relue et vérifiée à part indique aussi **Relue le**.
+
+**Avertissement médical** : les informations d'Offline sont fournies à titre informatif uniquement, n'ont pas été relues par un professionnel de santé et ne remplacent pas un avis médical. Consultez un médecin ; en cas d'urgence, appelez le 15 ou le 112. Une fenêtre le rappelle à la première page médicale ouverte après chaque lancement (Santé, Soigner en milieu isolé, termes médicaux, Médicaments), jamais sur Urgence ni sur une page ouverte depuis Urgence. Le texte entier est dans les [Crédits](Credits).
 
 Elle comprend aussi la catégorie **Médicaments et soins**, avec les médicaments courants de l'armoire familiale (aspirine, antidiarrhéiques, antihistaminique, salbutamol, adrénaline, insuline, anticoagulants…), une catégorie **Situations particulières** (accouchement, carie dentaire) et une catégorie **Médecines douces et remèdes traditionnels** (phytothérapie, homéopathie, aromathérapie, plantes comme la camomille, le thym, l'arnica ou le millepertuis). Ces remèdes relèvent de l'usage traditionnel : leur effet n'est pas établi comme celui d'un médicament, et certains ont des dangers réels (le millepertuis annule l'effet de la pilule et de nombreux traitements ; l'arnica ne s'avale pas).
 
@@ -508,8 +512,8 @@ Une carte du ciel en plein écran, qui suit le téléphone : pointez-le vers le 
 - **Repères** : horizon, points cardinaux, cercles de hauteur (30° et 60°). En haut, la direction visée et sa hauteur au-dessus de l'horizon.
 - **Soleil et lune** : à leur place, avec la course du soleil dans la journée (un point par heure) et celle de la lune en pointillés. Un astre hors du cadre est signalé au bord, du côté où tourner le téléphone.
 - **Étoiles** : environ 2 800, celles qu'on voit à l'œil nu loin des villes, plus grosses quand elles sont plus brillantes, avec leur couleur ; les plus connues sont nommées.
-- **Constellations** : les 88, avec leurs tracés et leurs noms.
-- **Zodiaque** : les 12 constellations du zodiaque portent leur symbole (♈ Bélier, ♉ Taureau…). Quand le cercle central passe sur l'une d'elles, elle s'allume en doré : son tracé et son nom.
+- **Constellations** : les 88, avec leurs tracés et leurs noms. Quand le cercle central passe sur l'une d'elles, elle s'allume en doré : son tracé et son nom.
+- **Zodiaque** : les 12 constellations du zodiaque portent leur symbole (♈ Bélier, ♉ Taureau…). Si **Constellations** est décoché, elles seules s'allument.
 - **Planètes** : Mercure, Vénus, Mars, Jupiter et Saturne.
 - **Viser** : un astre placé dans le cercle central affiche son nom et sa hauteur.
 - **Affichage** : le second bouton en haut à droite ouvre la liste de ce qui s'affiche : étoiles, noms des étoiles, constellations, zodiaque, planètes, soleil, lune et repères (cercles de hauteur). Un appui coche ou décoche ; le choix est gardé. L'horizon et les points cardinaux restent toujours.
@@ -940,6 +944,7 @@ Offline s'appuie sur des applications libres ou officielles, à installer **tant
 
 - **CoMaps** : itinéraires hors ligne par les routes et les chemins ;
 - **Premiers Secours** de la Croix-Rouge : gestes de premiers secours, lisibles hors ligne (depuis Google Play) ;
+- **Staying Alive** : carte participative des défibrillateurs, guide des gestes qui sauvent et, après inscription, alerte des volontaires, formés ou non, par les pompiers ou le SAMU quand un arrêt cardiaque survient à proximité (depuis Google Play). **Elle ne remplace pas l'appel au 15, au 18 ou au 112.** L'emplacement des défibrillateurs n'est pas garanti, le GPS en continu en arrière-plan use la batterie, et l'éditeur ne documente pas le fonctionnement hors ligne ;
 - **F-Droid** : magasin d'applications libres, pour les mettre à jour plus tard ;
 - **Librera** : lire les livres EPUB d'Offline (encyclopédies, mode d'emploi) et les PDF, taille du texte réglable, lecture à voix haute, hors ligne ;
 - **LocalSend** : envoyer fichiers et photos aux appareils proches par le Wi-Fi local, sans internet ;

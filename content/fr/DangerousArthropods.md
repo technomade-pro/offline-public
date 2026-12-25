@@ -69,7 +69,7 @@ Espèces du genre _Latrodectus_
 
 **Répartition :** diverses espèces dans le monde entier. Veuve noire aux États-Unis, veuve rouge au Moyen-Orient, veuve brune en Australie.
 
-**REMARQUE :** seules les femelles sont venimeuses. La veuve rouge du Moyen-Orient est la seule araignée connue pour être mortelle pour l'homme.
+**REMARQUE :** seules les femelles sont venimeuses. Les décès par morsure d'araignée sont très rares, mais plusieurs espèces peuvent tuer : les veuves (_Latrodectus_), l'atrax d'Australie et la phoneutria du Brésil. Après une morsure suivie de fortes douleurs, de crampes ou de malaise, appelez les secours. _(Sources : Medical Journal of Australia, 2005 ; Journal of Venomous Animals and Toxins, 2020.)_
 
 * * *
 

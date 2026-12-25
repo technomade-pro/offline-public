@@ -5,11 +5,12 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { codeApp } from './sources-app.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const www = path.join(root, 'app/src/main/assets/www');
 const css = readFileSync(path.join(www, 'style.css'), 'utf8');
-const app = readFileSync(path.join(www, 'app.js'), 'utf8');
+const app = codeApp();
 const carte = readFileSync(path.join(www, 'carte.js'), 'utf8');
 const capDir = path.resolve(root, process.argv[2] || 'docs/refonte/captures/avant');
 const out = [];

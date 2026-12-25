@@ -77,7 +77,7 @@ Pour mieux vous protéger du vent et de la pluie, placez des branchages, votre s
 
 Pour limiter les pertes de chaleur par le sol, mettez une couche isolante, comme des feuilles ou des aiguilles de pin, à l'intérieur.
 
-**REMARQUE :** au repos, vous perdez jusqu'à 80 % de votre chaleur corporelle par le sol.
+**REMARQUE :** couché sur un sol froid, vous perdez beaucoup de chaleur : isolez-vous toujours du sol. _(Sources : International Journal of Emergency Medicine, 2025 ; Resuscitation Council UK, 2025.)_
 
 Pour être moins visible, abaissez la silhouette de l'appentis : attachez les cordes aux arbres à hauteur de genou (et non de taille), avec deux bâtons à hauteur de genou dans les deux œillets centraux (côtés de l'appentis). Puis inclinez le poncho jusqu'au sol en le fixant avec des bâtons pointus, comme plus haut.
 

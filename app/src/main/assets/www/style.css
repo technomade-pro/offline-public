@@ -429,6 +429,7 @@ mark.current { outline: 2px solid var(--primary); }
 .prow > span:first-child { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .prow > small { color: var(--on-surface-var); font-size: 14px; white-space: nowrap; }
 .prow span small { font-size: 13px; color: var(--on-surface-var); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prow.rappel span small:not(.zone) { white-space: normal; }
 .prow .pd { flex: none; display: flex; flex-direction: column; align-items: flex-end; }
 .prow .pd b { color: var(--primary); }
 .prow .pd small { font-size: 12px; color: var(--on-surface-var); }
@@ -2753,6 +2754,14 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .eau-t { padding: 4px 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); font-size: 17px; line-height: 1.55; }
 .eau-t blockquote { border-left-color: var(--lv2-text); }
 @media print { .eau-t, .eau-avis { border: 0; border-left: 2px solid #000; border-radius: 0; background: none; } }
+/* Avertissement médical : fenêtre au texte défilant, bouton toujours visible ; ligne en tête des pages médicales. */
+.modal.avis-m .modal-card { display: flex; flex-direction: column; }
+.avis-t { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.modal.avis-m .actions { flex: none; margin-top: 12px; }
+.modal.avis-m .actions .btn { flex: 1; }
+.avis-l { margin: 0 0 12px; color: var(--on-surface); font-size: 14px; line-height: 1.4; }
+.avis-l a { display: inline-block; padding: 8px 0; }
+.health .avis-l { margin: 0; }
 /* Lignes à ordonner : poignée, icône, libellé, interrupteur (Tableau de bord, accès directs). */
 #content .plist.ordre .ordre-r:has(> .pic) { gap: 12px; min-height: 60px; padding: 4px 14px; }
 #content .plist.ordre .ordre-r:has(> .grip) { padding-left: 2px; }
@@ -2872,6 +2881,13 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .obs-r .lvl-pill { align-self: flex-start; margin-top: 6px; }
 .obs-r span small, .obs-dom .prow > span small { white-space: normal; overflow: visible; }
 .obs-dom .prow > span { overflow-wrap: anywhere; }
+.obs-dom .prow > span small.obs-lignes { white-space: pre-line; }
+.al-fr, .al-auto { display: block; font-size: 13px; line-height: 1.4; color: var(--on-surface-var); }
+.prow span small.al-fr, .prow span small.al-auto { white-space: normal; overflow: visible; }
+.al-auto { margin-top: 4px; }
+.al-auto i { display: block; font-size: 12px; }
+.al-auto[hidden] { display: none; }
+p.al-auto { font-size: 14px; }
 .obs-bar { grid-template-columns: minmax(96px, max-content) minmax(40px, 1fr) max-content; }
 .obs-dom .obs-bars { padding: 14px 16px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
 .obs-dom .obs-days { flex-wrap: wrap; margin-top: 12px; padding-right: 22px; }

@@ -216,7 +216,7 @@ Faites cuire toute la viande à cœur. Pour en être sûr, coupez-la en morceaux
 
 Les poissons et animaux aquatiques sont bien plus contaminés que les animaux terrestres, tout comme les plantes aquatiques, surtout sur les côtes. Ne les mangez qu'en cas d'extrême urgence.
 
-Tous les œufs, même pondus pendant les retombées, sont comestibles. Évitez absolument le lait de tout animal d'une zone de retombées : les animaux absorbent beaucoup de radioactivité par les plantes qu'ils mangent.
+Les œufs rentrés à l'abri avant les retombées sont consommables. Ne mangez pas ceux pondus pendant ou après tant que les autorités ne l'ont pas autorisé. Les aliments emballés ou déjà à l'intérieur sont sûrs : essuyez l'emballage avant de l'ouvrir. _(Sources : OMS ; CDC, 2024.)_ Évitez absolument le lait de tout animal d'une zone de retombées : les animaux absorbent beaucoup de radioactivité par les plantes qu'ils mangent.
 
 **Les plantes**
 

@@ -44,7 +44,7 @@ Ce manuel est fait pour vous guider dans les moments difficiles, mais il peut au
 
 Le contenu s'appuie sur le document FM 3-05.70 de l'armée américaine, adapté au contexte français et européen.
 
-L'application fonctionne entièrement sans réseau : elle n'a même pas la permission d'accéder à internet. Tout le contenu est déjà sur votre téléphone.
+L'application fonctionne sans réseau : tout le contenu est déjà sur votre téléphone. Internet ne sert qu'à quelques fonctions, comme la météo ou les mises à jour ; voir [Crédits](Credits).
 
 Merci à toutes les personnes qui ont rendu ce manuel possible ! Vous en trouverez certaines dans les [crédits](Credits).
 

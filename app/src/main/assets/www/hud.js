@@ -23,79 +23,79 @@ function hudConf() {
   if (!saved) list.sort((a, b) => (HUD_DEFAULT.indexOf(a[0]) + 99) % 99 - (HUD_DEFAULT.indexOf(b[0]) + 99) % 99);
   return list;
 }
-const hudTile = k => HUD_TILES.find(t => t[0] === k);
+const hudTile = k => HUD_TILES.find(x => x[0] === k);
 let hudS = {}, hudTimer = null, hudDraw = 0;
 
 // Valeurs d'une tuile : [valeur, ligne du dessous] ; null quand le téléphone ne peut pas la donner.
 function hudValue(k) {
   const s = hudS, fix = s.lat != null, now = Date.now();
-  const gps = s.perm === false ? 'Position non autorisée' : 'Recherche GPS…';
+  const gps = s.perm === false ? t('Position non autorisée') : t('Recherche GPS…');
   switch (k) {
     case 'cap': {
       if (s.h == null) return ['—', ''];
       const h = s.d != null ? s.h + s.d : s.h;
-      return [`${deg(h)}° ${DIRS[Math.round(deg(h) / 22.5) % 16]}`, s.d != null ? 'géographique' : 'magnétique'];
+      return [`${deg(h)}° ${DIRS[Math.round(deg(h) / 22.5) % 16]}`, s.d != null ? t('géographique') : t('magnétique')];
     }
     case 'alt': return fix && s.alt != null ? [`${Math.round(s.alt)} m`, s.acc != null ? `GPS ± ${Math.round(s.acc)} m` : 'GPS'] : ['—', fix ? '' : gps];
     case 'pos': {
       if (!fix) return ['—', gps];
       const age = Math.round((now - s.t) / 1000);
-      return [`${num(Math.abs(s.lat), 5)} ${s.lat >= 0 ? 'N' : 'S'} · ${num(Math.abs(s.lon), 5)} ${s.lon >= 0 ? 'E' : 'O'}`,
-        [s.acc != null ? `± ${Math.round(s.acc)} m` : '', age >= 10 ? `il y a ${age >= 120 ? Math.round(age / 60) + ' min' : age + ' s'}` : ''].filter(Boolean).join(' · ')];
+      return [`${num(Math.abs(s.lat), 5)} ${s.lat >= 0 ? 'N' : 'S'} · ${num(Math.abs(s.lon), 5)} ${s.lon >= 0 ? 'E' : t('O')}`,
+        [s.acc != null ? `± ${Math.round(s.acc)} m` : '', age >= 10 ? t('il y a {duree}', { duree: age >= 120 ? Math.round(age / 60) + ' min' : age + ' s' }) : ''].filter(Boolean).join(' · ')];
     }
     case 'pres': {
       let b;
       try { b = window.Baro ? JSON.parse(Baro.data()) : null; } catch { b = null; }
       if (!b || !b.has) return null;
-      if (!b.s.length) return ['—', 'Premier relevé'];
+      if (!b.s.length) return ['—', t('Premier relevé')];
       const [tl, pl] = b.s[b.s.length - 1], target = tl - 3 * 3600e3;
-      const past = b.s.filter(([t]) => Math.abs(t - target) <= 30 * 60e3).sort((a, c) => Math.abs(a[0] - target) - Math.abs(c[0] - target))[0];
+      const past = b.s.filter(([at]) => Math.abs(at - target) <= 30 * 60e3).sort((a, c) => Math.abs(a[0] - target) - Math.abs(c[0] - target))[0];
       if (!past) return [`${Math.round(pl)} hPa`, ''];
       const dp = pl - past[1];
-      return [`${Math.round(pl)} hPa`, `${dp >= 0 ? '↗ +' : '↘ −'}${num(Math.abs(dp), 1)} en 3 h`, dp <= -3 ? 'warn' : ''];
+      return [`${Math.round(pl)} hPa`, t('{ecart} en 3 h', { ecart: `${dp >= 0 ? '↗ +' : '↘ −'}${num(Math.abs(dp), 1)}` }), dp <= -3 ? 'warn' : ''];
     }
     case 'soleil': {
       const p = fix ? s : lastFix;
       if (!p) return ['—', gps];
       const today = sunTimes(new Date(), p.lat, p.lon).sun;
-      if (!Array.isArray(today)) return [today === 'up' ? 'Jour polaire' : 'Nuit polaire', ''];
+      if (!Array.isArray(today)) return [today === 'up' ? t('Jour polaire') : t('Nuit polaire'), ''];
       const [lever, coucher] = today;
-      if (now < lever) return [fmtTime(lever), `lever dans ${fmtDur(lever - now)}`];
-      if (now < coucher) return [fmtTime(coucher), `coucher dans ${fmtDur(coucher - now)}`];
+      if (now < lever) return [fmtTime(lever), t('lever dans {duree}', { duree: fmtDur(lever - now) })];
+      if (now < coucher) return [fmtTime(coucher), t('coucher dans {duree}', { duree: fmtDur(coucher - now) })];
       const demain = sunTimes(new Date(now + 864e5), p.lat, p.lon).sun;
-      return Array.isArray(demain) ? [fmtTime(demain[0]), 'lever demain'] : ['—', ''];
+      return Array.isArray(demain) ? [fmtTime(demain[0]), t('lever demain')] : ['—', ''];
     }
-    case 'vit': return s.v != null ? [`${Math.round(s.v * 3.6)} km/h`, s.c != null ? `vers ${DIRS[Math.round(deg(s.c) / 22.5) % 16]}` : ''] : ['—', fix ? 'à l\x27arrêt' : gps];
+    case 'vit': return s.v != null ? [`${Math.round(s.v * 3.6)} km/h`, s.c != null ? t('vers {dir}', { dir: DIRS[Math.round(deg(s.c) / 22.5) % 16] }) : ''] : ['—', fix ? t('à l\x27arrêt') : gps];
     case 'bat': {
       const b = window.Device && Device.battery ? Device.battery() : 0;
-      return b ? [`${Math.abs(b)} %`, b < 0 ? 'en charge' : '', b > 0 && b <= 20 ? 'warn' : ''] : null;
+      return b ? [t('{n} %', { n: Math.abs(b) }), b < 0 ? t('en charge') : '', b > 0 && b <= 20 ? 'warn' : ''] : null;
     }
     case 'sat': {
       const l = satList(s);
       if (!l.length) return ['—', gps];
-      return [`${l.reduce((n, x) => n + x.used, 0)} / ${l.reduce((n, x) => n + x.seen, 0)}`, 'utilisés / captés'];
+      return [`${l.reduce((n, x) => n + x.used, 0)} / ${l.reduce((n, x) => n + x.seen, 0)}`, t('utilisés / captés')];
     }
     case 'pas': {
       let d = {};
       try { d = JSON.parse(window.Steps && Steps.days ? Steps.days() : '{}'); } catch { }
       const n = d[ymd(new Date())] || 0;
-      return [n.toLocaleString('fr-FR'), 'pas'];
+      return [n.toLocaleString(LOCALE), t('pas')];
     }
   }
   return null;
 }
 
 function hudHtml() {
-  const on = hudConf().filter(([, v]) => v).map(([k]) => hudTile(k)).filter(t => hudValue(t[0]));
+  const on = hudConf().filter(([, v]) => v).map(([k]) => hudTile(k)).filter(x => hudValue(x[0]));
   // Une tuile seule sur sa ligne prend toute la largeur.
   let col = 0;
-  const cells = on.map((t, i) => {
-    let wide = !!t[4];
+  const cells = on.map((x, i) => {
+    let wide = !!x[4];
     if (!wide && col === 0 && (!on[i + 1] || on[i + 1][4])) wide = true;
     col = wide ? 0 : (col + 1) % 2;
-    return `<a class="hud-t${wide ? ' w' : ''}" href="${t[3]}" data-k="${t[0]}"><span class="hud-l">${icon(t[1])}${t[2]}</span><b class="hud-v"></b><small class="hud-s"></small></a>`;
+    return `<a class="hud-t${wide ? ' w' : ''}" href="${x[3]}" data-k="${x[0]}"><span class="hud-l">${icon(x[1])}${t(x[2])}</span><b class="hud-v"></b><small class="hud-s"></small></a>`;
   });
-  return cells.length ? `<div class="hud-g">${cells.join('')}</div>` : `<a class="tile edit hud-vide" href="#/tuiles" aria-label="Choisir les tuiles">${icon('plus')}</a>`;
+  return cells.length ? `<div class="hud-g">${cells.join('')}</div>` : `<a class="tile edit hud-vide" href="#/tuiles" aria-label="${t('Choisir les tuiles')}">${icon('plus')}</a>`;
 }
 function hudUpdate() {
   hudDraw = Date.now();
@@ -174,9 +174,9 @@ window.addEventListener('hashchange', () => clearInterval(hudTimer));
 // ----- Choix et ordre des tuiles -----
 function renderTuiles() {
   const conf = hudConf();
-  renderPage('Tableau de bord', `<div class="plist ordre">${conf.map(([k, on]) => {
-    const t = hudTile(k);
-    return ordreRow({ k, ic: t[1], label: t[2], on });
+  renderPage(t('Tableau de bord'), `<div class="plist ordre">${conf.map(([k, on]) => {
+    const x = hudTile(k);
+    return ordreRow({ k, ic: x[1], label: t(x[2]), on });
   }).join('')}</div>`);
   const box = $('#content .ordre');
   const save = () => store.set('hud', [...box.querySelectorAll('.ordre-r')].map(r => [r.dataset.k, r.querySelector('.sw').classList.contains('on')]));
@@ -188,7 +188,7 @@ function renderTuiles() {
 // Poignée à glisser, icône, libellé, interrupteur. Un appui sur la poignée propose Monter et Descendre (TalkBack) ;
 // au clavier, les flèches haut et bas déplacent la ligne.
 const ordreRow = ({ k, ic, label, on, grip = true, disabled = false }) => `<div class="prow ordre-r${disabled ? ' plein' : ''}" data-k="${uiEsc(k)}">
-  ${grip ? `<button class="grip" aria-label="Déplacer ${uiEsc(label)}">${icon('grip')}</button>` : ''}${pic(ic)}<span>${uiEsc(label)}</span>
+  ${grip ? `<button class="grip" aria-label="${uiEsc(t('Déplacer {nom}', { nom: label }))}">${icon('grip')}</button>` : ''}${pic(ic)}<span>${uiEsc(label)}</span>
   <button class="sw${on ? ' on' : ''}" role="switch" aria-checked="${!!on}" aria-label="${uiEsc(label)}"${disabled ? ' disabled' : ''}><i aria-hidden="true"></i></button></div>`;
 function ordreWire(box, save) {
   const rows = () => [...box.querySelectorAll('.ordre-r')];
@@ -199,14 +199,14 @@ function ordreWire(box, save) {
     save();
     row.querySelector('.grip').focus({ preventScroll: true });
     row.scrollIntoView({ block: 'nearest' });
-    announce(`Position ${j + 1} sur ${l.length}`);
+    announce(t('Position {rang} sur {total}', { rang: j + 1, total: l.length }));
   };
   const choix = row => {
     const l = rows(), i = l.indexOf(row), box = document.createElement('div');
     box.className = 'modal sheet';
     box.innerHTML = `<div class="modal-card"><h2>${uiEsc(row.querySelector('.pic + span').textContent)}</h2><div class="plist">
-      ${i ? listRow({ title: 'Monter', data: { pas: -1 }, ic: 'up', chev: false }) : ''}${i < l.length - 1 ? listRow({ title: 'Descendre', data: { pas: 1 }, ic: 'down', chev: false }) : ''}</div>
-      <div class="actions">${btn('Fermer', { data: { no: 1 } })}</div></div>`;
+      ${i ? listRow({ title: t('Monter'), data: { pas: -1 }, ic: 'up', chev: false }) : ''}${i < l.length - 1 ? listRow({ title: t('Descendre'), data: { pas: 1 }, ic: 'down', chev: false }) : ''}</div>
+      <div class="actions">${btn(t('Fermer'), { data: { no: 1 } })}</div></div>`;
     openDialog(box);
     box.querySelector('[data-no]').onclick = () => box.remove();
     box.querySelectorAll('[data-pas]').forEach(b => b.onclick = () => { box.remove(); pas(row, +b.dataset.pas); });
@@ -284,12 +284,12 @@ function vitFix(s) {
   st.last = { lat: s.lat, lon: s.lon, t: s.t };
 }
 function renderVitesse() {
-  renderPage('Vitesse', `<div class="vit">
+  renderPage(t('Vitesse'), `<div class="vit">
     <div class="tool">${meter('vitm', 'vv', 'km/h', 'vsub')}</div>
-    <div class="ustats">${uiStat('Maximum', '—', { id: 'vmax' })}${uiStat('Moyenne', '—', { id: 'vmoy', note: 'en mouvement' })}
-      ${uiStat('Distance', '—', { id: 'vdist' })}${uiStat('Temps', '—', { id: 'vtemps', note: 'en mouvement' })}
-      ${uiStat('Altitude', '—', { id: 'valt' })}${uiStat('Précision GPS', '—', { id: 'vacc' })}</div>
-    <div class="actions"><button id="vz" class="btn">${icon('sync')}Remettre à zéro</button></div>
+    <div class="ustats">${uiStat(t('Maximum'), '—', { id: 'vmax' })}${uiStat(t('Moyenne'), '—', { id: 'vmoy', note: t('en mouvement') })}
+      ${uiStat(t('Distance'), '—', { id: 'vdist' })}${uiStat(t('Temps'), '—', { id: 'vtemps', note: t('en mouvement') })}
+      ${uiStat(t('Altitude'), '—', { id: 'valt' })}${uiStat(t('Précision GPS'), '—', { id: 'vacc' })}</div>
+    <div class="actions"><button id="vz" class="btn">${icon('sync')}${t('Remettre à zéro')}</button></div>
   </div>`);
   $('#vz').onclick = () => { vitStats = { max: 0, dist: 0, moving: 0, last: null, start: 0 }; vitDraw(hudS); };
   if (window.Device) Device.keepAwake(true);
@@ -300,8 +300,8 @@ function vitDraw(s) {
   if (!$('#vv')) return;
   const st = vitStats, fix = s.lat != null;
   $('#vv').textContent = s.v != null ? (s.v * 3.6 < 10 ? num(s.v * 3.6, 1) : Math.round(s.v * 3.6)) : '—';
-  $('#vsub').textContent = !fix ? (s.perm === false ? 'Position non autorisée' : 'Recherche GPS…')
-    : s.c != null ? `Vers ${DIRS[Math.round(deg(s.c) / 22.5) % 16]} · ${deg(s.c)}°` : '';
+  $('#vsub').textContent = !fix ? (s.perm === false ? t('Position non autorisée') : t('Recherche GPS…'))
+    : s.c != null ? t('Vers {dir} · {n}°', { dir: DIRS[Math.round(deg(s.c) / 22.5) % 16], n: deg(s.c) }) : '';
   $('#vacc').textContent = fix && s.acc != null ? `± ${Math.round(s.acc)} m` : '—';
   $('#vmax').textContent = st.max ? `${num(st.max * 3.6, 1)} km/h` : '—';
   meterSet('vitm', s.v != null ? s.v / Math.max(st.max, 10 / 3.6) : 0);

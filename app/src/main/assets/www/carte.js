@@ -3,7 +3,7 @@
 // Départements et tailles : catalogue publié avec les fichiers (carte/catalogue.js, lot 8).
 const CARTE_CAT = typeof CARTE_CATALOGUE !== 'undefined' ? CARTE_CATALOGUE.deps : {};
 const CARTE_DEPS = Object.entries(CARTE_CAT).map(([c, d]) => [c, d.nom]);
-const CARTE_CALQUES = [['plan', 'Plan'], ['courbes', 'Courbes de niveau'], ['lieux', 'Noms de lieux'], ['adresses', 'Adresses']];
+const CARTE_CALQUES = [['plan', t('Plan')], ['courbes', t('Courbes de niveau')], ['lieux', t('Noms de lieux')], ['adresses', t('Adresses')]];
 const CARTE_TAILLES = Object.fromEntries(Object.entries(CARTE_CAT).flatMap(([c, d]) => Object.entries(d.calques).map(([k, t]) => [`${c}-${k}`, t])));
 let carteMap = null, carteMoi = null, carteNuitT = null, carteNuitI = null, carteQ = 0;
 // Lieu affiché par un repère rouge (recherche ou lien vers un point) : « Marquer ce point » l'enregistre (2.0.23).
@@ -13,7 +13,7 @@ function carteEtat() {
   try { return window.Cartes ? JSON.parse(Cartes.etat()) : { libre: 0, fichiers: {}, partiels: {}, encours: {} }; }
   catch { return { libre: 0, fichiers: {}, partiels: {}, encours: {} }; }
 }
-const carteOctets = n => n >= 1e9 ? `${num(n / 1e9, 1)} Go` : `${Math.max(1, Math.round(n / 1e6))} Mo`;
+const carteOctets = n => n >= 1e9 ? t('{n} Go', { n: num(n / 1e9, 1) }) : t('{n} Mo', { n: Math.max(1, Math.round(n / 1e6)) });
 
 // ----- Écran Cartes (refonte, lot 8) : espace, mes cartes, départements disponibles -----
 // Un téléchargement en échec, jusqu'au prochain essai (onCartes ne donne pas la cause).
@@ -45,17 +45,17 @@ function carteDepEtat(code, e, verif) {
   const run = n.filter(x => x in e.encours), part = n.filter(x => x in e.partiels && !(x in e.encours));
   const err = n.filter(x => carteErreurs.has(x) && !(x in e.encours));
   const maj = n.filter(x => x in e.fichiers && verif[x] && verif[x] !== e.fichiers[x] && !(x in e.encours));
-  const taille = carteFichiers(code).reduce((t, x) => t + (e.fichiers[x] || 0), 0);
+  const taille = carteFichiers(code).reduce((s, x) => s + (e.fichiers[x] || 0), 0);
   // Réception du calque le plus ancien : l'utilisateur voit de quand date sa carte.
   const dates = n.map(x => (e.dates || {})[x]).filter(Boolean), recu = dates.length ? Math.min(...dates) : 0;
-  const pct = run.length ? Math.floor(run.reduce((t, x) => t + e.encours[x][0], 0) / Math.max(1, run.reduce((t, x) => t + e.encours[x][1], 0)) * 100) : 0;
-  const txt = run.length ? `Téléchargement · ${pct} %` : err.length ? 'Échec du téléchargement' : part.length ? 'Interrompu'
-    : maj.length ? 'Mise à jour disponible' : Object.keys(verif).length ? 'À jour' : '';
+  const pct = run.length ? Math.floor(run.reduce((s, x) => s + e.encours[x][0], 0) / Math.max(1, run.reduce((s, x) => s + e.encours[x][1], 0)) * 100) : 0;
+  const txt = run.length ? t('Téléchargement · {n} %', { n: pct }) : err.length ? t('Échec du téléchargement') : part.length ? t('Interrompu')
+    : maj.length ? t('Mise à jour disponible') : Object.keys(verif).length ? t('À jour') : '';
   return { run, part, err, maj, taille, pct, txt, recu };
 }
 function renderCarteDl() {
   const e = carteEtat(), verif = store.get('carteVerif', {}).tailles || {};
-  const tout = [...Object.values(e.fichiers), ...Object.values(e.partiels)].reduce((t, x) => t + x, 0);
+  const tout = [...Object.values(e.fichiers), ...Object.values(e.partiels)].reduce((s, x) => s + x, 0);
   const has = c => carteFichiers(c).some(x => x in e.fichiers || x in e.partiels || x in e.encours);
   const { ici, codes } = carteOrdre(CARTE_DEPS.map(([c]) => c));
   const mine = codes.filter(has), dispo = codes.filter(c => !has(c));
@@ -66,35 +66,35 @@ function renderCarteDl() {
     const puce = ([k, l]) => {
       const x = `${code}-${k}`, run = e.encours[x];
       const c = run ? 'run' : x in e.fichiers ? 'on' : x in e.partiels ? 'part' : '';
-      const v = run && run[1] ? ` ${Math.floor(run[0] / run[1] * 100)} %` : '';
+      const v = run && run[1] ? ` ${t('{n} %', { n: Math.floor(run[0] / run[1] * 100) })}` : '';
       return `<span class="cq ${c}" id="cq-${x}">${l}${v}</span>`;
     };
-    const act = st.run.length ? btn('Pause', { data: { cpause: code } })
-      : st.err.length ? btn('Réessayer', { kind: 'solid', data: { cretry: code } })
-        : st.part.length ? btn('Reprendre', { kind: 'solid', data: { cresume: code } })
-          : st.maj.length ? btn('Mettre à jour', { kind: 'solid', data: { cmaj: code } }) : '';
+    const act = st.run.length ? btn(t('Pause'), { data: { cpause: code } })
+      : st.err.length ? btn(t('Réessayer'), { kind: 'solid', data: { cretry: code } })
+        : st.part.length ? btn(t('Reprendre'), { kind: 'solid', data: { cresume: code } })
+          : st.maj.length ? btn(t('Mettre à jour'), { kind: 'solid', data: { cmaj: code } }) : '';
     // Liste déroulante (2.0.21) : une ligne par carte, l'état en petit, le bouton utile ; calques dans le ⋮.
     const ok = !act && !st.run.length;
-    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}${st.recu ? `<small class="cdate">Reçue le ${new Date(st.recu).toLocaleDateString('fr-FR')}</small>` : ''}</span><small id="cs-${code}" class="${st.run.length ? 'run' : ok && st.txt === 'À jour' ? 'ok' : ''}">${st.run.length ? `${st.pct} %` : [st.taille ? carteOctets(st.taille) : '', act ? '' : st.txt].filter(Boolean).join(' · ')}</small>${act}${st.run.length ? '' : `<button class="icon" data-cmore="${code}" aria-label="Options de la carte ${uiEsc(carteDepNom(code))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.1M12 12v.1M12 18.5v.1" stroke-width="3"/></svg></button>`}</div>`;
+    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}${st.recu ? `<small class="cdate">${t('Reçue le {date}', { date: new Date(st.recu).toLocaleDateString(LOCALE) })}</small>` : ''}</span><small id="cs-${code}" class="${st.run.length ? 'run' : ok && st.txt === t('À jour') ? 'ok' : ''}">${st.run.length ? t('{n} %', { n: st.pct }) : [st.taille ? carteOctets(st.taille) : '', act ? '' : st.txt].filter(Boolean).join(' · ')}</small>${act}${st.run.length ? '' : `<button class="icon" data-cmore="${code}" aria-label="${uiEsc(t('Options de la carte {nom}', { nom: carteDepNom(code) }))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.1M12 12v.1M12 18.5v.1" stroke-width="3"/></svg></button>`}</div>`;
   };
   const ligneDispo = code => {
-    const base = ['plan', 'lieux'].reduce((t, k) => t + (CARTE_TAILLES[`${code}-${k}`] || 0), 0);
-    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}</span><small>${carteOctets(base)}</small>${btn('Ajouter', { kind: 'solid', data: { cadd: code } })}</div>`;
+    const base = ['plan', 'lieux'].reduce((s, k) => s + (CARTE_TAILLES[`${code}-${k}`] || 0), 0);
+    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}</span><small>${carteOctets(base)}</small>${btn(t('Ajouter'), { kind: 'solid', data: { cadd: code } })}</div>`;
   };
   // Listes ouvertes : retenues ; fermées par défaut (avec des dizaines de cartes, une liste ouverte serait trop longue).
   const acc = store.get('carteAcc', null) || { mine: false, dispo: false };
   const ouvert = k => !!acc[k];
-  renderPage('Cartes', `<div class="notes">
-    ${ready ? '<a class="btn wide solid" href="#/map">Ouvrir la carte</a>' : ''}
-    ${e.libre ? `<div class="cspace"><div class="cgauge" role="progressbar" aria-label="Espace occupé par les cartes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${occ}"><i style="width:${occ}%"></i></div>
-      <small>${carteOctets(e.libre)} libres · ${carteOctets(tout)} utilisés</small></div>` : ''}
-    ${mine.length ? `<details class="cacc" id="cacc-mine"${ouvert('mine') ? ' open' : ''}><summary>Mes cartes <span>${mine.length}</span>${CHEV}</summary>${mine.map(carteDep).join('')}</details>` : ''}
-    ${dispo.length ? `<details class="cacc" id="cacc-dispo"${ouvert('dispo') ? ' open' : ''}><summary>Disponibles <span>${dispo.length}</span>${CHEV}</summary>${dispo.length > 6 ? '<div class="cacc-q"><input id="cdq" type="search" placeholder="Rechercher un département" aria-label="Rechercher un département" autocomplete="off"></div>' : ''}<div id="cdispo">${dispo.map(ligneDispo).join('')}</div></details>` : ''}
+  renderPage(t('Cartes'), `<div class="notes">
+    ${ready ? `<a class="btn wide solid" href="#/map">${t('Ouvrir la carte')}</a>` : ''}
+    ${e.libre ? `<div class="cspace"><div class="cgauge" role="progressbar" aria-label="${t('Espace occupé par les cartes')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${occ}"><i style="width:${occ}%"></i></div>
+      <small>${t('{libre} libres · {pris} utilisés', { libre: carteOctets(e.libre), pris: carteOctets(tout) })}</small></div>` : ''}
+    ${mine.length ? `<details class="cacc" id="cacc-mine"${ouvert('mine') ? ' open' : ''}><summary>${t('Mes cartes')} <span>${mine.length}</span>${CHEV}</summary>${mine.map(carteDep).join('')}</details>` : ''}
+    ${dispo.length ? `<details class="cacc" id="cacc-dispo"${ouvert('dispo') ? ' open' : ''}><summary>${t('Disponibles')} <span>${dispo.length}</span>${CHEV}</summary>${dispo.length > 6 ? `<div class="cacc-q"><input id="cdq" type="search" placeholder="${t('Rechercher un département')}" aria-label="${t('Rechercher un département')}" autocomplete="off"></div>` : ''}<div id="cdispo">${dispo.map(ligneDispo).join('')}</div></details>` : ''}
     <p class="attrib">© IGN</p></div>`);
   const dep = code => [code, (CARTE_CAT[code] || {}).nom || code];
   const each = (a, f) => document.querySelectorAll(`#content [data-${a}]`).forEach(b => b.onclick = () => f(b.dataset[a]));
   const go = list => { list.forEach(x => { carteErreurs.delete(x); Cartes.telecharger(x); }); setTimeout(renderCarteDl, 150); };
-  const reseau = () => (window.Maint ? Maint.online() : navigator.onLine) || (toast('Pas de réseau'), false);
+  const reseau = () => (window.Maint ? Maint.online() : navigator.onLine) || (toast(t('Pas de réseau')), false);
   const accord = list => carteAccord(list, () => go(list));
   each('cadd', c => window.Cartes && reseau() && carteFenetre(dep(c), null));
   each('cpause', c => { if (window.Cartes) carteFichiers(c).filter(x => x in carteEtat().encours).forEach(x => Cartes.annuler(x)); setTimeout(renderCarteDl, 300); });
@@ -110,11 +110,11 @@ function renderCarteDl() {
 function carteTous(dispo) {
   const box = document.createElement('div');
   box.className = 'modal sheet';
-  const ligne = c => listRow({ title: carteDepNom(c), trail: carteOctets(['plan', 'lieux'].reduce((t, k) => t + (CARTE_TAILLES[`${c}-${k}`] || 0), 0)), data: { cd: c } });
-  box.innerHTML = `<div class="modal-card"><h2>Départements</h2>
-    <div class="cd-q"><input id="cdq" type="search" placeholder="Rechercher un département" aria-label="Rechercher un département" autocomplete="off"></div>
+  const ligne = c => listRow({ title: carteDepNom(c), trail: carteOctets(['plan', 'lieux'].reduce((s, k) => s + (CARTE_TAILLES[`${c}-${k}`] || 0), 0)), data: { cd: c } });
+  box.innerHTML = `<div class="modal-card"><h2>${t('Départements')}</h2>
+    <div class="cd-q"><input id="cdq" type="search" placeholder="${t('Rechercher un département')}" aria-label="${t('Rechercher un département')}" autocomplete="off"></div>
     <div class="plist cdtous">${[...dispo].sort((a, b) => a.localeCompare(b)).map(ligne).join('')}</div>
-    <div class="actions">${btn('Fermer', { id: 'cdclose' })}</div></div>`;
+    <div class="actions">${btn(t('Fermer'), { id: 'cdclose' })}</div></div>`;
   openDialog(box);
   const close = () => box.remove();
   box.querySelector('#cdclose').onclick = close;
@@ -127,7 +127,7 @@ function carteTous(dispo) {
     const c = r.dataset.cd;
     close();
     uiAfterClose(() => {
-      if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast('Pas de réseau');
+      if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
       if (window.Cartes) carteFenetre([c, (CARTE_CAT[c] || {}).nom || c], null);
     });
   });
@@ -135,8 +135,8 @@ function carteTous(dispo) {
 function carteSupprimer(code) {
   const box = document.createElement('div');
   box.className = 'modal';
-  box.innerHTML = `<div class="modal-card"><h2>Supprimer la carte ${uiEsc(carteDepNom(code))} ?</h2>
-    <div class="actions">${btn('Annuler', { id: 'cdno' })}${btn('Supprimer', { kind: 'solid', id: 'cdyes' })}</div></div>`;
+  box.innerHTML = `<div class="modal-card"><h2>${uiEsc(t('Supprimer la carte {nom} ?', { nom: carteDepNom(code) }))}</h2>
+    <div class="actions">${btn(t('Annuler'), { id: 'cdno' })}${btn(t('Supprimer'), { kind: 'solid', id: 'cdyes' })}</div></div>`;
   openDialog(box);
   box.querySelector('#cdno').onclick = () => box.remove();
   box.querySelector('#cdyes').onclick = () => {
@@ -144,7 +144,7 @@ function carteSupprimer(code) {
     if (!window.Cartes) return;
     const e = carteEtat();
     carteFichiers(code).forEach(x => { if (x in e.encours) Cartes.annuler(x); if (x in e.fichiers || x in e.partiels) Cartes.supprimer(x); carteErreurs.delete(x); });
-    announce('Carte supprimée');
+    announce(t('Carte supprimée'));
     setTimeout(renderCarteDl, 300);
   };
 }
@@ -193,28 +193,28 @@ function carteFenetre([code, nom], fin, gerer = false) {
   const la = k => `${code}-${k}` in e.fichiers || `${code}-${k}` in e.partiels || `${code}-${k}` in e.encours;
   const box = document.createElement('div');
   box.className = 'modal';
-  box.innerHTML = `<div class="modal-card"><h2>Carte · ${nom}</h2><div class="plist">${carteCalques(code, e).map(([k, l]) =>
+  box.innerHTML = `<div class="modal-card"><h2>${t('Carte · {nom}', { nom })}</h2><div class="plist">${carteCalques(code, e).map(([k, l]) =>
     `<label class="prow"><span><b>${l}</b><small>${carteOctets(CARTE_TAILLES[`${code}-${k}`])}</small></span><input type="checkbox"${(!gerer || la(k)) ? ' checked' : ''} data-co="${k}"></label>`).join('')}</div>
     <p class="co-space" id="cospace"></p>
-    <div class="actions"><button class="btn" id="colater">${gerer ? 'Annuler' : 'Plus tard'}</button><button class="btn solid" id="coget"></button></div></div>`;
+    <div class="actions"><button class="btn" id="colater">${gerer ? t('Annuler') : t('Plus tard')}</button><button class="btn solid" id="coget"></button></div></div>`;
   openDialog(box);
   const coches = () => [...box.querySelectorAll('[data-co]:checked')].map(c => `${code}-${c.dataset.co}`);
   const ajouts = () => coches().filter(x => !(x in e.fichiers) && !(x in e.encours));
   const retraits = () => gerer ? [...box.querySelectorAll('[data-co]:not(:checked)')].map(c => `${code}-${c.dataset.co}`).filter(x => x in e.fichiers || x in e.partiels || x in e.encours) : [];
-  const somme = () => ajouts().reduce((t, x) => t + (CARTE_TAILLES[x] || 0) - (e.partiels[x] || 0), 0);
+  const somme = () => ajouts().reduce((s, x) => s + (CARTE_TAILLES[x] || 0) - (e.partiels[x] || 0), 0);
   const manque = () => e.libre && e.libre < somme() * 1.1;
   const maj = () => {
-    const b = box.querySelector('#coget'), t = somme();
-    b.textContent = t ? `Télécharger · ${carteOctets(t)}` : gerer && retraits().length ? 'Appliquer' : 'Télécharger';
-    b.disabled = !(t || retraits().length) || manque();
-    box.querySelector('#cospace').textContent = !e.libre ? '' : manque() ? `Espace insuffisant : ${carteOctets(e.libre)} libres` : `${carteOctets(e.libre - t)} libres après téléchargement${t && wifiSeul() && carteLimite() ? ' · En données mobiles' : ''}`;
+    const b = box.querySelector('#coget'), poids = somme();
+    b.textContent = poids ? t('Télécharger · {taille}', { taille: carteOctets(poids) }) : gerer && retraits().length ? t('Appliquer') : t('Télécharger');
+    b.disabled = !(poids || retraits().length) || manque();
+    box.querySelector('#cospace').textContent = !e.libre ? '' : manque() ? t('Espace insuffisant : {taille} libres', { taille: carteOctets(e.libre) }) : `${t('{taille} libres après téléchargement', { taille: carteOctets(e.libre - poids) })}${poids && wifiSeul() && carteLimite() ? ` · ${t('En données mobiles')}` : ''}`;
   };
   box.querySelectorAll('[data-co]').forEach(c => c.onchange = maj);
   maj();
   const close = () => { box.remove(); if (fin) fin(); };
   box.querySelector('#colater').onclick = close;
   box.querySelector('#coget').onclick = () => {
-    if (manque()) return toast('Espace insuffisant');
+    if (manque()) return toast(t('Espace insuffisant'));
     retraits().forEach(x => { if (x in e.encours) Cartes.annuler(x); Cartes.supprimer(x); carteErreurs.delete(x); });
     ajouts().forEach(x => { carteErreurs.delete(x); Cartes.telecharger(x); });
     close();
@@ -225,10 +225,10 @@ function carteFenetre([code, nom], fin, gerer = false) {
 // Un département sans carte, touché sur le fond de France.
 function carteZone(code) {
   const dep = CARTE_DEPS.find(([c]) => c === code);
-  if (!dep) return toast('Carte non disponible');
+  if (!dep) return toast(t('Carte non disponible'));
   const e = carteEtat();
   if (CARTE_CALQUES.some(([k]) => [e.partiels, e.encours].some(o => `${code}-${k}` in o))) { location.hash = '#/map-dl'; return; }
-  if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast('Pas de réseau');
+  if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
   carteFenetre(dep, null);
 }
 function carteFrance() {
@@ -244,7 +244,7 @@ function carteFond(presents) {
   const absent = ['!', ['in', ['get', 'c'], ['literal', presents]]];
   carteMap.addSource('france', { type: 'geojson', data: { type: 'FeatureCollection', features: CARTE_FRANCE.map(([c, n, r]) => ({ type: 'Feature', properties: { c, n }, geometry: { type: 'MultiPolygon', coordinates: r.map(x => [x]) } })) } });
   carteMap.addSource('france-noms', { type: 'geojson', data: { type: 'FeatureCollection', features: CARTE_FRANCE.map(([c, n, r]) => {
-    const g = r.reduce((a, b) => b.length > a.length ? b : a), m = i => g.reduce((t, p) => t + p[i], 0) / g.length;
+    const g = r.reduce((a, b) => b.length > a.length ? b : a), m = i => g.reduce((s, p) => s + p[i], 0) / g.length;
     return { type: 'Feature', properties: { c, n }, geometry: { type: 'Point', coordinates: [m(0), m(1)] } };
   }) } });
   // France vide : seuls les départements téléchargés montrent leur carte ; les autres sont couverts d'un aplat.
@@ -272,17 +272,17 @@ const WIFI_AVERT = 'Vos cartes ne se mettront plus à jour en 4G ou 5G. Sans con
 function wifiInfo(suite, relire = false) {
   const box = document.createElement('div');
   box.className = 'modal';
-  box.innerHTML = `<div class="modal-card"><h2>Cartes et données mobiles</h2>
-    <p>Offline met à jour seul vos cartes et vos langues, sur tous les réseaux, <b>y compris en 4G et 5G</b>.</p>
-    <p>Une mise à jour peut peser <b>plusieurs centaines de Mo</b>, voire plusieurs Go avec beaucoup de cartes. Selon votre forfait, elle peut être décomptée ou facturée, surtout à l’étranger.</p>
-    ${relire ? `<p>Pour l’éviter, activez « Wi-Fi seulement ». ${WIFI_AVERT}</p>` : `<div class="plist">${switchRow({ title: 'Wi-Fi seulement', sub: 'Cartes et langues', ic: 'sync', on: wifiSeul(), id: 'wifisw' })}</div>
+  box.innerHTML = `<div class="modal-card"><h2>${t('Cartes et données mobiles')}</h2>
+    <p>${t('Offline met à jour seul vos cartes et vos langues, sur tous les réseaux, <b>y compris en 4G et 5G</b>.')}</p>
+    <p>${t('Une mise à jour peut peser <b>plusieurs centaines de Mo</b>, voire plusieurs Go avec beaucoup de cartes. Selon votre forfait, elle peut être décomptée ou facturée, surtout à l’étranger.')}</p>
+    ${relire ? `<p>${t('Pour l’éviter, activez « Wi-Fi seulement ».')} ${t(WIFI_AVERT)}</p>` : `<div class="plist">${switchRow({ title: t('Wi-Fi seulement'), sub: t('Cartes et langues'), ic: 'sync', on: wifiSeul(), id: 'wifisw' })}</div>
     <p class="co-space" id="wifiav"></p>`}
-    <p class="co-space">Météo, lieux et alertes, plus légers, s’actualisent sur tous les réseaux.${relire ? '' : ' Ce choix se change dans Réglages.'}</p>
-    <div class="actions">${btn(relire ? 'Fermer' : 'J’ai compris', { kind: 'solid', id: 'wifiok' })}</div></div>`;
+    <p class="co-space">${t('Météo, lieux et alertes, plus légers, s’actualisent sur tous les réseaux.')}${relire ? '' : ' ' + t('Ce choix se change dans Réglages.')}</p>
+    <div class="actions">${btn(relire ? t('Fermer') : t('J’ai compris'), { kind: 'solid', id: 'wifiok' })}</div></div>`;
   openDialog(box);
   const sw = box.querySelector('#wifisw');
   let seul = wifiSeul();
-  const maj = () => { switchSet(sw, seul); box.querySelector('#wifiav').textContent = seul ? WIFI_AVERT : ''; };
+  const maj = () => { switchSet(sw, seul); box.querySelector('#wifiav').textContent = seul ? t(WIFI_AVERT) : ''; };
   if (sw) { sw.onclick = () => { seul = !seul; maj(); }; maj(); }
   box.querySelector('#wifiok').onclick = () => {
     if (!relire) { store.set('wifiSeul', seul); store.set('wifiInfo', Date.now()); }
@@ -294,7 +294,7 @@ function wifiInfo(suite, relire = false) {
 function wifiRegle(maj) {
   const met = v => { store.set('wifiSeul', v); store.set('wifiInfo', store.get('wifiInfo', 0) || Date.now()); maj(); toutWifi(v); carteWifi(); };
   if (wifiSeul()) return met(false);
-  uiConfirm('Wi-Fi seulement', WIFI_AVERT, 'Activer', () => met(true));
+  uiConfirm(t('Wi-Fi seulement'), t(WIFI_AVERT), t('Activer'), () => met(true));
 }
 const carteReste = (noms, e = carteEtat(), tailles = store.get('carteVerif', {}).tailles || {}) =>
   noms.reduce((t, n) => t + Math.max(0, (tailles[n] || CARTE_TAILLES[n] || (n === 'energie' ? CARTE_NRJ_TAILLE : langueTaille(n))) - (e.partiels[n] || 0)), 0);
@@ -303,7 +303,7 @@ function carteAccord(noms, go) {
   if (!noms.length) return;
   if (!wifiLu()) return wifiInfo(() => carteAccord(noms, go));
   if (!carteMobile()) return go();
-  uiConfirm('Télécharger en données mobiles ?', `${carteOctets(carteReste(noms))} à recevoir. « Wi-Fi seulement » est activé dans les réglages.`, 'Télécharger', go);
+  uiConfirm(t('Télécharger en données mobiles ?'), t('{taille} à recevoir. « Wi-Fi seulement » est activé dans les réglages.', { taille: carteOctets(carteReste(noms)) }), t('Télécharger'), go);
 }
 // Le Wi-Fi est revenu (onNet) ou le réglage a changé : ce qui attendait part.
 function carteWifi() {
@@ -317,19 +317,19 @@ const carteLangue = n => /^(trad|dico|moteur)-/.test(n);
 const carteAny = () => { const e = carteEtat(); return [...Object.keys(e.fichiers), ...Object.keys(e.partiels)].some(n => !carteLangue(n)); };
 function carteResume() {
   const f = Object.keys(carteEtat().fichiers), l = CARTE_DEPS.map(([c, n]) => [n, f.filter(x => x.startsWith(`${c}-`) && !cartePhoto(x)).length]).filter(x => x[1]);
-  return `À jour · ${[...l.map(([n, x]) => `${n} (${x} calque${x > 1 ? 's' : ''})`), ...(f.includes('energie') ? ['Réseaux de l’énergie'] : [])].join(', ')}`;
+  return `${t('À jour')} · ${[...l.map(([nom, n]) => t('{nom} ({n} calque)|{nom} ({n} calques)', { nom, n })), ...(f.includes('energie') ? [t('Réseaux de l’énergie')] : [])].join(', ')}`;
 }
 function carteSync() {
   if (carteJobs) return;
-  if (!window.Cartes) return refreshMark('cartes', false, 'Indisponible');
-  if (!carteAny()) return refreshMark('cartes', true, 'Aucune carte');
+  if (!window.Cartes) return refreshMark('cartes', false, t('Indisponible'));
+  if (!carteAny()) return refreshMark('cartes', true, t('Aucune carte'));
   carteAuto = refreshAuto;
   Cartes.verifier();
 }
 window.onCartesVerif = r => {
   if (r) store.set('carteVerif', { tailles: r.tailles, at: Date.now() });
   if (location.hash.startsWith('#/map-dl')) setTimeout(renderCarteDl, 100);
-  if (!r) { refreshMark('langues', false, 'Vérification impossible'); return refreshMark('cartes', false, 'Vérification impossible'); }
+  if (!r) { refreshMark('langues', false, t('Vérification impossible')); return refreshMark('cartes', false, t('Vérification impossible')); }
   const e = carteEtat(), file = toutFile();
   // Ce que « Tout télécharger » tient déjà (en cours ou en pause) ne part pas d'ici.
   const libres = n => !(n in e.encours) && !(file && file.noms.includes(n));
@@ -340,7 +340,7 @@ window.onCartesVerif = r => {
   const langues = [...new Set([...Object.keys(e.partiels), ...moteur, ...Object.keys(r.tailles).filter(n => r.tailles[n] !== e.fichiers[n])])].filter(n => trad(n) && libres(n));
   const lanceLangues = () => {
     langues.forEach(n => Cartes.telecharger(n));
-    refreshMark('langues', true, langues.length ? `${langues.length} langue${langues.length > 1 ? 's' : ''} en cours de mise à jour` : 'À jour');
+    refreshMark('langues', true, langues.length ? t('{n} langue en cours de mise à jour|{n} langues en cours de mise à jour', { n: langues.length }) : t('À jour'));
   };
   // Les index de recherche, très légers, rejoignent une carte déjà présente.
   const index = CARTE_DEPS.flatMap(([c]) => `${c}-plan` in e.fichiers ? [`${c}-lieux`, `${c}-adresses`].filter(n => !(n in e.fichiers)) : []);
@@ -348,7 +348,7 @@ window.onCartesVerif = r => {
   const lanceCartes = () => {
     if (!faire.length) return refreshMark('cartes', true, carteResume());
     const reste = carteReste(faire, e, r.tailles);
-    if (e.libre && e.libre < reste * 1.1) return refreshMark('cartes', false, 'Espace insuffisant');
+    if (e.libre && e.libre < reste * 1.1) return refreshMark('cartes', false, t('Espace insuffisant'));
     carteJobs = new Set(faire);
     carteKo = false;
     faire.forEach(n => Cartes.telecharger(n));
@@ -357,7 +357,7 @@ window.onCartesVerif = r => {
   // Wi-Fi seulement, en données mobiles : la ligne attend le Wi-Fi ; demandé par l'utilisateur, l'accord la fait partir tout de suite.
   carteAttente = tout.length > 0 && carteMobile();
   if (carteAttente) {
-    const attend = (k, noms, lance) => noms.length ? refreshMark(k, true, `En attente du Wi-Fi · ${carteOctets(carteReste(noms, e, r.tailles))}`) : lance();
+    const attend = (k, noms, lance) => noms.length ? refreshMark(k, true, t('En attente du Wi-Fi · {taille}', { taille: carteOctets(carteReste(noms, e, r.tailles)) })) : lance();
     if (aLangues) attend('langues', langues, lanceLangues);
     attend('cartes', faire, lanceCartes);
     if (!carteAuto && !document.querySelector('.modal')) carteAccord(tout, () => {
@@ -373,39 +373,39 @@ window.onCartesVerif = r => {
 function carteSyncSuit(nom, etat) {
   if (!carteJobs || !carteJobs.has(nom)) return;
   if (etat === 'run') {
-    const v = Object.values(carteEtat().encours), t = v.reduce((a, x) => a + x[1], 0), st = document.querySelector('[data-r="cartes"] .rst');
-    if (st && t) st.textContent = `Téléchargement… ${Math.floor(v.reduce((a, x) => a + x[0], 0) / t * 100)} %`;
+    const v = Object.values(carteEtat().encours), total = v.reduce((a, x) => a + x[1], 0), st = document.querySelector('[data-r="cartes"] .rst');
+    if (st && total) st.textContent = t('Téléchargement… {n} %', { n: Math.floor(v.reduce((a, x) => a + x[0], 0) / total * 100) });
     return;
   }
   carteJobs.delete(nom);
   if (etat !== 'done') carteKo = true;
   if (carteJobs.size) return;
   carteJobs = null;
-  refreshMark('cartes', !carteKo, carteKo ? 'Téléchargement interrompu' : carteResume());
+  refreshMark('cartes', !carteKo, carteKo ? t('Téléchargement interrompu') : carteResume());
 }
 window.onCartes = (nom, recu, total, etat) => {
   // Langues de l'outil Traduction (trad.js), téléchargées comme une carte.
   if (nom.startsWith('trad-') || nom === 'moteur-trad') { if (window.onTrad) window.onTrad(nom, recu, total, etat); return; }
-  if (nom === 'moteur-ocr') { if (etat === 'done') toast('Moteur de lecture installé', true); else if (etat === 'error') toast('Téléchargement interrompu'); return; }
+  if (nom === 'moteur-ocr') { if (etat === 'done') toast(t('Moteur de lecture installé'), true); else if (etat === 'error') toast(t('Téléchargement interrompu')); return; }
   if (nom.startsWith('dico-')) { if (window.onDico) window.onDico(nom, recu, total, etat); return; }
   carteSyncSuit(nom, etat);
   if (etat === 'error') carteErreurs.add(nom); else carteErreurs.delete(nom);
   if (nom === 'energie') {
     const b = document.getElementById('mnrjdl');
-    if (etat === 'run') { if (b && total) b.lastChild.textContent = `Réseaux de l’énergie · ${Math.floor(recu / total * 100)} %`; return; }
-    if (etat === 'error') toast('Téléchargement interrompu');
+    if (etat === 'run') { if (b && total) b.lastChild.textContent = `${t('Réseaux de l’énergie')} · ${t('{n} %', { n: Math.floor(recu / total * 100) })}`; return; }
+    if (etat === 'error') toast(t('Téléchargement interrompu'));
     // Fichier arrivé, carte ouverte : on la rouvre pour montrer les familles à cocher, panneau ouvert.
     if (etat === 'done' && b && carteMap) { carteStop(); renderFullMap(); $('#mlay').click(); }
     return;
   }
   if (!location.hash.startsWith('#/map-dl') && !(location.hash.startsWith('#/map') && !carteMap)) return;
-  if (etat !== 'run') { if (etat === 'error') { toast('Téléchargement interrompu'); announce('Téléchargement interrompu'); } else if (etat === 'done') announce('Carte téléchargée'); return setTimeout(renderCarteDl, 100); }
+  if (etat !== 'run') { if (etat === 'error') { toast(t('Téléchargement interrompu')); announce(t('Téléchargement interrompu')); } else if (etat === 'done') announce(t('Carte téléchargée')); return setTimeout(renderCarteDl, 100); }
   const b = document.getElementById(`cq-${nom}`), l = (CARTE_CALQUES.find(([k]) => nom.endsWith('-' + k)) || [])[1];
-  if (b && total) b.textContent = `${l} ${Math.floor(recu / total * 100)} %`;
+  if (b && total) b.textContent = `${l} ${t('{n} %', { n: Math.floor(recu / total * 100) })}`;
   const code = nom.split('-')[0], st = document.getElementById(`cs-${code}`);
   if (!st) return setTimeout(renderCarteDl, 100);
   const d = carteDepEtat(code, carteEtat(), store.get('carteVerif', {}).tailles || {});
-  st.textContent = d.run.length ? `${d.pct} %` : [d.taille ? carteOctets(d.taille) : '', d.txt].filter(Boolean).join(' · ');
+  st.textContent = d.run.length ? t('{n} %', { n: d.pct }) : [d.taille ? carteOctets(d.taille) : '', d.txt].filter(Boolean).join(' · ');
 };
 
 function carteOctetsB64(s) {
@@ -488,8 +488,8 @@ function carteVoir(k, on) {
 }
 // ----- Lieux sur la carte -----
 // Une couleur par famille, une icône par type ; les lieux viennent de Lieux autour de moi et des ressources.
-const CARTE_FAM = [['secours', 'Secours et santé', '#d32f2f'], ['eau', 'Eau', '#1e88e5'], ['nature', 'Nature', '#43a047'], ['alim', 'Alimentation', '#ef6c00'],
-  ['carbu', 'Carburant', '#8e24aa'], ['abri', 'Abri et services', '#795548'], ['outils', 'Matériaux et outils', '#616161'], ['equip', 'Équipements et énergie', '#f9a825']];
+const CARTE_FAM = [['secours', t('Secours et santé'), '#d32f2f'], ['eau', t('Eau'), '#1e88e5'], ['nature', t('Nature'), '#43a047'], ['alim', t('Alimentation'), '#ef6c00'],
+  ['carbu', t('Carburant'), '#8e24aa'], ['abri', t('Abri et services'), '#795548'], ['outils', t('Matériaux et outils'), '#616161'], ['equip', t('Équipements et énergie'), '#f9a825']];
 const CARTE_TYPES = {
   'Mes points': ['perso', 'etoile'], 'Hôpital': ['secours', 'hopital'], 'Pharmacie': ['secours', 'croix'], 'Défibrillateur': ['secours', 'eclair'], 'Médecin': ['secours', 'croix'],
   'Police': ['secours', 'bouclier'], 'Gendarmerie ou police': ['secours', 'bouclier'], 'Pompiers': ['secours', 'flamme'], 'Téléphone d\x27urgence': ['secours', 'tel'],
@@ -540,18 +540,18 @@ function carteIcone(id) {
 }
 function carteLieux() {
   const out = [], add = (c, n, s, lat, lon) => {
-    const t = CARTE_TYPES[c];
-    if (t && lat != null) out.push({ c, f: t[0], g: t[1], n, s, lat, lon });
+    const ty = CARTE_TYPES[c];
+    if (ty && lat != null) out.push({ c, f: ty[0], g: ty[1], n, s, lat, lon });
   };
   const p = typeof allPlaces === 'function' ? allPlaces() : null;
   if (p) for (const x of p.list) {
     const cat = MAP_CATS.find(m => x.tags.includes(m[2]));
-    if (cat) add(cat[0], x.name || cat[0], lieuDetail(x, cat[2]), x.lat, x.lon);
+    if (cat) add(cat[0], x.name || t(cat[0]), lieuDetail(x, cat[2]), x.lat, x.lon);
   }
   const r = store.get('res', null);
-  if (r) for (const [c, name, lat, lon, extra] of r.items) add(c, name || (extra && c !== 'Ruisseau' ? extra : c), name && extra ? extra : '', lat, lon);
+  if (r) for (const [c, name, lat, lon, extra] of r.items) add(c, name || t(extra && c !== 'Ruisseau' ? extra : c), name && extra ? t(extra) : '', lat, lon);
   const cb = store.get('carbuNear', null);
-  if (cb) for (const [name, lat, lon, o] of cb.list) add('Station-service en rupture', name, 'Rupture : ' + o.replace(/;/g, ', '), lat, lon);
+  if (cb) for (const [name, lat, lon, o] of cb.list) add('Station-service en rupture', name, t('Rupture : {liste}', { liste: o.split(';').map(carbuNom).join(', ') }), lat, lon);
   return out;
 }
 const carteGeo = l => ({ type: 'FeatureCollection', features: l.map(x => ({ type: 'Feature', properties: { i: `i-${x.f}-${x.g}`, n: x.n, s: x.s || '' }, geometry: { type: 'Point', coordinates: [x.lon, x.lat] } })) });
@@ -569,8 +569,8 @@ function carteStop() {
 }
 // ----- Réseaux de l'énergie (2.56) : un fichier pour toute la France (tools/build-energie.mjs), lu par Cartes.entree -----
 // Une famille par entrée du fichier ; chacune n'est lue qu'une fois cochée.
-const CARTE_NRJ = [['elec', 'Lignes électriques', '#d7263d', 1], ['poste', 'Postes électriques', '#37474f', 2], ['gaz', 'Gaz', '#e8890c', 3],
-  ['petrole', 'Hydrocarbures', '#7a4a1e', 4], ['centrale', 'Centrales', '#f2b705', 5]];
+const CARTE_NRJ = [['elec', t('Lignes électriques'), '#d7263d', 1], ['poste', t('Postes électriques'), '#37474f', 2], ['gaz', t('Gaz'), '#e8890c', 3],
+  ['petrole', t('Hydrocarbures'), '#7a4a1e', 4], ['centrale', t('Centrales'), '#f2b705', 5]];
 const CARTE_NRJ_TAILLE = 0.67e6;
 const CARTE_FILIERES = { 'Nucléaire': '#f2b705', 'Hydraulique': '#1f6fd1', 'Thermique non renouvelable': '#616161', 'Eolien': '#22a39f', 'Bioénergies': '#6a994e', 'Energies Marines': '#0b7285', 'Stockage non hydraulique': '#c2255c' };
 const carteNrjPresent = (e = carteEtat()) => 'energie' in e.fichiers;
@@ -614,13 +614,13 @@ function carteNrjClic(ev) {
   const q = f.properties;
   if (f.geometry.type === 'Point') {
     const [lon, lat] = f.geometry.coordinates;
-    if (q.mw != null) carteBulle(q.n, `${q.f} · ${Number(q.mw).toLocaleString('fr-FR')} MW`, lat, lon, 8).addTo(carteMap);
-    else carteBulle(q.n || 'Poste électrique', q.n ? 'Poste électrique' : '', lat, lon, 8).addTo(carteMap);
+    if (q.mw != null) carteBulle(q.n, `${q.f in CARTE_FILIERES ? t(q.f) : q.f} · ${Number(q.mw).toLocaleString(LOCALE)} MW`, lat, lon, 8).addTo(carteMap);
+    else carteBulle(q.n || t('Poste électrique'), q.n ? t('Poste électrique') : '', lat, lon, 8).addTo(carteMap);
     return true;
   }
   const d = document.createElement('div'), b = document.createElement('b');
   d.className = 'mpop';
-  b.textContent = q.kv ? `Ligne ${q.kv} kV` : q.g ? `Gazoduc ${q.g}` : 'Canalisation d’hydrocarbures';
+  b.textContent = q.kv ? t('Ligne {kv} kV', { kv: q.kv }) : q.g ? t('Gazoduc {nom}', { nom: q.g }) : t('Canalisation d’hydrocarbures');
   d.append(b);
   new maplibregl.Popup({ closeButton: false, maxWidth: '260px' }).setLngLat(ev.lngLat).setDOMContent(d).addTo(carteMap);
   return true;
@@ -634,7 +634,7 @@ function renderFullMap() {
   document.body.className = 'mapfull';
   $('#pager').innerHTML = '';
   const vus = store.get('carteVus', { courbes: true, photo: false });
-  const opts = [['courbes', 'Courbes de niveau']].filter(([k]) => has(k));
+  const opts = [['courbes', t('Courbes de niveau')]].filter(([k]) => has(k));
   // Ouverture depuis un outil : un point (lat, lon, n), des points (pts) ou des familles (f). Sinon les familles choisies ici.
   const prm = new URLSearchParams(location.hash.split('?')[1] || '');
   let pts = null;
@@ -649,19 +649,19 @@ function renderFullMap() {
   const fams = new Set(fParam ? (fParam === 'tout' ? CARTE_FAM.map(x => x[0]) : [fParam]) : store.get('carteFam', []));
   const nrjOk = carteNrjPresent(e), nrj = new Set(store.get('carteNrj', [])), nrjRun = e.encours.energie;
   $('#content').innerHTML = `<div id="fullmap"></div>
-    <button class="mbtn mlay" id="mlay" aria-label="Calques">${icon('layers')}</button>
-    <button class="mici" id="mici" hidden>Chercher ici</button>
-    <button class="mfab" id="mfab" aria-label="Actions" aria-expanded="false">${icon('plus')}</button><div class="mfab-voile" id="mfabv" hidden></div><div class="mfab-menu" id="mfabm" hidden></div>
-    <button class="mbtn mloc${(pin && !vers) || pts ? '' : ' on'}" id="mloc" aria-label="Ma position"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+    <button class="mbtn mlay" id="mlay" aria-label="${t('Calques')}">${icon('layers')}</button>
+    <button class="mici" id="mici" hidden>${t('Chercher ici')}</button>
+    <button class="mfab" id="mfab" aria-label="${t('Actions')}" aria-expanded="false">${icon('plus')}</button><div class="mfab-voile" id="mfabv" hidden></div><div class="mfab-menu" id="mfabm" hidden></div>
+    <button class="mbtn mloc${(pin && !vers) || pts ? '' : ' on'}" id="mloc" aria-label="${t('Ma position')}"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
     <div class="mpanel" id="mpanel" hidden>
-      <div class="mseg" role="group" aria-label="Couleurs de la carte">${[['jour', 'Jour'], ['nuit', 'Nuit'], ['auto', 'Auto']].map(([k, l]) => { const on = store.get('carteNuitMode', 'auto') === k; return `<button data-nuit="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>
+      <div class="mseg" role="group" aria-label="${t('Couleurs de la carte')}">${[['jour', t('Jour')], ['nuit', t('Nuit')], ['auto', t('Auto')]].map(([k, l]) => { const on = store.get('carteNuitMode', 'auto') === k; return `<button data-nuit="${k}" class="${on ? 'on' : ''}" aria-pressed="${on}">${l}</button>`; }).join('')}</div>
       ${opts.map(([k, l]) => `<button data-clq="${k}" class="mfam${vus[k] ? ' on' : ''}" aria-pressed="${!!vus[k]}">${l}</button>`).join('')}
       ${CARTE_FAM.map(([k, l, c]) => `<button data-fam="${k}" class="mfam${fams.has(k) ? ' on' : ''}" aria-pressed="${fams.has(k)}"><i style="background:${c}"></i>${l}</button>`).join('')}
       ${nrjOk ? CARTE_NRJ.map(([k, l, c]) => `<button data-nrj="${k}" class="mfam${nrj.has(k) ? ' on' : ''}" aria-pressed="${nrj.has(k)}"><i style="background:${c}"></i>${l}</button>`).join('')
-        : `<button id="mnrjdl" class="mfam"><i style="background:#d7263d"></i>Réseaux de l’énergie · ${nrjRun && nrjRun[1] ? `${Math.floor(nrjRun[0] / nrjRun[1] * 100)} %` : carteOctets(CARTE_NRJ_TAILLE)}</button>`}
-      <a href="#/map-dl">Cartes</a>
-    </div>${vers ? `<div class="mvers"><div class="mvers-t"><b>${escapeHtml(pin.n || 'Point')}</b><span id="mvd"></span></div>
-      <button class="btn solid" id="mvtr" hidden>Tracer</button><button class="mvx" id="mvx" aria-label="Arrêter">${icon('close')}</button></div>` : ''}<button class="mrose" id="mrose" aria-label="Orientation"><svg viewBox="0 0 48 48"><path class="w" d="M8 26l16-4 16 4-16 4z"/><path class="s" d="M24 42l-4-16h8z"/><path class="n" d="M24 14l4 12h-8z"/><text x="24" y="12" text-anchor="middle">N</text></svg></button><div class="mattr">© IGN</div>${chercheOk ? `<button class="mbtn mfind" id="mfind" aria-label="Rechercher"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><div class="mcherche" id="mcherche" hidden><input id="mq" type="search" aria-label="Rechercher" autocomplete="off"><div id="mres"></div></div>` : ''}`;
+        : `<button id="mnrjdl" class="mfam"><i style="background:#d7263d"></i>${t('Réseaux de l’énergie')} · ${nrjRun && nrjRun[1] ? t('{n} %', { n: Math.floor(nrjRun[0] / nrjRun[1] * 100) }) : carteOctets(CARTE_NRJ_TAILLE)}</button>`}
+      <a href="#/map-dl">${t('Cartes')}</a>
+    </div>${vers ? `<div class="mvers"><div class="mvers-t"><b>${escapeHtml(pin.n || t('Point'))}</b><span id="mvd"></span></div>
+      <button class="btn solid" id="mvtr" hidden>${t('Tracer')}</button><button class="mvx" id="mvx" aria-label="${t('Arrêter')}">${icon('close')}</button></div>` : ''}<button class="mrose" id="mrose" aria-label="${t('Orientation')}"><svg viewBox="0 0 48 48"><path class="w" d="M8 26l16-4 16 4-16 4z"/><path class="s" d="M24 42l-4-16h8z"/><path class="n" d="M24 14l4 12h-8z"/><text x="24" y="12" text-anchor="middle">N</text></svg></button><div class="mattr">© IGN</div>${chercheOk ? `<button class="mbtn mfind" id="mfind" aria-label="${t('Rechercher')}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><div class="mcherche" id="mcherche" hidden><input id="mq" type="search" aria-label="${t('Rechercher')}" autocomplete="off"><div id="mres"></div></div>` : ''}`;
   if (window.Cartes) Cartes.pleinEcran(true);
   lastFix = lastFix || carteDerniere();
   const v = store.get('carteVue', null), from = lastFix || dataPos();
@@ -681,7 +681,7 @@ function renderFullMap() {
         container: 'fullmap', style: carteStyle(has), attributionControl: false, minZoom: 5, maxZoom: 19, dragRotate: false, pitchWithRotate: false,
         center: lastFix ? [lastFix.lon, lastFix.lat] : v ? v.c : from ? [from.lon, from.lat] : [5.6, 45.25], zoom: v ? v.z : from ? 13 : 9,
       });
-    } catch { $('#content').innerHTML = '<p class="empty">Carte indisponible</p>'; document.body.className = 'reading'; return; }
+    } catch { $('#content').innerHTML = `<p class="empty">${t('Carte indisponible')}</p>`; document.body.className = 'reading'; return; }
     carteMap.touchPitch.disable();
     carteMap.addControl(new maplibregl.ScaleControl({ maxWidth: 110, unit: 'metric' }), 'bottom-left');
     carteMap.on('load', () => {
@@ -691,7 +691,7 @@ function renderFullMap() {
       // Réseaux de l'énergie : sous les lieux (posés juste après), au-dessus du fond.
       if (nrjOk) nrj.forEach(k => carteNrjVoir(k, true));
       // Lieux : regroupés en pastilles numérotées quand on dézoome.
-      const ptsL = pts ? pts.pts.map(x => { const t = CARTE_TYPES[x.c] || ['risque', 'risque']; return { f: t[0], g: t[1], n: x.name, s: x.desc || '', lat: x.lat, lon: x.lon }; }) : [];
+      const ptsL = pts ? pts.pts.map(x => { const ty = CARTE_TYPES[x.c] || ['risque', 'risque']; return { f: ty[0], g: ty[1], n: x.name, s: x.desc || '', lat: x.lat, lon: x.lon }; }) : [];
       let lieux = carteLieux();
       // Depuis un outil (Risques…) : ses points toujours, plus les familles cochées, comme sur la carte ordinaire.
       const montre = () => [...ptsL, ...lieux.filter(x => fams.has(x.f))];
@@ -737,7 +737,7 @@ function renderFullMap() {
         versTrace();
       } else if (pin) {
         carteMap.jumpTo({ center: [pin.lon, pin.lat], zoom: Math.max(carteMap.getZoom(), 15) });
-        const m = new maplibregl.Marker({ color: '#c62828' }).setLngLat([pin.lon, pin.lat]).setPopup(carteBulle(pin.n || 'Point', '', pin.lat, pin.lon, 40)).addTo(carteMap);
+        const m = new maplibregl.Marker({ color: '#c62828' }).setLngLat([pin.lon, pin.lat]).setPopup(carteBulle(pin.n || t('Point'), '', pin.lat, pin.lon, 40)).addTo(carteMap);
         if (pin.n) m.togglePopup();
       } else if (pts && ptsL.length) {
         const b = new maplibregl.LngLatBounds();
@@ -761,10 +761,10 @@ function renderFullMap() {
       carteMap.on('moveend', iciMaj);
       iciMaj();
       if (ici) ici.onclick = () => {
-        if (!fams.size) { toast('Cochez des familles de lieux dans les calques'); $('#mlay').click(); return; }
+        if (!fams.size) { toast(t('Cochez des familles de lieux dans les calques')); $('#mlay').click(); return; }
         const c = carteMap.getCenter(), at = { lat: c.lat, lon: c.lng };
-        ici.disabled = true; ici.textContent = 'Recherche…';
-        announce('Recherche des lieux autour de ce point');
+        ici.disabled = true; ici.textContent = t('Recherche…');
+        announce(t('Recherche des lieux autour de ce point'));
         placesBusy = true;
         Lieux.refresh(at.lat, at.lon);
         if (window.Donnees) resDownload(at);
@@ -775,9 +775,9 @@ function renderFullMap() {
         lieux = carteLieux();
         carteMap.getSource('lieux').setData(carteGeo(montre()));
         if (ici && ici.disabled) {
-          ici.disabled = false; ici.textContent = 'Chercher ici'; ici.hidden = true;
+          ici.disabled = false; ici.textContent = t('Chercher ici'); ici.hidden = true;
           const n = montre().length;
-          announce(`${n} lieu${n > 1 ? 'x' : ''} affiché${n > 1 ? 's' : ''}`);
+          announce(t('{n} lieu affiché|{n} lieux affichés', { n }));
         }
         iciMaj();
       };
@@ -802,8 +802,8 @@ function renderFullMap() {
     carteMap.on('rotatestart', e => { if (e.originalEvent) suiviSet(false); });
     carteMap.on('rotate', () => { $('#mrose svg').style.transform = `rotate(${-carteMap.getBearing()}deg)`; coneMaj(); });
     const zone = $('#fullmap'), doigtsMaj = e => { doigts = e.touches.length > 0; };
-    ['touchstart', 'touchend', 'touchcancel'].forEach(t => zone.addEventListener(t, doigtsMaj, { passive: true, capture: true }));
-  }).catch(() => { $('#content').innerHTML = '<p class="empty">Carte indisponible</p>'; document.body.className = 'reading'; });
+    ['touchstart', 'touchend', 'touchcancel'].forEach(ev => zone.addEventListener(ev, doigtsMaj, { passive: true, capture: true }));
+  }).catch(() => { $('#content').innerHTML = `<p class="empty">${t('Carte indisponible')}</p>`; document.body.className = 'reading'; });
   // Mode nuit : plan et courbes inversés, simple baisse de luminosité sur la vue du ciel.
   // Jour et Nuit sont manuels ; Auto suit le thème de l'app (2.0.17 : clair → jour, sombre ou nuit rouge → nuit),
   // et non plus le capteur de lumière, qui pouvait mettre la carte en nuit dans une app en thème clair.
@@ -824,14 +824,14 @@ function renderFullMap() {
     let attente = null, repere = null;
     const panneau = on => { $('#mcherche').hidden = !on; if (on) $('#mq').focus(); else $('#mq').blur(); };
     $('#mfind').onclick = () => panneau($('#mcherche').hidden);
-    const GENRES = ['Localité', 'Relief', 'Eau', 'Lieu-dit', 'Bâtiment'];
+    const GENRES = [t('Localité'), t('Relief'), t('Eau'), t('Lieu-dit'), t('Bâtiment')];
     window.onCartesCherche = (id, r) => {
       if (id !== carteQ || !$('#mres')) return;
       const zone = $('#mres');
       zone.replaceChildren(...r.map(x => {
-        const b = document.createElement('button'), t = document.createElement('b'), s = document.createElement('small');
-        t.textContent = x.t; s.textContent = x.s || GENRES[x.k];
-        b.append(t, s);
+        const b = document.createElement('button'), titre = document.createElement('b'), s = document.createElement('small');
+        titre.textContent = x.t; s.textContent = x.s || GENRES[x.k];
+        b.append(titre, s);
         b.onclick = () => {
           panneau(false);
           suiviSet(false);
@@ -843,7 +843,7 @@ function renderFullMap() {
         };
         return b;
       }));
-      if (!r.length) zone.innerHTML = '<p class="empty">Aucun résultat</p>';
+      if (!r.length) zone.innerHTML = `<p class="empty">${t('Aucun résultat')}</p>`;
     };
     $('#mq').oninput = () => {
       clearTimeout(attente);
@@ -872,7 +872,7 @@ function renderFullMap() {
   panneau(false);
   if ($('#mnrjdl')) $('#mnrjdl').onclick = () => {
     if (!window.Cartes) return;
-    if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast('Pas de réseau');
+    if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
     carteAccord(['energie'], () => Cartes.telecharger('energie'));
   };
   document.querySelectorAll('[data-clq]').forEach(b => b.onclick = () => {
@@ -881,7 +881,7 @@ function renderFullMap() {
     nuitMaj();
   });
   $('#mloc').onclick = () => {
-    if (!lastFix) return toast('Position inconnue');
+    if (!lastFix) return toast(t('Position inconnue'));
     suiviSet(true);
     if (carteMap) carteMap.easeTo({ center: [lastFix.lon, lastFix.lat], zoom: Math.max(carteMap.getZoom(), 14), bearing: nord ? 0 : mCap != null ? mCap : carteMap.getBearing() });
   };
@@ -917,7 +917,7 @@ function renderFullMap() {
     const bouge = ll && carteMap.project(ll).dist(carteMap.project(carteMap.getCenter())) >= 1;
     if (ecart < 1.5 && !bouge) return;
     camT = Date.now();
-    carteMap.easeTo({ ...(ll ? { center: ll } : {}), bearing: b, duration: 160, easing: t => t });
+    carteMap.easeTo({ ...(ll ? { center: ll } : {}), bearing: b, duration: 160, easing: x => x });
   };
   if (window.Offline) Offline.start();
 }
@@ -971,10 +971,10 @@ function carteTrace(id) {
 function carteBulle(n, detail, lat, lon, offset = 14) {
   const d = document.createElement('div');
   d.className = 'mpop';
-  const ligne = (tag, t) => { if (!t) return; const el = document.createElement(tag); el.textContent = t; d.append(el); };
+  const ligne = (tag, txt) => { if (!txt) return; const el = document.createElement(tag); el.textContent = txt; d.append(el); };
   ligne('b', n); ligne('small', detail); ligne('small', lastFix ? fmtDist(distM(lastFix, { lat, lon })) : '');
   const a = document.createElement('div'); a.className = 'mpop-a';
-  a.innerHTML = `<button class="btn solid">Aller</button><a class="btn" href="geo:${lat},${lon}?z=17&q=${lat},${lon}(${encodeURIComponent(n)})">Itinéraire</a>`;
+  a.innerHTML = `<button class="btn solid">${t('Aller§guidage')}</button><a class="btn" href="geo:${lat},${lon}?z=17&q=${lat},${lon}(${encodeURIComponent(n)})">${t('Itinéraire')}</a>`;
   a.querySelector('button').onclick = () => { location.hash = `#/map?vers=1&lat=${lat}&lon=${lon}&n=${encodeURIComponent(n)}`; };
   d.append(a);
   return new maplibregl.Popup({ closeButton: false, maxWidth: '260px', offset }).setLngLat([lon, lat]).setDOMContent(d);
@@ -1000,7 +1000,7 @@ async function carteMini(box, id) {
   if (!box.isConnected) return null;
   if (carteMiniMap) { try { carteMiniMap.remove(); } catch { } carteMiniMap = null; }
   box.className = 'tmap'; box.innerHTML = '<div class="tmap-attr">© IGN</div>';
-  box.setAttribute('role', 'link'); box.setAttribute('aria-label', 'Voir la trace sur la carte'); box.tabIndex = 0;
+  box.setAttribute('role', 'link'); box.setAttribute('aria-label', t('Voir la trace sur la carte')); box.tabIndex = 0;
   box.onclick = () => { location.hash = `#/map?trace=${id}`; };
   let m;
   try { m = new maplibregl.Map({ container: box, style: carteStyle(has), attributionControl: false, interactive: false }); } catch { return null; }
@@ -1033,18 +1033,18 @@ function carteFab(stopSuivi = () => {}) {
     menu.hidden = voile.hidden = !on;
     fab.innerHTML = icon(on ? 'close' : 'plus');
     fab.setAttribute('aria-expanded', String(on));
-    fab.setAttribute('aria-label', on ? 'Fermer les actions' : 'Actions');
+    fab.setAttribute('aria-label', on ? t('Fermer les actions') : t('Actions'));
     if (on) dessine();
   };
   const st = () => window.Track ? Track.state() : 'idle';
   const actions = () => [
-    st() === 'idle' ? ['trace', 'rec', 'Démarrer une trace'] : ['tracevoir', 'rec', 'Trace en cours'],
-    ['point', 'pin-add', 'Marquer ce point'],
-    ['points', 'star', 'Mes points'],
-    ['traces', 'route', 'Mes traces'],
-    ['boussole', 'compass', 'Boussole'],
-    ['meteo', 'meteo', 'Météo'],
-    ['signal', 'torch', 'Me signaler'],
+    st() === 'idle' ? ['trace', 'rec', t('Démarrer une trace')] : ['tracevoir', 'rec', t('Trace en cours')],
+    ['point', 'pin-add', t('Marquer ce point')],
+    ['points', 'star', t('Mes points')],
+    ['traces', 'route', t('Mes traces')],
+    ['boussole', 'compass', t('Boussole')],
+    ['meteo', 'meteo', t('Météo')],
+    ['signal', 'torch', t('Me signaler')],
   ];
   const dessine = () => {
     menu.innerHTML = actions().map(([k, ic, l]) => `<button class="mfab-i" data-act="${k}"><span>${l}</span><i>${icon(ic)}</i></button>`).join('');
@@ -1054,7 +1054,7 @@ function carteFab(stopSuivi = () => {}) {
     trace() {
       if (!window.Track) return;
       store.set('traceGoal', '');
-      const ok = () => { if (carteMap && !carteMap.getSource('trace')) carteTrace('live'); toast('Trace démarrée', true); };
+      const ok = () => { if (carteMap && !carteMap.getSource('trace')) carteTrace('live'); toast(t('Trace démarrée'), true); };
       if (Track.start()) ok();
       else window.onTrackPermission = () => { if (Track.start()) ok(); };
     },
@@ -1072,27 +1072,27 @@ function carteFab(stopSuivi = () => {}) {
       vise.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="9"/><path d="M24 2v14M24 32v14M2 24h14M32 24h14"/></svg>';
       const barre = document.createElement('div');
       barre.className = 'mvise-bar';
-      barre.innerHTML = btn('Annuler', { id: 'mvisex' }) + btn('Ajouter à mes points', { kind: 'solid', id: 'mviseok' });
+      barre.innerHTML = btn(t('Annuler'), { id: 'mvisex' }) + btn(t('Ajouter à mes points'), { kind: 'solid', id: 'mviseok' });
       $('#content').append(vise, barre);
       fab.hidden = true;
       const fin = () => { vise.remove(); barre.remove(); fab.hidden = false; };
       $('#mvisex').onclick = fin;
       $('#mviseok').onclick = () => {
         const c = carteMap.getCenter(), p = { lat: c.lat, lon: c.lng };
-        const nom = L && L.name && distM(p, L) < 15 ? L.name : `Point du ${new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })} à ${fmtTime(new Date())}`;
+        const nom = L && L.name && distM(p, L) < 15 ? L.name : t('Point du {date} à {heure}', { date: new Date().toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }), heure: fmtTime(new Date()) });
         store.set('points', [{ id: Date.now().toString(36), name: nom, lat: p.lat, lon: p.lon, addr: '' }, ...points()]);
         fin();
-        toast(`${nom} enregistré dans Mes points`, true);
+        toast(t('{nom} enregistré dans Mes points', { nom }), true);
       };
     },
     // Mes points : liste, comme Mes traces ; un point choisi s'affiche sur la carte.
     points() {
       const l = points();
-      if (!l.length) return toast('Aucun point enregistré');
+      if (!l.length) return toast(t('Aucun point enregistré'));
       const box = document.createElement('div');
       box.className = 'modal sheet';
-      box.innerHTML = `<div class="modal-card"><h2>Mes points</h2><div class="plist">${l.slice(0, 20).map(p => listRow({ title: p.name, sub: p.addr || undefined, data: { pi: p.id } })).join('')}</div>
-        <div class="actions">${btn('Fermer', { id: 'ptclose' })}</div></div>`;
+      box.innerHTML = `<div class="modal-card"><h2>${t('Mes points')}</h2><div class="plist">${l.slice(0, 20).map(p => listRow({ title: p.name, sub: p.addr || undefined, data: { pi: p.id } })).join('')}</div>
+        <div class="actions">${btn(t('Fermer'), { id: 'ptclose' })}</div></div>`;
       openDialog(box);
       const close = () => box.remove();
       box.querySelector('#ptclose').onclick = close;
@@ -1105,11 +1105,11 @@ function carteFab(stopSuivi = () => {}) {
     },
     traces() {
       const l = traces();
-      if (!l.length) return toast('Aucune trace enregistrée');
+      if (!l.length) return toast(t('Aucune trace enregistrée'));
       const box = document.createElement('div');
       box.className = 'modal sheet';
-      box.innerHTML = `<div class="modal-card"><h2>Mes traces</h2><div class="plist">${l.slice(0, 12).map(t => listRow({ title: traceName(t), sub: new Date(t.start).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' }), data: { tr: t.id } })).join('')}</div>
-        <div class="actions">${btn('Fermer', { id: 'trclose' })}</div></div>`;
+      box.innerHTML = `<div class="modal-card"><h2>${t('Mes traces')}</h2><div class="plist">${l.slice(0, 12).map(x => listRow({ title: traceName(x), sub: new Date(x.start).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' }), data: { tr: x.id } })).join('')}</div>
+        <div class="actions">${btn(t('Fermer'), { id: 'trclose' })}</div></div>`;
       openDialog(box);
       const close = () => box.remove();
       box.querySelector('#trclose').onclick = close;

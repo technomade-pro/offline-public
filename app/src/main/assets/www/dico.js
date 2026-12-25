@@ -9,7 +9,19 @@ function chargerTermes() {
   if (!termesChargement) termesChargement = new Promise(ok => {
     const s = document.createElement('script');
     s.src = 'termes-medicaux.js';
-    s.onload = () => { TERMES_L = (window.TERMES || []).map(t => ({ t, f: fold(t[0]) })); ok(TERMES_L); };
+    // En anglais : t.en = [équivalent, définition…] (termes-medicaux-en.js, fabriqué par tools/termes-en.mjs), 0 si non traduit.
+    const pret = () => {
+      const en = window.TERMES_EN && TERMES_EN.termes.length === TERMES.length ? TERMES_EN.termes : [];
+      TERMES_L = (window.TERMES || []).map((t, i) => { if (en[i]) t.en = en[i]; return { t, f: fold(t[0]), g: en[i] ? fold(en[i][0]) : '' }; });
+      ok(TERMES_L);
+    };
+    s.onload = () => {
+      if (LANGUE !== 'en') return pret();
+      const e = document.createElement('script');
+      e.src = 'termes-medicaux-en.js';
+      e.onload = e.onerror = pret;
+      document.head.appendChild(e);
+    };
     s.onerror = () => { TERMES_L = []; ok(TERMES_L); };
     document.head.appendChild(s);
   });
@@ -22,33 +34,36 @@ function chercherTermes(q, max = 40, exact = false) {
   if (k.length < (exact ? 2 : 3)) return [];
   const res = [];
   for (const e of TERMES_L) {
-    const r = e.f === k ? 0 : exact ? -1 : e.f.startsWith(k) ? 1 : e.f.includes(k) ? 2 : -1;
-    if (r >= 0) res.push([r, e.f.length, e.t]);
+    const rang = f => f === k ? 0 : exact ? -1 : f.startsWith(k) ? 1 : f.includes(k) ? 2 : -1;
+    const a = rang(e.f), b = e.g ? rang(e.g) : -1, r = a < 0 ? b : b < 0 ? a : Math.min(a, b);
+    if (r >= 0) res.push([r, r === a ? e.f.length : e.g.length, e.t]);
   }
   return res.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, max).map(r => r[2]);
 }
 // Fiche de la bibliothèque qui porte le nom du mot (« Tibia », « Paracétamol »), s'il y en a une.
 let dicoFiches = null;
 function dicoFiche(mot) {
-  if (!dicoFiches) { dicoFiches = {}; for (const id of Object.keys(TITLE)) dicoFiches[fold(TITLE[id])] = dicoFiches[fold(TITLE[id])] || id; }
+  // En anglais, un article garde son titre français dans « nom » : les deux titres mènent à la fiche.
+  if (!dicoFiches) { dicoFiches = {}; for (const id of Object.keys(TITLE)) for (const n of [MED.art[id] && MED.art[id].nom, TITLE[id]]) if (n) dicoFiches[fold(n)] = dicoFiches[fold(n)] || id; }
   return dicoFiches[fold(mot)] || null;
 }
 function termeHtml(t) {
-  const id = dicoFiche(t[0]);
-  return `<div class="medoc"><span class="dico-t"><b>${id ? `<a href="#/c/${id}">${escapeHtml(t[0])}</a>` : escapeHtml(t[0])}</b>${t[1] ? `<i class="wtag">${escapeHtml(t[1])}</i>` : ''}</span>
-    ${t[2].map(([d, g]) => `<span class="dico-s">${escapeHtml(g)} <small>${escapeHtml(d)}</small></span>`).join('')}</div>`;
+  const en = t.en, id = dicoFiche(t[0]) || (en && en[0] && dicoFiche(en[0])), nom = t[0] + (en && en[0] && en[0] !== t[0] ? ' · ' + en[0] : '');
+  const lib = (genre, x) => window.TERMES_EN && TERMES_EN[genre][x] || x;
+  return `<div class="medoc"><span class="dico-t"><b>${id ? `<a href="#/c/${id}">${escapeHtml(nom)}</a>` : escapeHtml(nom)}</b>${t[1] ? `<i class="wtag">${escapeHtml(lib('natures', t[1]))}</i>` : ''}</span>
+    ${t[2].map(([d, g], i) => `<span class="dico-s">${escapeHtml(en && en[i + 1] || g)} <small>${escapeHtml(lib('domaines', d))}</small></span>`).join('')}</div>`;
 }
 
 // Dictionnaires bilingues : WikDict (données du Wiktionnaire), un fichier par langue avec les deux sens
 // (dico-en.otiles…, release cartes-2, fabriqués par tools/build-dicos.mjs), téléchargés comme une carte.
 // Lecture par Cartes.entree(nom, i) : 0 index { a: […], b: […] }, puis les morceaux du sens a (langue → français)
 // et ceux du sens b (français → langue). Entrée : [mot replié, mot, nature, [[sens, traductions]…]].
-const DICO_LANGUES = [['en', 'Anglais'], ['es', 'Espagnol'], ['de', 'Allemand'], ['it', 'Italien']];
+const DICO_LANGUES = [['en', t('Anglais')], ['es', t('Espagnol')], ['de', t('Allemand')], ['it', t('Italien')]];
 // Dictionnaire français (dico-fr, tools/build-dico-fr.mjs) : même format, sens a seul ; une forme fléchie renvoie à
 // son mot : [mot replié, mot ou 0, '', « cheval »].
 const DICO_TAILLES = { fr: 23.9e6, en: 5.1e6, es: 1.8e6, de: 4.7e6, it: 1.6e6 };
 const dicoNom = lg => `dico-${lg}`;
-const dicoLangueNom = lg => lg === 'fr' ? 'Français' : (DICO_LANGUES.find(l => l[0] === lg) || [, lg])[1];
+const dicoLangueNom = lg => lg === 'fr' ? t('Français') : (DICO_LANGUES.find(l => l[0] === lg) || [, lg])[1];
 const dicoForme = e => typeof e[3] === 'string';
 const dicoLire = (lg, i) => {
   const b = window.Cartes && Cartes.entree ? Cartes.entree(dicoNom(lg), i) : '';
@@ -122,25 +137,26 @@ function renderDictionnaire() {
   const pret = med || dicoNom(lg) in e.fichiers, run = !med && e.encours[dicoNom(lg)];
   const tailles = store.get('carteVerif', {}).tailles || {};
   // Taille de tout ce que le bouton télécharge : dictionnaire et traduction de la langue.
-  const total = med ? 0 : langueManque([lg], [dicoNom(lg)]).reduce((t, n) => t + (tailles[n] || (n.startsWith('dico-') ? DICO_TAILLES[n.slice(5)] : n === 'moteur-trad' ? 1.9e6 : 25e6)), 0);
-  const puces = chipGroup('Dictionnaire', [chip('Médical', { on: med, data: { dl: 'med' } }), chip('Français', { on: lg === 'fr', data: { dl: 'fr' } }), ...DICO_LANGUES.map(([c, l]) => chip(l, { on: lg === c, data: { dl: c } }))]);
-  const dl = run ? `<div class="crow"><span>${dicoLangueNom(lg)}</span><small class="run" id="dcp">${run[1] ? Math.floor(run[0] / run[1] * 100) : 0} %</small></div>`
-    : `<div class="crow"><span>${dicoLangueNom(lg)}</span><small>${carteOctets(total || DICO_TAILLES[lg])}</small>${btn('Télécharger', { kind: 'solid', id: 'dcdl' })}</div>`;
-  renderPage('Dictionnaire', `<div class="notes">${puces}
-    ${pret ? `${(t => uiSearch(`id="dcq" placeholder="${t}" aria-label="${t}" value="${escapeHtml(dicoQuery)}" autocapitalize="none"`))(med ? 'Terme médical' : lg === 'fr' ? 'Mot' : `Mot en ${dicoLangueNom(lg).toLowerCase()} ou en français`)}
+  const total = med ? 0 : langueManque([lg], [dicoNom(lg)]).reduce((s, n) => s + (tailles[n] || (n.startsWith('dico-') ? DICO_TAILLES[n.slice(5)] : n === 'moteur-trad' ? 1.9e6 : 25e6)), 0);
+  const puces = chipGroup(t('Dictionnaire'), [chip(t('Médical'), { on: med, data: { dl: 'med' } }), chip(t('Français'), { on: lg === 'fr', data: { dl: 'fr' } }), ...DICO_LANGUES.map(([c, l]) => chip(l, { on: lg === c, data: { dl: c } }))]);
+  const dl = run ? `<div class="crow"><span>${dicoLangueNom(lg)}</span><small class="run" id="dcp">${t('{n} %', { n: run[1] ? Math.floor(run[0] / run[1] * 100) : 0 })}</small></div>`
+    : `<div class="crow"><span>${dicoLangueNom(lg)}</span><small>${carteOctets(total || DICO_TAILLES[lg])}</small>${btn(t('Télécharger'), { kind: 'solid', id: 'dcdl' })}</div>`;
+  renderPage(t('Dictionnaire'), `<div class="notes">${puces}${med ? avisLigne() : ''}
+    ${pret ? `${(txt => uiSearch(`id="dcq" placeholder="${txt}" aria-label="${txt}" value="${escapeHtml(dicoQuery)}" autocapitalize="none"`))(med ? t('Terme médical') : lg === 'fr' ? t('Mot') : t('Mot en {langue} ou en français', { langue: LANGUE === 'en' ? dicoLangueNom(lg) : dicoLangueNom(lg).toLowerCase() }))}
       <div id="dcr"></div>` : `<div class="cacc">${dl}</div>`}
-    ${!med && pret ? `<div class="cacc dico-g"><div class="crow"><span>${dicoLangueNom(lg)}</span><small>${carteOctets(e.fichiers[dicoNom(lg)])}</small>${btn('Supprimer', { id: 'dcdel' })}</div></div>` : ''}
-    <p class="attrib">${med || lg === 'fr' ? 'Wiktionnaire' : 'WikDict · Wiktionnaire'} · CC BY-SA</p></div>`);
+    ${!med && pret ? `<div class="cacc dico-g"><div class="crow"><span>${dicoLangueNom(lg)}</span><small>${carteOctets(e.fichiers[dicoNom(lg)])}</small>${btn(t('Supprimer'), { id: 'dcdel' })}</div></div>` : ''}
+    <p class="attrib">${med || lg === 'fr' ? t('Wiktionnaire') : 'WikDict · Wiktionnaire'} · CC BY-SA${med && LANGUE === 'en' ? ' · translated by Offline' : ''}</p></div>`);
   document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => { dicoChoix = b.dataset.dl; renderDictionnaire(); });
+  if (med) avisFenetre();
   window.onDico = (n, recu, total, etat) => {
     if (!location.hash.startsWith('#/dictionnaire')) return;
-    if (etat !== 'run') { if (etat === 'error') toast('Téléchargement interrompu'); return setTimeout(renderDictionnaire, 200); }
+    if (etat !== 'run') { if (etat === 'error') toast(t('Téléchargement interrompu')); return setTimeout(renderDictionnaire, 200); }
     const p = $('#dcp');
-    if (p && total) p.textContent = `${Math.floor(recu / total * 100)} %`; else if (!p) renderDictionnaire();
+    if (p && total) p.textContent = t('{n} %', { n: Math.floor(recu / total * 100) }); else if (!p) renderDictionnaire();
   };
   if ($('#dcdl')) $('#dcdl').onclick = () => {
-    if (!window.Cartes) return toast('Disponible dans l’application');
-    if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast('Pas de réseau');
+    if (!window.Cartes) return toast(t('Disponible dans l’application'));
+    if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
     const noms = langueManque([lg], [dicoNom(lg)]);
     carteAccord(noms, () => { noms.forEach(n => Cartes.telecharger(n)); setTimeout(renderDictionnaire, 300); });
   };
@@ -160,10 +176,10 @@ function renderDictionnaire() {
     else if (lg === 'fr') h = q.length >= 2 ? liste(frChercher(q).map(dicoHtml)) : '';
     else if (q.length >= 2) {
       const a = chercherDico(lg, 'a', q), b = chercherDico(lg, 'b', q);
-      if (a.length) h += `<h3 class="sheet-h">${dicoLangueNom(lg)} → Français</h3>` + liste(a.map(dicoHtml));
-      if (b.length) h += `<h3 class="sheet-h">Français → ${dicoLangueNom(lg)}</h3>` + liste(b.map(dicoHtml));
+      if (a.length) h += `<h3 class="sheet-h">${dicoLangueNom(lg)} → ${t('Français')}</h3>` + liste(a.map(dicoHtml));
+      if (b.length) h += `<h3 class="sheet-h">${t('Français')} → ${dicoLangueNom(lg)}</h3>` + liste(b.map(dicoHtml));
     }
-    $('#dcr').innerHTML = h || (q.length >= (med ? 3 : 2) && (!med || TERMES_L) ? '<p class="empty">Aucun mot trouvé</p>' : '');
+    $('#dcr').innerHTML = h || (q.length >= (med ? 3 : 2) && (!med || TERMES_L) ? `<p class="empty">${t('Aucun mot trouvé')}</p>` : '');
   };
   input.addEventListener('input', draw);
   if (med) chargerTermes().then(() => { if (input.isConnected) draw(); }); else draw();
@@ -255,17 +271,17 @@ function dicoExtraHtml(q, redraw) {
   let h = '';
   redraw = redraw || (() => { if ($('#q') && $('#q').value.trim() === q) renderResults(); });
   if (!TERMES_L) chargerTermes().then(redraw);
-  const t = chercherTermes(q, 3);
+  const termes = chercherTermes(q, 3);
   const lien = (c, l) => `<h2 class="res-h"><a href="#/dictionnaire" data-dico="${c}" data-dicoq="${escapeHtml(q)}">${l}</a></h2>`;
-  if (t.length) h += lien('med', 'Termes médicaux') + t.map(termeHtml).join('');
-  const lienTrad = '<h2 class="res-h"><a href="#/traduction">Traductions</a></h2>';
+  if (termes.length) h += lien('med', t('Termes médicaux')) + termes.map(termeHtml).join('');
+  const lienTrad = `<h2 class="res-h"><a href="#/traduction">${t('Traductions')}</a></h2>`;
   if (/\p{L}\s+\p{L}/u.test(q) && q.length <= 300 && /\p{L}/u.test(q)) {
     const r = typeof tradCharge === 'function' && window.Cartes ? phraseTraductions(q, redraw) : [];
     if (r.length) h += lienTrad + tradRowsHtml(r);
   }
   if (!/^[\p{L}' -]+$/u.test(q)) return h;
   if (!/\s/.test(q)) { const r = motTraductions(q); if (r.length) h += lienTrad + tradRowsHtml(r); }
-  if (dicoPresent('fr')) { const f = frDefinitions(q, 2); if (f.length) h += lien('fr', 'Dictionnaire') + f.map(dicoHtml).join(''); }
+  if (dicoPresent('fr')) { const f = frDefinitions(q, 2); if (f.length) h += lien('fr', t('Dictionnaire')) + f.map(dicoHtml).join(''); }
   for (const lg of dicoInstalles()) {
     const r = [...chercherDico(lg, 'a', q, 2, true), ...chercherDico(lg, 'b', q, 2, true)];
     if (r.length) h += lien(lg, dicoLangueNom(lg)) + r.map(dicoHtml).join('');
@@ -287,12 +303,12 @@ function dicoFenetre(mot, lang) {
     let h = '';
     if (lang === 'fr') {
       if (dicoPresent('fr')) h += frDefinitions(mot).map(dicoHtml).join('');
-      h += bloc('Termes médicaux', chercherTermes(mot, 3, true), termeHtml);
-      if (!dicoPresent('fr')) for (const lg of dicoInstalles()) h += bloc(`Français → ${dicoLangueNom(lg)}`, dicoMot(lg, 'b', mot), dicoHtml);
-    } else if (dicoPresent(lang)) h += bloc(`${dicoLangueNom(lang)} → Français`, dicoMot(lang, 'a', mot), dicoHtml);
+      h += bloc(t('Termes médicaux'), chercherTermes(mot, 3, true), termeHtml);
+      if (!dicoPresent('fr')) for (const lg of dicoInstalles()) h += bloc(`${t('Français')} → ${dicoLangueNom(lg)}`, dicoMot(lg, 'b', mot), dicoHtml);
+    } else if (dicoPresent(lang)) h += bloc(`${dicoLangueNom(lang)} → ${t('Français')}`, dicoMot(lang, 'a', mot), dicoHtml);
     const manque = (lang === 'fr' || DICO_LANGUES.some(l => l[0] === lang)) && !dicoPresent(lang);
-    box.innerHTML = `<div class="modal-card"><h2>${escapeHtml(mot)}</h2>${h || (manque ? '' : '<p class="empty">Aucune définition</p>')}
-      <div class="actions">${manque ? `<a class="btn solid" href="#/dictionnaire" id="dcgo">${escapeHtml(dicoLangueNom(lang))}</a>` : ''}${btn('Fermer', { id: 'dcclose' })}</div></div>`;
+    box.innerHTML = `<div class="modal-card"><h2>${escapeHtml(mot)}</h2>${h || (manque ? '' : `<p class="empty">${t('Aucune définition')}</p>`)}
+      <div class="actions">${manque ? `<a class="btn solid" href="#/dictionnaire" id="dcgo">${escapeHtml(dicoLangueNom(lang))}</a>` : ''}${btn(t('Fermer'), { id: 'dcclose' })}</div></div>`;
     box.querySelector('#dcclose').onclick = () => box.remove();
     const go = box.querySelector('#dcgo');
     if (go) go.onclick = () => { dicoChoix = lang; dicoQuery = ''; box.remove(); };
@@ -330,7 +346,7 @@ function dicoMotSous(x, y) {
     ouvert = Date.now();
     try { getSelection().removeAllRanges(); } catch { }
     if (navigator.vibrate) navigator.vibrate(10);
-    dicoFenetre(m, el.closest('#trout') ? tradVers : 'fr');
+    dicoFenetre(m, el.closest('#trout') ? tradVers : $('.read-view').lang === 'en' ? 'en' : 'fr');
     return true;
   };
   document.addEventListener('pointerdown', e => {

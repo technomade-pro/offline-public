@@ -20,18 +20,18 @@ public class UpdatedReceiver extends BroadcastReceiver {
         // La notification « Nouvelle version » n'a plus lieu d'être (2.54).
         nm.cancel(Annonces.NID_VERSION);
         if (!Notifs.on(context, "maj")) return;
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Mises à jour", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(context, "Mises à jour", "Updates"), NotificationManager.IMPORTANCE_HIGH));
         Intent open = new Intent(context, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         PendingIntent tap = PendingIntent.getActivity(context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification n = new Notification.Builder(context, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Mise à jour")
-                .setContentText("Version " + Updater.versionName(context) + " installée")
+                .setContentTitle(Langue.t(context, "Offline · Mise à jour", "Offline · Update"))
+                .setContentText("Version " + Updater.versionName(context) + Langue.t(context, " installée", " installed"))
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .build();
         try { nm.notify(1, n); } catch (SecurityException ignored) { }
-        Historique.ajoute(context, "maj", "Mise à jour", "Version " + Updater.versionName(context) + " installée", "");
+        Historique.ajoute(context, "maj", Langue.t(context, "Mise à jour", "Update"), "Version " + Updater.versionName(context) + Langue.t(context, " installée", " installed"), "");
     }
 }

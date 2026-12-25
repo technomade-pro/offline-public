@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Raccourci : langue du téléphone, choisie par Android (français dans values-fr). -->
 <resources>
-    <string name="app_name">Offline</string>
-    <string name="raccourci_urgence">Urgence</string>
+    <string name="app_name" translatable="false">Offline</string>
+    <string name="raccourci_urgence">Emergency</string>
 </resources>

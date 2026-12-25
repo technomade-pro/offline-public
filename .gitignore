@@ -4,6 +4,8 @@ local.properties
 *.iml
 .idea/
 app/src/main/assets/www/content.js
+app/src/main/assets/www/content-fr.js
+app/src/main/assets/www/content-en.js
 apk/
 tools/wikimed-cache/
 cartes-travail/

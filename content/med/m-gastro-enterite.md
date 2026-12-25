@@ -69,7 +69,7 @@ Les solutions de réhydratation peuvent se retrouver sous diverses formes. Dans 
 
 Bien que pas conseillé par rapport à la solution de réhydratation, on peut temporairement préparer soi-même une alternative à une solution de réhydratation.
 
-- Mélanger un litre d’eau stérile, six cuillères à café de sucre et une cuillère à café de sel.
+- Mélanger un litre d’eau stérile, six cuillères à café rases de sucre et une demi-cuillère à café rase de sel.
 - On peut remplacer le sucre par un jus de fruit non sucré, selon la recette suivante\[réf. à confirmer\] :
   - 360 ml de jus d'orange non sucré,
   - 600 ml d'eau stérile ou eau de source ou eau bouillie refroidie,

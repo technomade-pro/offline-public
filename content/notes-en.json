@@ -1,0 +1,369 @@
+{
+ "verifie": "24 December 2026",
+ "notes": {
+  "m-etat-de-choc-circulatoire": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-choc-anaphylactique": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-hemorragie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-plaie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-brulure": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-fracture": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-luxation": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-entorse": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-traumatisme-cranien": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-commotion-cerebrale": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-noyade": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-electrisation": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-syncope": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-accident-vasculaire-cerebral": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-infarctus-du-myocarde": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-epilepsie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-hypoglycemie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-asthme": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-hypothermie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-hyperthermie": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-oedeme-pulmonaire-de-haute-altitude": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-intoxication-au-monoxyde-de-carbone": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-foudroiement": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-envenimation": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-vipere-aspic": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-vipere-peliade": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-sepsis": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-meningite": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-botulisme": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-amanite-phalloide": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-intoxication-par-les-champignons": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-grande-cigue": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-accouchement": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-attaque-de-panique": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-agent-innervant": {
+   "md": "**In France, in an emergency, call 15 (SAMU) or 112.** By text message, if you cannot hear or speak: 114.",
+   "src": [
+    [
+     "service-public.gouv.fr, emergency numbers, checked 3 December 2026",
+     "https://www.service-public.gouv.fr/particuliers/vosdroits/F33954"
+    ]
+   ]
+  },
+  "m-paracetamol": {
+   "md": "**In France, do not take more than 3 g a day without medical advice** (adults): at most 1 g per dose, with at least 4 hours between doses. Only a doctor may increase this, never above 4 g a day.",
+   "src": [
+    [
+     "ANSM, paracetamol, updated 25 June 2024",
+     "https://ansm.sante.fr/dossiers-thematiques/medicaments-de-la-douleur/le-paracetamol"
+    ],
+    [
+     "ANSM, using paracetamol properly, 18 October 2021",
+     "https://ansm.sante.fr/actualites/savez-vous-bien-utiliser-le-paracetamol-contre-la-douleur-et-la-fievre"
+    ]
+   ]
+  },
+  "m-ibuprofene": {
+   "md": "**In France, do not take ibuprofen for chickenpox.** For pain or fever with an infection, use paracetamol first: ibuprofen can hide the symptoms and lead to serious infectious complications. It is contraindicated from the start of the 6th month of pregnancy.",
+   "src": [
+    [
+     "ANSM, NSAIDs and serious infectious complications, updated 28 April 2023",
+     "https://ansm.sante.fr/actualites/anti-inflammatoires-non-steroidiens-ains-et-complications-infectieuses-graves"
+    ]
+   ]
+  },
+  "m-iodure-de-potassium": {
+   "md": "**In France, take potassium iodide tablets only when the authorities tell you to.** Doses for the French 65 mg tablets: over 12 years and adults, 2 tablets; from 3 to 12 years, 1 tablet; from 1 month to 3 years, half a tablet; under 1 month, a quarter of a tablet.",
+   "src": [
+    [
+     "Base de données publique des médicaments, potassium iodide 65 mg (Pharmacie centrale des armées), text of 6 January 2021",
+     "https://base-donnees-publique.medicaments.gouv.fr/medicament/69564327/extrait"
+    ]
+   ]
+  },
+  "m-tique": {
+   "md": "**In France, the advice is to use a tick remover from a pharmacy.** Grasp the tick close to the skin and pull gently but firmly with a circular motion, then disinfect. Do not put any product on the tick.",
+   "src": [
+    [
+     "sante.fr, tick bites, 23 July 2025",
+     "https://sante.fr/comment-eviter-les-morsures-de-tiques"
+    ]
+   ]
+  },
+  "m-morsure-de-serpent": {
+   "md": "**In France, call 15 (SAMU) or 112 after a snake bite.** Lie down, take off rings and tight items, and keep the limb still. No tourniquet, no compression, no cutting or sucking of the wound, no ice. For pain, paracetamol only: no aspirin or anti-inflammatories.",
+   "src": [
+    [
+     "ameli.fr, snake bites, 29 July 2025",
+     "https://www.ameli.fr/assure/sante/urgence/morsures-griffures-piqures/morsure-serpent"
+    ]
+   ]
+  }
+ }
+}

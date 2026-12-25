@@ -41,8 +41,8 @@ import java.util.regex.Pattern;
 public class ObsWatch extends JobService {
     private static final int JOB_ID = 43;
     private static final String CHANNEL = "observatoire";
-    static final String[][] DOMAINS = { { "elec", "Électricité" }, { "carbu", "Carburants" }, { "eau", "Eau" }, { "meteo", "Météo" }, { "crues", "Crues" } };
-    private static final String[] LEVELS = { "Normal", "Vigilance", "Alerte", "Critique" };
+    static final String[][] DOMAINS = { { "elec", "Électricité", "Electricity" }, { "carbu", "Carburants", "Fuel" }, { "eau", "Eau", "Water" }, { "meteo", "Météo", "Weather" }, { "crues", "Crues", "Floods" } };
+    private static final String[] LEVELS = { "Normal", "Vigilance", "Alerte", "Critique" }, LEVELS_EN = { "Normal", "Caution", "Alert", "Critical" };
 
     private static SharedPreferences prefs(Context c) { return c.getSharedPreferences("obswatch", Context.MODE_PRIVATE); }
 
@@ -95,6 +95,8 @@ public class ObsWatch extends JobService {
 
     @Override public boolean onStopJob(JobParameters p) { return true; }
 
+    private static String domaine(Context c, int i) { return Langue.t(c, DOMAINS[i][1], DOMAINS[i][2]); }
+
     // Compare aux derniers niveaux connus (page et veille calculent chaque domaine de la même façon ;
     // -1 = pas de donnée, niveau gardé). Hausse vers Vigilance, Alerte ou Critique (depuis la 1.60,
     // à la demande de Jim ; avant : dès Alerte) : notification. Retour d'Alerte ou Critique à Vigilance :
@@ -105,9 +107,9 @@ public class ObsWatch extends JobService {
         for (int i = 0; i < now.length && i < DOMAINS.length; i++) {
             if (now[i] < 0) continue;
             int prev = sp.getInt("l_" + DOMAINS[i][0], 0);
-            if (now[i] >= 1 && now[i] > prev) notify(c, i, DOMAINS[i][1] + " : " + LEVELS[now[i]]);
-            else if (now[i] == 0 && prev >= 1) notify(c, i, DOMAINS[i][1] + " : retour à la normale");
-            else if (now[i] == 1 && prev >= 2) notify(c, i, DOMAINS[i][1] + " : fin d'alerte (Vigilance)");
+            if (now[i] >= 1 && now[i] > prev) notify(c, i, domaine(c, i) + Langue.t(c, " : " + LEVELS[now[i]], ": " + LEVELS_EN[now[i]]));
+            else if (now[i] == 0 && prev >= 1) notify(c, i, domaine(c, i) + Langue.t(c, " : retour à la normale", ": back to normal"));
+            else if (now[i] == 1 && prev >= 2) notify(c, i, domaine(c, i) + Langue.t(c, " : fin d'alerte (Vigilance)", ": end of alert (Caution)"));
             ed.putInt("l_" + DOMAINS[i][0], now[i]);
         }
         ed.apply();
@@ -119,41 +121,41 @@ public class ObsWatch extends JobService {
     private static void rappelle(Context c) {
         SharedPreferences sp = prefs(c);
         String motif = null;
-        for (int i : new int[] { 0, 3, 4 }) if (motif == null && sp.getInt("l_" + DOMAINS[i][0], 0) >= 2) motif = DOMAINS[i][1];
+        for (int i : new int[] { 0, 3, 4 }) if (motif == null && sp.getInt("l_" + DOMAINS[i][0], 0) >= 2) motif = domaine(c, i);
         if (motif == null) { sp.edit().remove("rappele").apply(); return; }
         if (sp.getBoolean("rappele", false) || !sp.getBoolean("manque", false) || !Notifs.on(c, "telecharger")) return;
         sp.edit().putBoolean("rappele", true).apply();
-        String texte = motif + " en alerte : téléchargez ce qui manque avant une coupure";
+        String texte = motif + Langue.t(c, " en alerte : téléchargez ce qui manque avant une coupure", " on alert: download what is missing before an outage");
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Alertes de la Veille nationale", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(c, "Alertes de la Veille nationale", "National watch alerts"), NotificationManager.IMPORTANCE_HIGH));
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("hash", "#/tout");
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Prêt en cas de coupure ?")
+                .setContentTitle(Langue.t(c, "Offline · Prêt en cas de coupure ?", "Offline · Ready for an outage?"))
                 .setContentText(texte)
                 .setStyle(new Notification.BigTextStyle().bigText(texte))
                 .setContentIntent(PendingIntent.getActivity(c, 48, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT))
                 .setAutoCancel(true)
                 .build();
         try { nm.notify(510, n); } catch (SecurityException ignored) { }
-        Historique.ajoute(c, "telecharger", "Tout télécharger", texte, "#/tout");
+        Historique.ajoute(c, "telecharger", Langue.t(c, "Tout télécharger", "Download everything"), texte, "#/tout");
     }
 
     private static void notify(Context c, int id, String text) {
         if (!Notifs.on(c, "veille")) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Alertes de la Veille nationale", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(c, "Alertes de la Veille nationale", "National watch alerts"), NotificationManager.IMPORTANCE_HIGH));
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("hash", "#/observatoire");
         PendingIntent tap = PendingIntent.getActivity(c, 20 + id, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Veille nationale")
+                .setContentTitle(Langue.t(c, "Offline · Veille nationale", "Offline · National watch"))
                 .setContentText(text)
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .build();
         try { nm.notify(500 + id, n); } catch (SecurityException ignored) { }
-        Historique.ajoute(c, "veille", "Veille nationale", text, "#/observatoire");
+        Historique.ajoute(c, "veille", Langue.t(c, "Veille nationale", "National watch"), text, "#/observatoire");
     }
 
     // ---------- Vérification horaire ----------

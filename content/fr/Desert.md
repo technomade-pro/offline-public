@@ -28,7 +28,7 @@ Ce sont de vastes étendues plates couvertes de sable ou de gravier. « Plat » 
 
 Les marais salants sont des étendues plates et désolées, parfois parsemées de touffes d'herbe mais sans autre végétation. Ils se forment dans les régions arides où l'eau de pluie s'est accumulée puis évaporée, laissant d'importants dépôts de sels alcalins et une eau très salée, imbuvable. Une croûte de 2,5 à 30 centimètres d'épaisseur se forme au-dessus de l'eau salée.
 
-Dans les régions arides, certains marais salants couvrent des centaines de kilomètres carrés. Ils abritent généralement beaucoup d'insectes, dont la plupart piquent. Évitez-les. Ce terrain est très corrosif pour les chaussures, les vêtements et la peau. Le Chott el-Arab, à la frontière entre l'Iran et l'Irak, en est un bon exemple.
+Dans les régions arides, certains marais salants couvrent des centaines de kilomètres carrés. Ils abritent généralement beaucoup d'insectes, dont la plupart piquent. Évitez-les. Ce terrain est très corrosif pour les chaussures, les vêtements et la peau.
 
 **LE TERRAIN ACCIDENTÉ**
 
@@ -147,7 +147,7 @@ Il est dû à une perte importante d'eau et de sel. Symptômes : maux de tête, 
 
 **LE COUP DE CHALEUR**
 
-Une perte extrême d'eau et de sel, et l'incapacité du corps à se refroidir, peuvent provoquer un coup de chaleur. Sans refroidissement immédiat, la victime peut mourir. Symptômes : absence de transpiration, peau chaude et sèche, maux de tête, vertiges, pouls rapide, nausées et vomissements, confusion mentale jusqu'à la perte de connaissance. Mettez immédiatement la victime à l'ombre. Allongez-la sur un brancard ou équivalent, à environ 45 centimètres du sol. Desserrez ses vêtements. Versez-lui de l'eau dessus (peu importe qu'elle soit polluée ou saumâtre) et éventez-la. Massez-lui les bras, les jambes et le corps. Si elle reprend connaissance, faites-la boire par petites quantités toutes les 3 minutes. Si les secours sont joignables, appelez le 15 ou le 112 sans attendre.
+Si les secours sont joignables, appelez le 15 ou le 112 sans attendre. Une perte extrême d'eau et de sel, et l'incapacité du corps à se refroidir, peuvent provoquer un coup de chaleur. Sans refroidissement immédiat, la victime peut mourir. Symptômes : absence de transpiration, peau chaude et sèche, maux de tête, vertiges, pouls rapide, nausées et vomissements, confusion mentale jusqu'à la perte de connaissance. Mettez immédiatement la victime à l'ombre. Allongez-la sur un brancard ou équivalent, à environ 45 centimètres du sol. Desserrez ses vêtements. Versez-lui de l'eau dessus (peu importe qu'elle soit polluée ou saumâtre) et éventez-la. Le plus efficace est de la plonger dans l'eau froide jusqu'au cou, si vous le pouvez ; sinon, continuez à la mouiller et à l'éventer. _(Sources : Resuscitation Council UK, 2025 ; American Family Physician, 2025.)_ Si elle reprend connaissance, faites-la boire par petites quantités toutes les 3 minutes.
 
 ### PRÉCAUTIONS
 

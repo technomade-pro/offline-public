@@ -132,7 +132,7 @@ final class Device {
     public void shareText(String text) {
         android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
                 .setType("text/plain").putExtra(android.content.Intent.EXTRA_TEXT, text);
-        activity.runOnUiThread(() -> activity.startActivity(android.content.Intent.createChooser(send, "Partager Offline")));
+        activity.runOnUiThread(() -> activity.startActivity(android.content.Intent.createChooser(send, Langue.t(activity, "Partager Offline", "Share Offline"))));
     }
 
     @JavascriptInterface
@@ -150,7 +150,7 @@ final class Device {
                         .putExtra(android.content.Intent.EXTRA_STREAM, uri)
                         .addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 send.setClipData(android.content.ClipData.newRawUri("Offline.apk", uri));
-                activity.runOnUiThread(() -> activity.startActivity(android.content.Intent.createChooser(send, "Envoyer Offline")));
+                activity.runOnUiThread(() -> activity.startActivity(android.content.Intent.createChooser(send, Langue.t(activity, "Envoyer Offline", "Send Offline"))));
             } catch (Exception ignored) { }
         }).start();
     }

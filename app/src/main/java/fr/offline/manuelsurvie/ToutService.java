@@ -164,7 +164,7 @@ public class ToutService extends JobService {
     }
 
     private Notification.Builder base() {
-        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL, "Tout télécharger", NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(this, "Tout télécharger", "Download everything"), NotificationManager.IMPORTANCE_LOW));
         return new Notification.Builder(this, CHANNEL).setSmallIcon(R.drawable.ic_notif).setContentIntent(ouvre());
     }
 
@@ -172,15 +172,15 @@ public class ToutService extends JobService {
         org.json.JSONObject o = Telechargement.tout(dir(this));
         String m = o == null ? "" : o.optString("motif");
         int n = (int) (100 * Telechargement.avance(dir(this)));
-        String t = m.equals("wifi") ? "En attente du Wi-Fi" : m.equals("reseau") ? "En attente du réseau" : m.equals("batterie") ? "En attente : batterie faible" : n + " %";
-        return base().setContentTitle("Offline · Tout télécharger").setContentText(t).setProgress(100, n, false)
+        String t = m.equals("wifi") ? Langue.t(this, "En attente du Wi-Fi", "Waiting for Wi-Fi") : m.equals("reseau") ? Langue.t(this, "En attente du réseau", "Waiting for a network") : m.equals("batterie") ? Langue.t(this, "En attente : batterie faible", "Waiting: low battery") : n + Langue.t(this, " %", "%");
+        return base().setContentTitle(Langue.t(this, "Offline · Tout télécharger", "Offline · Download everything")).setContentText(t).setProgress(100, n, false)
                 .setOngoing(true).setOnlyAlertOnce(true)
-                .addAction(action(PAUSE, "Pause", 1)).addAction(action(STOP, "Arrêter", 2)).build();
+                .addAction(action(PAUSE, "Pause", 1)).addAction(action(STOP, Langue.t(this, "Arrêter", "Stop"), 2)).build();
     }
 
     private void termine() {
         try {
-            getSystemService(NotificationManager.class).notify(NOTIF + 1, base().setContentTitle("Offline · Tout télécharger").setContentText("Terminé : prêt à servir sans réseau").setAutoCancel(true).build());
+            getSystemService(NotificationManager.class).notify(NOTIF + 1, base().setContentTitle(Langue.t(this, "Offline · Tout télécharger", "Offline · Download everything")).setContentText(Langue.t(this, "Terminé : prêt à servir sans réseau", "Finished: ready to use without a network")).setAutoCancel(true).build());
         } catch (Exception ignored) { }
     }
 }

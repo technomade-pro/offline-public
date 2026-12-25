@@ -93,8 +93,8 @@ public class FollowService extends Service implements LocationListener {
         super.onCreate();
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Suivi de trace", NotificationManager.IMPORTANCE_LOW));
-        nm.createNotificationChannel(new NotificationChannel(ALERTS, "Suivi de trace : alertes", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(this, "Suivi de trace", "Track following"), NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(ALERTS, Langue.t(this, "Suivi de trace : alertes", "Track following: alerts"), NotificationManager.IMPORTANCE_HIGH));
     }
 
     @Override
@@ -111,7 +111,7 @@ public class FollowService extends Service implements LocationListener {
         }
         mode = getSharedPreferences("follow", MODE_PRIVATE).getString("mode", mode);
         along = -1; off = false; arrived = false; offCount = 0; km = -1;
-        foreground(String.format(Locale.FRANCE, "%.1f km à parcourir", cum[cum.length - 1] / 1000));
+        foreground(String.format(Langue.locale(this), Langue.t(this, "%.1f km à parcourir", "%.1f km to go"), cum[cum.length - 1] / 1000));
         listen();
         running = true;
         return START_STICKY;
@@ -145,7 +145,7 @@ public class FollowService extends Service implements LocationListener {
         PendingIntent tap = PendingIntent.getActivity(this, 3, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Suivi · " + name)
+                .setContentTitle(Langue.t(this, "Offline · Suivi · ", "Offline · Following · ") + name)
                 .setContentText(text)
                 .setContentIntent(tap)
                 .setOngoing(true)
@@ -179,21 +179,21 @@ public class FollowService extends Service implements LocationListener {
         double lim = ("voiture".equals(mode) ? 100 : "velo".equals(mode) ? 60 : 40) + Math.max(0, (l.hasAccuracy() ? l.getAccuracy() : 0) - 10);
         if (!off && d > lim) {
             // Deux positions de suite hors limite avant d'alerter : un saut isolé du GPS ne déclenche rien.
-            if (++offCount >= 2) { off = true; alert("Hors de la trace", String.format(Locale.FRANCE, "À %d m du chemin", Math.round(d)), new long[] { 0, 500, 200, 500 }); }
+            if (++offCount >= 2) { off = true; alert(Langue.t(this, "Hors de la trace", "Off the track"), String.format(Langue.locale(this), Langue.t(this, "À %d m du chemin", "%d m from the path"), Math.round(d)), new long[] { 0, 500, 200, 500 }); }
         } else if (off && d < lim * 0.6) {
             off = false; offCount = 0;
-            alert("De retour sur la trace", String.format(Locale.FRANCE, "%.1f km restants", left / 1000), new long[] { 0, 150 });
+            alert(Langue.t(this, "De retour sur la trace", "Back on the track"), String.format(Langue.locale(this), Langue.t(this, "%.1f km restants", "%.1f km left"), left / 1000), new long[] { 0, 150 });
         } else if (!off) offCount = 0;
         int k = (int) (along / 1000);
         if (km < 0) km = k;
         else if (k > km && !off) {
             km = k;
             // Pas d'annonce des kilomètres en voiture.
-            if (!"voiture".equals(mode)) alert(String.format(Locale.FRANCE, "Km %d", k), String.format(Locale.FRANCE, "%.1f km restants", left / 1000), new long[] { 0, 120, 120, 120 });
+            if (!"voiture".equals(mode)) alert(String.format(Langue.locale(this), "Km %d", k), String.format(Langue.locale(this), Langue.t(this, "%.1f km restants", "%.1f km left"), left / 1000), new long[] { 0, 120, 120, 120 });
         }
-        if (!arrived && left < 20) { arrived = true; alert("Arrivée", name, new long[] { 0, 300, 150, 300, 150, 300 }); }
-        foreground(off ? String.format(Locale.FRANCE, "Hors de la trace · %d m", Math.round(d))
-                : String.format(Locale.FRANCE, "Km %.1f sur %.1f · %.1f km restants", along / 1000, total / 1000, left / 1000));
+        if (!arrived && left < 20) { arrived = true; alert(Langue.t(this, "Arrivée", "Arrived"), name, new long[] { 0, 300, 150, 300, 150, 300 }); }
+        foreground(off ? String.format(Langue.locale(this), Langue.t(this, "Hors de la trace · %d m", "Off the track · %d m"), Math.round(d))
+                : String.format(Langue.locale(this), Langue.t(this, "Km %.1f sur %.1f · %.1f km restants", "Km %.1f of %.1f · %.1f km left"), along / 1000, total / 1000, left / 1000));
     }
 
     // [écart (m), distance parcourue le long de la trace (m)] : projection sur le segment le plus proche,

@@ -1,5 +1,6 @@
 // Captures d'écran du mode d'emploi (app/src/main/assets/www/img/guide-*.webp).
-// Usage : node tools/captures.mjs [port du serveur tools/serve.mjs, 8377 par défaut] [noms des captures…]
+// Usage : node tools/captures.mjs [--en] [port du serveur tools/serve.mjs, 8377 par défaut] [noms des captures…]
+// --en : application et données d'exemple en anglais, captures guide-en-*.webp.
 // Chrome (sans fenêtre) ouvre l'application au format téléphone, avec les ponts Android simulés et les vraies
 // réponses enregistrées des services (comme tools/test-demarrage.js), plus des données d'exemple (notes, tâches…).
 // Audit de la refonte : node tools/captures.mjs --audit [port] [dossier, docs/refonte/captures/avant par défaut] [noms des cibles…]
@@ -7,13 +8,15 @@
 // et écrit les mesures (cibles tactiles, accessibilité, débordements, erreurs) dans mesures.json.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import path from 'node:path';
-import { root, sleep, ouvrirApp, DEMO, HEURE_AUDIT, HEURE_CAPTURES } from './harnais.mjs';
+import { root, sleep, ouvrirApp, DEMO, demoAnglais, HEURE_AUDIT, HEURE_CAPTURES } from './harnais.mjs';
 
 const AUDIT = process.argv.includes('--audit');
-const args = process.argv.slice(2).filter(a => a !== '--audit');
+const ANGLAIS = process.argv.includes('--en');
+const args = process.argv.slice(2).filter(a => a !== '--audit' && a !== '--en');
 const port = args[0] || '8377';
 const out = path.join(root, 'app/src/main/assets/www/img');
-const { cdp, js, ws, fermer } = await ouvrirApp({ port, heure: AUDIT ? HEURE_AUDIT : HEURE_CAPTURES, debugPort: Number(process.env.CDP_PORT) || 9333, publiee: !AUDIT, demo: AUDIT ? undefined : { ...DEMO(Date.parse(HEURE_CAPTURES)), toutTard: Date.now(), wifiInfo: 1, carteOfferte: ['75'] } });
+const prefixe = ANGLAIS ? 'guide-en-' : 'guide-';
+const { cdp, js, ws, fermer } = await ouvrirApp({ port, heure: AUDIT ? HEURE_AUDIT : HEURE_CAPTURES, debugPort: Number(process.env.CDP_PORT) || 9333, publiee: !AUDIT, langue: ANGLAIS ? 'en' : '', demo: AUDIT ? undefined : { ...(ANGLAIS ? demoAnglais : d => d)(DEMO(Date.parse(HEURE_CAPTURES))), toutTard: Date.now(), wifiInfo: 1, carteOfferte: ['75'] } });
 
 // Sans l'écran de démarrage, qui recouvrirait les premières captures (comme tools/captures-fdroid.mjs).
 if (!AUDIT) await js("__w.Device.battery = () => 78; __w.document.querySelector('.boot-skip')?.click(); __w.document.getElementById('boot')?.remove(); 1");
@@ -26,8 +29,8 @@ const shot = async name => {
   if (name !== 'etat') await js("__w.document.querySelectorAll('.modal').forEach(m => m.remove()); 1");
   await sleep(200);
   const r = await cdp('Page.captureScreenshot', { format: 'webp', quality: 82 });
-  writeFileSync(path.join(out, `guide-${name}.webp`), Buffer.from(r.result.data, 'base64'));
-  console.log('guide-' + name + '.webp');
+  writeFileSync(path.join(out, `${prefixe}${name}.webp`), Buffer.from(r.result.data, 'base64'));
+  console.log(prefixe + name + '.webp');
 };
 
 const SHOTS = [

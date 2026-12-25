@@ -58,7 +58,7 @@ public class TrackService extends Service implements LocationListener, SensorEve
         lm = (LocationManager) getSystemService(LOCATION_SERVICE);
         sm = (SensorManager) getSystemService(SENSOR_SERVICE);
         NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Trace", NotificationManager.IMPORTANCE_LOW));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(this, "Trace", "Track"), NotificationManager.IMPORTANCE_LOW));
     }
 
     @Override
@@ -67,16 +67,16 @@ public class TrackService extends Service implements LocationListener, SensorEve
         switch (a) {
             case START:
                 current(this).delete();
-                foreground("Trace en cours");
+                foreground(Langue.t(this, "Trace en cours", "Recording track"));
                 listen();
                 break;
             case RESUME:
-                foreground("Trace en cours");
+                foreground(Langue.t(this, "Trace en cours", "Recording track"));
                 append("P");
                 listen();
                 break;
             case PAUSE:
-                foreground("Trace en pause");
+                foreground(Langue.t(this, "Trace en pause", "Track paused"));
                 mute();
                 last = null;
                 break;
@@ -96,7 +96,7 @@ public class TrackService extends Service implements LocationListener, SensorEve
         PendingIntent tap = PendingIntent.getActivity(this, 1, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Trace")
+                .setContentTitle(Langue.t(this, "Offline · Trace", "Offline · Track"))
                 .setContentText(text)
                 .setContentIntent(tap)
                 .setOngoing(true)

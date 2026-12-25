@@ -34,7 +34,7 @@ En eau douce, les piranhas sont les seuls poissons vraiment dangereux. Ils viven
 
 ### POISSONS ET INVERTÉBRÉS VENIMEUX
 
-Il existe plusieurs espèces de poissons et d'invertébrés venimeux, tous marins. Tous peuvent injecter du venin par des épines situées sur leurs nageoires, par leurs tentacules ou par morsure. Leur venin provoque une douleur intense et peut être mortel. Si vous êtes blessé par l'un des animaux suivants, soignez la blessure comme une morsure de serpent.
+Il existe plusieurs espèces de poissons et d'invertébrés venimeux, tous marins. Tous peuvent injecter du venin par des épines situées sur leurs nageoires, par leurs tentacules ou par morsure. Leur venin provoque une douleur intense et peut être mortel. Pour une piqûre d'épine (raie, rascasse, vive, poisson-pierre), plongez la zone dans de l'eau chaude, 45 °C au plus, sans vous brûler ; voir [Survie en mer](Sea). Pour une pieuvre à anneaux bleus ou un cône, appelez les secours immédiatement et soyez prêt à faire du bouche-à-bouche. _(Source : Toxins, 2024.)_
 
 ![](image243.jpg)
 
@@ -103,7 +103,7 @@ Les poissons-crapauds vivent dans les eaux tropicales au large de l'Amérique du
 **Vive**  
 Famille des _Trachinidae_  
 
-La vive est un poisson assez fin d'environ 30 centimètres. Toutes ses nageoires portent des épines venimeuses qui provoquent une blessure douloureuse. On la trouve aussi sur les plages de la Manche, de l'Atlantique et de la Méditerranée, enfouie dans le sable. Son venin est détruit par la chaleur : plongez la zone piquée dans l'eau la plus chaude supportable, sans vous brûler, pendant 20 à 30 minutes.
+La vive est un poisson assez fin d'environ 30 centimètres. Toutes ses nageoires portent des épines venimeuses qui provoquent une blessure douloureuse. On la trouve aussi sur les plages de la Manche, de l'Atlantique et de la Méditerranée, enfouie dans le sable. La chaleur détruit une partie de son venin : plongez la zone piquée dans de l'eau chaude, 45 °C au plus, pendant 30 à 90 minutes ou jusqu'au soulagement. Testez l'eau avec un membre non blessé : la douleur empêche de sentir une brûlure. _(Source : Toxins, 2024.)_
 
 * * *
 
@@ -112,7 +112,7 @@ La vive est un poisson assez fin d'environ 30 centimètres. Toutes ses nageoires
 **Pieuvre à anneaux bleus**  
 Genre _Hapalochlaena_  
 
-Cette petite pieuvre vit surtout sur la Grande Barrière de corail, à l'est de l'Australie. Elle est blanc grisâtre, avec des anneaux bleus irisés. Elle ne mord généralement que si on marche dessus ou si on la manipule. Sa morsure est extrêmement venimeuse et souvent mortelle.
+Cette petite pieuvre vit dans les eaux tropicales et subtropicales de l'océan Indien et du Pacifique ouest, de l'Australie au Japon (Indonésie, Philippines, Vanuatu, îles Salomon). _(Source : Toxins, 2019.)_ Elle est blanc grisâtre, avec des anneaux bleus irisés. Elle ne mord généralement que si on marche dessus ou si on la manipule. Sa morsure est extrêmement venimeuse et souvent mortelle.
 
 * * *
 

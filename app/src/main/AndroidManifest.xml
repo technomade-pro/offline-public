@@ -38,6 +38,7 @@
         <package android:name="com.cube.gdpc.fa" />
         <!-- Applications conseillées (APPS dans app.js) : sans cette liste, Android 11 et plus les cache à Offline. -->
         <package android:name="com.foobnix.pro.pdf.reader" />
+        <package android:name="com.mobilehealth.cardiac" />
         <package android:name="org.localsend.localsend_app" />
         <package android:name="com.geeksville.mesh" />
         <package android:name="org.briarproject.briar.android" />
@@ -103,7 +104,7 @@
             android:name=".MainActivity"
             android:theme="@style/AppTheme.Lancement"
             android:exported="true"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode">
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

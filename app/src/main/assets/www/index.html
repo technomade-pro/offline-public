@@ -76,7 +76,11 @@
 </nav>
 
 <script src="content.js"></script>
+<!-- Fiches de survie : seulement celles de la langue choisie (même réglage que langue.js). -->
+<script>document.write('<script src=content-' + (function () { try { return JSON.parse(localStorage.getItem('langue')) === 'en' ? 'en' : 'fr'; } catch (e) { return 'fr'; } })() + '.js><\/script>');</script>
 <script>if (window.VERSION) document.getElementById('splash-v').textContent = 'v' + window.VERSION + ((function () { try { return !window.Systeme || !Systeme.preprod || Systeme.preprod(); } catch (e) { return false; } })() ? ' (beta)' : '');</script>
+<script src="langue-en.js"></script>
+<script src="langue.js"></script>
 <script src="md.js"></script>
 <script src="ui.js"></script>
 <script src="departements.js"></script>
@@ -85,6 +89,8 @@
 <script src="carte/catalogue.js"></script>
 <script src="carte.js"></script>
 <script src="trad.js"></script>
+<script src="alertes-en.js"></script>
+<script src="alertes.js"></script>
 <script src="stock.js"></script>
 <script src="documents.js"></script>
 <script src="dico.js"></script>
@@ -95,6 +101,18 @@
 <script src="eau.js"></script>
 <script src="technomade.js"></script>
 <script src="tout.js"></script>
+<script src="app-noyau.js"></script>
+<script src="app-accueil.js"></script>
+<script src="app-meteo.js"></script>
+<script src="app-lecture.js"></script>
+<script src="app-instruments.js"></script>
+<script src="app-carnet.js"></script>
+<script src="app-conversions.js"></script>
+<script src="app-navigation.js"></script>
+<script src="app-mesures.js"></script>
+<script src="app-etat.js"></script>
+<script src="app-divers.js"></script>
+<script src="app-urgence.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

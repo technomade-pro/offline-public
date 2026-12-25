@@ -14,7 +14,7 @@ Les troncs pourris au sol sont d'excellents endroits pour trouver toutes sortes 
 
 **LES VERS**
 
-Les vers de terre sont une excellente source de protéines. Cherchez-les dans le sol humide riche en humus et dans les mottes de racines des touffes d'herbe, ou ramassez-les au sol après la pluie. Plongez-les environ 15 minutes dans de l'eau propre et potable : ils se purgent d'eux-mêmes, et vous pouvez ensuite les manger crus.
+Les vers de terre sont une excellente source de protéines. Cherchez-les dans le sol humide riche en humus et dans les mottes de racines des touffes d'herbe, ou ramassez-les au sol après la pluie. Plongez-les environ 15 minutes dans de l'eau propre et potable : ils se purgent en partie. Faites-les toujours bien cuire : crus, ils peuvent transmettre des parasites. _(Source : Journal of Medical Case Reports, 2012.)_
 
 **LES CRUSTACÉS**
 
@@ -44,7 +44,7 @@ Les moules forment généralement des colonies denses dans les cuvettes rocheuse
 
 > **ATTENTION**
 >
-> Les moules peuvent être toxiques en été dans les zones tropicales ! Si une marée rouge visible s'est produite dans les 72 heures, ne mangez ni poisson ni coquillage de ces eaux. En France, renseignez-vous sur les interdictions de pêche à pied liées aux toxines.
+> Les moules peuvent être toxiques en été dans les zones tropicales ! Après une marée rouge, ne mangez pas de coquillages de ces eaux tant que les autorités n'ont pas rouvert la zone : aucun délai fixe n'est sûr, et la cuisson ne détruit pas les toxines. Les coquillages peuvent être toxiques même si l'eau n'est pas colorée. Ne mangez jamais un poisson trouvé mort ou mal en point ; un poisson pêché vivant et en bonne santé doit être vidé et mis en filets, sans manger les viscères. _(Sources : Commonwealth of Massachusetts ; Florida Fish and Wildlife Conservation Commission.)_ En France, renseignez-vous sur les interdictions de pêche à pied liées aux toxines.
 
 Faites cuire les mollusques à la vapeur, à l'eau ou au four, dans leur coquille. Avec des légumes verts et des tubercules, ils font d'excellents ragoûts.
 
@@ -56,9 +56,9 @@ Faites cuire les mollusques à la vapeur, à l'eau ou au four, dans leur coquill
 
 Les poissons sont une bonne source de protéines et de graisses, avec de vrais avantages pour le survivant ou le fugitif : ils sont généralement plus abondants que les mammifères sauvages, et on les attrape en silence. Pour bien pêcher, il faut connaître leurs habitudes. Par exemple, les poissons se nourrissent beaucoup avant un orage, et peu après, quand l'eau est trouble et haute. La nuit, la lumière les attire souvent. Par fort courant, ils se reposent dans les remous, près des rochers par exemple. Ils se rassemblent aussi dans les fosses profondes, sous les branches qui surplombent l'eau, et autour de la végétation, des troncs ou d'autres objets immergés qui les abritent.
 
-Aucun poisson d'eau douce n'est toxique. Les œufs du barbeau commun (_Barbus barbus_) sont toutefois très toxiques. Les poissons-chats ont des épines acérées sur les nageoires dorsales et des barbillons, qui peuvent infliger des piqûres douloureuses qui s'infectent vite.
+Ne mangez jamais les œufs du barbeau commun (_Barbus barbus_), même cuits : ils provoquent vomissements, diarrhée et fortes douleurs au ventre en 2 à 4 heures. N'en déduisez pas que tous les autres poissons d'eau douce sont sans danger. _(Source : Acta Biomedica, 2019.)_ Les poissons-chats ont des épines acérées sur les nageoires dorsales et des barbillons, qui peuvent infliger des piqûres douloureuses qui s'infectent vite.
 
-Faites cuire tous les poissons d'eau douce pour tuer les parasites. Par précaution, faites aussi cuire les poissons de mer pêchés sur un récif ou près d'une arrivée d'eau douce. Les animaux marins pêchés plus au large n'ont pas de parasites grâce au milieu salé, et peuvent se manger crus.
+Faites cuire tous les poissons d'eau douce pour tuer les parasites. Par précaution, faites aussi cuire les poissons de mer pêchés sur un récif ou près d'une arrivée d'eau douce. Les poissons et calmars de mer, même pêchés au large, peuvent porter des vers parasites (anisakis) : faites-les cuire. Pour les manger crus, congelez-les d'abord 7 jours à -20 °C ou moins. La congélation ne tue pas tous les microbes. _(Sources : CDC, 2026 ; FDA, 2024.)_
 
 La plupart des poissons sont comestibles. Les organes de certaines espèces sont toujours toxiques pour l'homme ; d'autres poissons le deviennent à cause de leur alimentation. La ciguatera est une intoxication due à la consommation de poissons marins tropicaux et subtropicaux qui ont accumulé des toxines naturelles par leur alimentation. Ces toxines viennent de micro-algues courantes dans les régions tropicales concernées, et s'accumulent dans la chair des poissons. Ni la cuisson, ni le séchage, ni le fumage, ni la marinade ne les éliminent. Les poissons le plus souvent en cause sont les barracudas, les carangues, les maquereaux, les balistes, les vivaneaux et les mérous, mais beaucoup d'autres poissons des mers chaudes peuvent en contenir. L'apparition de poissons toxiques est sporadique : tous les poissons d'une espèce ou d'un lieu ne sont pas toxiques. C'est pourquoi des poissons très recherchés, comme le vivaneau rouge et le mérou en Floride, ont pu provoquer des vagues d'intoxications et des interdictions de vente. Autres poissons de mer toxiques : poissons porcs-épics, poissons-coffres, poissons-ballons et poissons-globes ([figure 8-2](#fig8-2)). Voir aussi [Poissons et mollusques toxiques](FishAndMollusks).
 

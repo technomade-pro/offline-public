@@ -245,12 +245,12 @@ public class MainActivity extends Activity {
             } catch (ActivityNotFoundException ignored) { }
         }
         new AlertDialog.Builder(this)
-                .setTitle("CoMaps n'est pas installée")
-                .setPositiveButton("Installer", (d, w) -> {
+                .setTitle(Langue.t(this, "CoMaps n'est pas installée", "CoMaps is not installed"))
+                .setPositiveButton(Langue.t(this, "Installer", "Install"), (d, w) -> {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(COMAPS_FDROID))); }
                     catch (ActivityNotFoundException ignored) { }
                 })
-                .setNegativeButton("Annuler", null)
+                .setNegativeButton(Langue.t(this, "Annuler", "Cancel"), null)
                 .show();
     }
 

@@ -146,10 +146,10 @@ final class AppInstaller {
                 main.post(() -> {
                     progress.dismiss();
                     new AlertDialog.Builder(activity)
-                            .setTitle("Échec du téléchargement : " + app[1])
+                            .setTitle(Langue.t(activity, "Échec du téléchargement : ", "Download failed: ") + app[1])
                             .setMessage(why)
-                            .setPositiveButton("Suivante", (d, w) -> next())
-                            .setNeutralButton("Page F-Droid", (d, w) -> {
+                            .setPositiveButton(Langue.t(activity, "Suivante", "Next"), (d, w) -> next())
+                            .setNeutralButton(Langue.t(activity, "Page F-Droid", "F-Droid page"), (d, w) -> {
                                 openPage(app[0]);
                                 next();
                             })

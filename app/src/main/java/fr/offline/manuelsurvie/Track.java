@@ -159,7 +159,7 @@ final class Track {
             Intent send = new Intent(Intent.ACTION_SEND).setType("application/gpx+xml")
                     .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             send.setClipData(android.content.ClipData.newRawUri(f.getName(), uri));
-            activity.runOnUiThread(() -> activity.startActivity(Intent.createChooser(send, "Exporter la trace")));
+            activity.runOnUiThread(() -> activity.startActivity(Intent.createChooser(send, Langue.t(activity, "Exporter la trace", "Export the track"))));
         } catch (Exception ignored) { }
     }
 }

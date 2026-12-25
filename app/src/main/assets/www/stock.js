@@ -34,7 +34,7 @@ let stockCible = 'date', stockReprise = false, stockFocusDate = false;
 const stockGarde = () => store.set('stockEnCours', stockStep && stockF ? { step: stockStep, F: stockF, cible: stockCible } : null);
 
 const stockCatOf = tags => (STOCK_TAGS.find(([, re]) => (tags || []).some(t => re.test(t))) || [''])[0];
-const stockFmt = d => fromYmd(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+const stockFmt = d => fromYmd(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 const stockOnline = () => window.Maint ? Maint.online() : navigator.onLine;
 const pad2 = n => String(n).padStart(2, '0');
 const lastDay = (y, m) => new Date(y, m, 0).getDate();
@@ -133,7 +133,7 @@ function stockReminders() {
   stockLots().filter(l => l.dlc).forEach(l => (jours[l.dlc] = jours[l.dlc] || []).push(l.nom));
   return Object.entries(jours).map(([d, noms]) => ({
     id: 'stock-' + d, at: fromYmd(d).getTime() - STOCK_AVANT * DAY + 9 * 3600e3,
-    title: 'Stock', text: `Avant le ${stockFmt(d)} : ${noms.join(', ')}`,
+    title: t('Stock'), text: t('Avant le {date} : {noms}', { date: stockFmt(d), noms: noms.join(', ') }),
   }));
 }
 
@@ -185,7 +185,7 @@ window.onProduit = r => {
     if (s) s.textContent = stockStatus();
   } else renderStock();
 };
-const stockStatus = () => ({ run: 'Recherche…', absent: 'Produit inconnu', reseau: 'Recherche impossible', hors: 'Pas de réseau' })[stockLookup] || '';
+const stockStatus = () => ({ run: t('Recherche…'), absent: t('Produit inconnu'), reseau: t('Recherche impossible'), hors: t('Pas de réseau') })[stockLookup] || '';
 
 function stockStart(lot) {
   stockF = lot ? { ...lot } : { code: '', nom: '', cat: '', dlc: '', qte: 1 };
@@ -286,7 +286,7 @@ async function stockImage(ok, direct, zoneDate, codeLu) {
   if (!b64 || !stockF) return renderStock();
   const step = stockStep, lu = stockParseCode(codeLu || OCR.barcode());
   if (step === 'form' && stockCible === 'code') {
-    if (!lu.code) { renderStock(); return toast('Code-barres non lu'); }
+    if (!lu.code) { renderStock(); return toast(t('Code-barres non lu')); }
     if (lu.code !== stockF.code) { stockF.nom = ''; stockF.cat = ''; stockSetCode(lu.code); }
     if (lu.dlc) stockF.dlc = lu.dlc;
     return renderStock();
@@ -294,7 +294,7 @@ async function stockImage(ok, direct, zoneDate, codeLu) {
   if (lu.code && (step === 'code' || !stockF.code)) stockSetCode(lu.code);
   if (lu.dlc) stockF.dlc = lu.dlc;
   if (step === 'code') {
-    if (!lu.code) { renderStock(); return toast('Code-barres non lu'); }
+    if (!lu.code) { renderStock(); return toast(t('Code-barres non lu')); }
     if (!stockF.dlc) {
       // La date est souvent imprimée près du code-barres : une seule photo suffit alors.
       stockStep = 'date';
@@ -321,7 +321,7 @@ async function stockImage(ok, direct, zoneDate, codeLu) {
   if (d) stockF.dlc = d; else stockFocusDate = true;
   stockStep = 'form';
   renderStock();
-  if (!d) toast('Date non lue');
+  if (!d) toast(t('Date non lue'));
 }
 
 // Viseur dans la page (getUserMedia, comme le Ciel) : Offline ne passe plus par l'appareil photo du téléphone, qui le
@@ -398,16 +398,16 @@ async function stockCamera() {
 function stockViseur(mode) {
   stockViseurFin();
   const parcours = stockStep !== 'form';
-  const titre = mode === 'code' ? (parcours ? '1/2 · Code-barres' : 'Code-barres') : (parcours ? '2/2 · Date limite' : 'Date limite');
+  const titre = mode === 'code' ? (parcours ? t('1/2 · Code-barres') : t('Code-barres')) : (parcours ? t('2/2 · Date limite') : t('Date limite'));
   // Caméra d'Android sous la page (Viseur.java) quand elle est là ; sinon la vidéo de la page.
   const natif = !!(window.Viseur && Viseur.ouvrir);
   const el = document.createElement('div');
   el.className = `viseur viseur-${mode}${natif ? ' natif' : ''}`;
   el.innerHTML = `${natif ? '' : '<video playsinline muted></video>'}<div class="viseur-cadre"></div>
     <div class="viseur-haut"><b>${titre}</b>${mode === 'date' && stockF && (stockF.nom || stockF.code) ? `<small>${uiEsc(stockF.nom || stockF.code)}</small>` : ''}</div>
-    <div class="viseur-bas"><button class="btn" id="vsno">Annuler</button>
-      <button class="viseur-declic" id="vsgo" aria-label="Prendre la photo"></button>
-      <button class="mv" id="vslamp" aria-label="Lampe" hidden>${icon('torch')}</button></div>`;
+    <div class="viseur-bas"><button class="btn" id="vsno">${t('Annuler')}</button>
+      <button class="viseur-declic" id="vsgo" aria-label="${t('Prendre la photo')}"></button>
+      <button class="mv" id="vslamp" aria-label="${t('Lampe')}" hidden>${icon('torch')}</button></div>`;
   document.body.appendChild(el);
   if (natif) document.documentElement.classList.add('viseur-natif');
   stockCam = { el, flux: null, boucle: 0, rebours: 0, fini: false, natif, pret: false, photo: null, prendre: null, lampe: null };
@@ -437,7 +437,7 @@ function stockViseur(mode) {
       if (mode === 'date') zoneDate = stockJpeg(src, w, h, 1600, zone, true);
     }
     stockViseurFin();
-    if (!b64) { renderStock(); return toast('Photo non prise'); }
+    if (!b64) { renderStock(); return toast(t('Photo non prise')); }
     OCR.charger(b64);
     stockImage(true, b64, zoneDate, codeLu);
   };
@@ -541,7 +541,7 @@ function stockViseur(mode) {
   }
   stockCamera()
     .then(flux => {
-      if (stockCam !== cam) return flux.getTracks().forEach(t => t.stop());
+      if (stockCam !== cam) return flux.getTracks().forEach(x => x.stop());
       cam.flux = flux;
       v.srcObject = flux;
       v.play().catch(() => {});
@@ -616,7 +616,7 @@ function stockSave() {
   stockRead();
   const F = stockF;
   if (!F.nom) { $('#skn').focus(); return false; }
-  if (!F.dlc && $('#skd').value.replace(/\D/g, '')) { toast('Date incomplète'); $('#skd').focus(); return false; }
+  if (!F.dlc && $('#skd').value.replace(/\D/g, '')) { toast(t('Date incomplète')); $('#skd').focus(); return false; }
   if (F.code) store.set('stockBase', { ...stockBase(), [F.code]: { nom: F.nom, cat: F.cat } });
   const champs = { code: F.code, nom: F.nom, cat: F.cat, dlc: F.dlc, qte: F.qte };
   let lots = stockLots();
@@ -664,37 +664,37 @@ const stockAffiche = dlc => dlc ? dlc.split('-').reverse().join('/') : '';
 function stockFlow() {
   stockGarde();
   const F = stockF, n = ['code', 'date', 'form'].indexOf(stockStep);
-  const etapes = `<ol class="stock-steps">${['Code-barres', 'Date limite', 'Vérifier'].map((l, i) =>
+  const etapes = `<ol class="stock-steps">${[t('Code-barres'), t('Date limite'), t('Vérifier')].map((l, i) =>
     `<li class="${i === n ? 'on' : i < n ? 'done' : ''}"${i === n ? ' aria-current="step"' : ''}>${l}</li>`).join('')}</ol>`;
-  const produit = F.code ? `<div class="plist">${listRow({ title: F.nom || stockStatus() || 'Produit inconnu', sub: F.code })}</div>` : '';
-  const annuler = btn('Annuler', { id: 'skcancel' });
+  const produit = F.code ? `<div class="plist">${listRow({ title: F.nom || stockStatus() || t('Produit inconnu'), sub: F.code })}</div>` : '';
+  const annuler = btn(t('Annuler'), { id: 'skcancel' });
   let html;
   if (stockStep === 'code') {
-    html = `${btn('Photo du code-barres', { kind: 'solid', id: 'skphoto', icon: icon('camera'), wide: true })}
-      <div class="actions">${btn('Galerie', { id: 'skgal', icon: icon('image') })}${btn('Sans code-barres', { id: 'sknext' })}</div>
-      <form class="todo-add" id="skcode"><div class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" placeholder="Code-barres" aria-label="Code-barres">
+    html = `${btn(t('Photo du code-barres'), { kind: 'solid', id: 'skphoto', icon: icon('camera'), wide: true })}
+      <div class="actions">${btn(t('Galerie'), { id: 'skgal', icon: icon('image') })}${btn(t('Sans code-barres'), { id: 'sknext' })}</div>
+      <form class="todo-add" id="skcode"><div class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" placeholder="${t('Code-barres')}" aria-label="${t('Code-barres')}">
         <button class="btn">OK</button></div></form>
       <div class="actions">${annuler}</div>`;
   } else if (stockStep === 'date') {
-    html = `${produit}${stockBusy ? skeleton(2) : `${btn('Photo de la date', { kind: 'solid', id: 'skphoto', icon: icon('camera'), wide: true })}
-      <div class="actions">${btn('Galerie', { id: 'skgal', icon: icon('image') })}${btn('Saisir à la main', { id: 'sknext' })}</div>`}
+    html = `${produit}${stockBusy ? skeleton(2) : `${btn(t('Photo de la date'), { kind: 'solid', id: 'skphoto', icon: icon('camera'), wide: true })}
+      <div class="actions">${btn(t('Galerie'), { id: 'skgal', icon: icon('image') })}${btn(t('Saisir à la main'), { id: 'sknext' })}</div>`}
       <div class="actions">${annuler}</div>`;
   } else {
     html = `<form class="todo-add stock-form" id="skform">
-      ${field({ label: 'Nom', id: 'skn', value: F.nom, attrs: 'autocomplete="off"' })}
+      ${field({ label: t('Nom'), id: 'skn', value: F.nom, attrs: 'autocomplete="off"' })}
       <small class="field-hint" id="skst" aria-live="polite">${stockStatus()}</small>
-      <label class="field" for="skd"><span>Date limite</span><span class="todo-row"><input id="skd" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="JJ/MM/AA" value="${stockAffiche(F.dlc)}">
-        <button type="button" class="mv" id="skphoto" aria-label="Photo de la date">${stockBusy ? '…' : icon('camera')}</button></span></label>
+      <label class="field" for="skd"><span>${t('Date limite')}</span><span class="todo-row"><input id="skd" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="${t('JJ/MM/AA')}" value="${stockAffiche(F.dlc)}">
+        <button type="button" class="mv" id="skphoto" aria-label="${t('Photo de la date')}">${stockBusy ? '…' : icon('camera')}</button></span></label>
       <small class="field-hint" id="skdh" aria-live="polite">${F.dlc ? stockFmt(F.dlc) : ''}</small>
-      <label class="field" for="skq"><span>Quantité</span><span class="todo-row stock-qte"><button type="button" class="mv" id="skm" aria-label="Un de moins">${icon('minus')}</button>
-        <input id="skq" type="number" min="1" inputmode="numeric" value="${F.qte}"><button type="button" class="mv" id="skp" aria-label="Un de plus">${icon('plus')}</button></span></label>
-      <div class="field"><span>Catégorie</span>${chipGroup('Catégorie', STOCK_CATS.map(c => chip(c, { on: c === F.cat, data: { fc: c } })))}</div>
-      <div class="field"><span>Code-barres</span><span class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" value="${F.code}">
-        <button type="button" class="mv" id="skcam" aria-label="Lire le code-barres">${icon('camera')}</button></span></div>
-      <div class="actions">${btn('Enregistrer', { kind: 'solid' })}${F.id ? '' : btn('Enregistrer et suivant', { id: 'sknext' })}</div>
-      <div class="actions">${annuler}${F.id ? `<button type="button" class="btn" id="skdel">Supprimer</button>` : ''}</div></form>`;
+      <label class="field" for="skq"><span>${t('Quantité')}</span><span class="todo-row stock-qte"><button type="button" class="mv" id="skm" aria-label="${t('Un de moins')}">${icon('minus')}</button>
+        <input id="skq" type="number" min="1" inputmode="numeric" value="${F.qte}"><button type="button" class="mv" id="skp" aria-label="${t('Un de plus')}">${icon('plus')}</button></span></label>
+      <div class="field"><span>${t('Catégorie')}</span>${chipGroup(t('Catégorie'), STOCK_CATS.map(c => chip(t(c), { on: c === F.cat, data: { fc: c } })))}</div>
+      <div class="field"><span>${t('Code-barres')}</span><span class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" value="${F.code}">
+        <button type="button" class="mv" id="skcam" aria-label="${t('Lire le code-barres')}">${icon('camera')}</button></span></div>
+      <div class="actions">${btn(t('Enregistrer'), { kind: 'solid' })}${F.id ? '' : btn(t('Enregistrer et suivant'), { id: 'sknext' })}</div>
+      <div class="actions">${annuler}${F.id ? `<button type="button" class="btn" id="skdel">${t('Supprimer')}</button>` : ''}</div></form>`;
   }
-  renderPage(F.id ? 'Modifier' : 'Ajouter au stock', `<div class="notes stock-flow">${F.id ? '' : etapes}${html}</div>`);
+  renderPage(F.id ? t('Modifier') : t('Ajouter au stock'), `<div class="notes stock-flow">${F.id ? '' : etapes}${html}</div>`);
   $('#skcancel').onclick = e => { e.preventDefault(); stockStop(); };
   const photo = $('#skphoto'), gal = $('#skgal');
   if (photo) photo.onclick = e => { e.preventDefault(); if (stockStep === 'form') stockRead(); stockCible = 'date'; if (!stockBusy) stockPhoto(); };
@@ -734,7 +734,7 @@ function stockFlow() {
     const next = $('#sknext');
     if (next) next.onclick = e => { e.preventDefault(); if (stockSave()) { toast('Enregistré', true); stockStart(); } };
     const del = $('#skdel');
-    if (del) armDelete(del, 'Supprimer', () => { store.set('stock', stockLots().filter(l => l.id !== F.id)); syncReminders(); stockStop(); });
+    if (del) armDelete(del, t('Supprimer'), () => { store.set('stock', stockLots().filter(l => l.id !== F.id)); syncReminders(); stockStop(); });
   }
 }
 
@@ -783,8 +783,8 @@ function xlsCell(v, ref, style = 0) {
   return `<c r="${ref}" t="inlineStr"${s}><is><t>${xmlEsc(v)}</t></is></c>`;
 }
 function stockXlsx() {
-  const tete = ['Nom', 'Catégorie', 'Quantité', 'Date limite', 'Jours restants', 'Code-barres'];
-  const lignes = stockTri().map(l => [l.nom, l.cat || '', +l.qte || 1,
+  const tete = [t('Nom'), t('Catégorie'), t('Quantité'), t('Date limite'), t('Jours restants'), t('Code-barres')];
+  const lignes = stockTri().map(l => [l.nom, l.cat ? t(l.cat) : '', +l.qte || 1,
     l.dlc ? new Date(Date.UTC(...l.dlc.split('-').map((x, i) => i === 1 ? x - 1 : +x))) : '', l.dlc ? stockJours(l.dlc) : '', l.code || '']);
   const row = (vals, r, style) => `<row r="${r}">${vals.map((v, i) => xlsCell(v, `${xlsCol(i)}${r}`, style)).join('')}</row>`;
   const larg = [40, 26, 10, 13, 15, 16].map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('');
@@ -802,7 +802,7 @@ function stockXlsx() {
 }
 const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 function stockExport() {
-  if (!stockLots().length) return toast('Stock vide');
+  if (!stockLots().length) return toast(t('Stock vide'));
   const octets = stockXlsx(), name = `offline-stock-${ymd(new Date())}.xlsx`;
   if (window.Impression && Impression.exportFichier) {
     let b = '';
@@ -816,29 +816,29 @@ function stockExport() {
 }
 // Impression ou PDF (service d'impression d'Android) : un tableau ajouté à la page, visible seulement à l'impression.
 function stockPrint() {
-  if (!stockLots().length) return toast('Stock vide');
+  if (!stockLots().length) return toast(t('Stock vide'));
   document.querySelectorAll('.stock-print').forEach(n => n.remove());
-  const date = new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  const date = new Date().toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
   const box = document.createElement('div');
   box.className = 'print-only stock-print';
   let cat = null, rows = '';
   for (const l of stockTri()) {
-    if ((l.cat || '') !== cat) { cat = l.cat || ''; rows += `<tr class="stock-pcat"><th colspan="5">${uiEsc(cat || 'Sans catégorie')}</th></tr>`; }
+    if ((l.cat || '') !== cat) { cat = l.cat || ''; rows += `<tr class="stock-pcat"><th colspan="5">${uiEsc(t(cat || 'Sans catégorie'))}</th></tr>`; }
     rows += `<tr><td>${uiEsc(l.nom)}</td><td>${l.qte}</td><td>${l.dlc ? l.dlc.split('-').reverse().join('/') : ''}</td><td>${stockJours(l.dlc)}</td><td>${l.code || ''}</td></tr>`;
   }
-  box.innerHTML = `<h1>Stock · ${date}</h1><table><thead><tr><th>Nom</th><th>Qté</th><th>Date limite</th><th>Jours</th><th>Code-barres</th></tr></thead><tbody>${rows}</tbody></table>`;
+  box.innerHTML = `<h1>${t('Stock')} · ${date}</h1><table><thead><tr><th>${t('Nom')}</th><th>${t('Qté')}</th><th>${t('Date limite')}</th><th>${t('Jours')}</th><th>${t('Code-barres')}</th></tr></thead><tbody>${rows}</tbody></table>`;
   $('#content').append(box);
-  const t = `Offline - Stock ${ymd(new Date())}`;
-  if (window.Impression) Impression.print(t); else window.print();
+  const titre = `Offline - Stock ${ymd(new Date())}`;
+  if (window.Impression) Impression.print(titre); else window.print();
 }
-window.onExport = r => { if (r !== 'cancel') toast(r === 'ok' ? 'Tableau enregistré' : 'Échec de l\x27enregistrement', r === 'ok'); };
+window.onExport = r => { if (r !== 'cancel') toast(r === 'ok' ? t('Tableau enregistré') : t('Échec de l\x27enregistrement'), r === 'ok'); };
 
 // Recherche dans le stock : nom, marque, catégorie, code-barres ; mots repliés, tous présents (comme la recherche générale).
 function stockTrouve(l, q) {
   const mots = queryWords(q || '');
   if (!mots.length) return true;
-  const t = fold([l.nom, l.marque, l.cat, l.code].filter(Boolean).join(' '));
-  return mots.every(w => new RegExp(searchPat(w)).test(t));
+  const txt = fold([l.nom, l.marque, l.cat, l.cat && t(l.cat), l.code].filter(Boolean).join(' '));
+  return mots.every(w => new RegExp(searchPat(w)).test(txt));
 }
 // Recherche générale : produits du stock trouvés (un par ligne, comme dans la liste), le plus proche de sa date d'abord.
 function stockRechercheHtml(q) {
@@ -848,9 +848,9 @@ function stockRechercheHtml(q) {
   const produits = Object.values(vus.reduce((g, l) => { const k = l.code || `n:${fold(l.nom)}`; return { ...g, [k]: [...(g[k] || []), l] }; }, {})).slice(0, 5);
   if (!produits.length) return '';
   const lien = escapeHtml(q);
-  return `<h2 class="res-h"><a href="#/stock" data-stockq="${lien}">Stock</a></h2>` + produits.map(lots => {
-    const l = lots[0], n = lots.reduce((t, x) => t + x.qte, 0);
-    return `<a class="result" href="#/stock" data-stockq="${lien}"><span class="rt">${uiEsc(l.nom)}<small>${n}</small></span><span class="rs">${l.dlc ? 'Avant le ' + stockFmt(l.dlc) : 'Sans date'}${l.cat ? ' · ' + uiEsc(l.cat) : ''}</span></a>`;
+  return `<h2 class="res-h"><a href="#/stock" data-stockq="${lien}">${t('Stock')}</a></h2>` + produits.map(lots => {
+    const l = lots[0], n = lots.reduce((s, x) => s + x.qte, 0);
+    return `<a class="result" href="#/stock" data-stockq="${lien}"><span class="rt">${uiEsc(l.nom)}<small>${n}</small></span><span class="rs">${l.dlc ? t('Avant le {date}', { date: stockFmt(l.dlc) }) : t('Sans date')}${l.cat ? ' · ' + uiEsc(t(l.cat)) : ''}</span></a>`;
   }).join('');
 }
 function stockRechercheClic(root) {
@@ -867,10 +867,10 @@ function stockEcheance(dlc) {
   if (!dlc) return ['', ''];
   const j = stockJours(dlc), d = fromYmd(dlc);
   if (j < -30) return [stockFmt(dlc), 'n3'];
-  if (j < 0) return [`depuis ${-j} j`, 'n3'];
-  if (j <= 7) return [j ? `dans ${j} j` : 'aujourd’hui', j <= 3 ? 'n3' : 'n2'];
-  if (j <= 30) return [d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }), 'n1'];
-  return [d.toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' }), 'n0'];
+  if (j < 0) return [t('depuis {n} j', { n: -j }), 'n3'];
+  if (j <= 7) return [j ? t('dans {n} j', { n: j }) : t('aujourd’hui'), j <= 3 ? 'n3' : 'n2'];
+  if (j <= 30) return [d.toLocaleDateString(LOCALE, { day: 'numeric', month: 'short' }), 'n1'];
+  return [d.toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' }), 'n0'];
 }
 function renderStock() {
   if (!stockStep) {
@@ -897,15 +897,15 @@ function renderStock() {
     : STOCK_ECHEANCES.map(([nom, dedans]) => [nom, produits.filter(p => dedans(stockJours(p[0].dlc)))]);
   const ligne = p => {
     const l = p[0], [date, niveau] = stockEcheance(l.dlc), cat = catDe(p);
-    const puis = p.length > 1 ? `puis ${p.slice(1).map(x => `${x.dlc ? stockFmt(x.dlc) : 'sans date'}${x.qte > 1 ? ` (${x.qte})` : ''}`).join(', ')}` : '';
-    return listRow({ title: l.nom, sub: [stockTotal(p), cat, puis].filter(Boolean).join(' · '), val: date, valCls: niveau, data: { produit: l.id }, chev: false, ic: STOCK_IC[cat] || 'stock' });
+    const puis = p.length > 1 ? t('puis {liste}', { liste: p.slice(1).map(x => `${x.dlc ? stockFmt(x.dlc) : t('sans date')}${x.qte > 1 ? ` (${x.qte})` : ''}`).join(', ') }) : '';
+    return listRow({ title: l.nom, sub: [stockTotal(p), cat && t(cat), puis].filter(Boolean).join(' · '), val: date, valCls: niveau, data: { produit: l.id }, chev: false, ic: STOCK_IC[cat] || 'stock' });
   };
-  const listes = rubriques.filter(([, p]) => p.length).map(([nom, p]) => `<h2 class="wx-h">${uiEsc(nom)}</h2><div class="plist">${p.map(ligne).join('')}</div>`).join('');
-  renderPage('Stock', `<div class="notes stock noprint">${all.length
-    ? `${uiSearch(`id="sq" placeholder="Rechercher" aria-label="Rechercher dans le stock" spellcheck="false" value="${uiEsc(stockQ)}"`, `<button id="skadd" aria-label="Ajouter un produit">${icon('barcode')}</button>`)}
-      ${chipGroup('Ranger', [['date', 'Par date'], ['cat', 'Par catégorie']].map(([k, n]) => chip(n, { on: vue === k, data: { vue: k } })))}
-      ${listes || empty('Aucun résultat')}`
-    : empty('Stock vide', btn('Ajouter', { kind: 'solid', id: 'skadd', icon: icon('barcode') }))}</div>`);
+  const listes = rubriques.filter(([, p]) => p.length).map(([nom, p]) => `<h2 class="wx-h">${uiEsc(t(nom))}</h2><div class="plist">${p.map(ligne).join('')}</div>`).join('');
+  renderPage(t('Stock'), `<div class="notes stock noprint">${all.length
+    ? `${uiSearch(`id="sq" placeholder="${t('Rechercher')}" aria-label="${t('Rechercher dans le stock')}" spellcheck="false" value="${uiEsc(stockQ)}"`, `<button id="skadd" aria-label="${t('Ajouter un produit')}">${icon('barcode')}</button>`)}
+      ${chipGroup(t('Ranger'), [['date', t('Par date')], ['cat', t('Par catégorie')]].map(([k, n]) => chip(n, { on: vue === k, data: { vue: k } })))}
+      ${listes || empty(t('Aucun résultat'))}`
+    : empty(t('Stock vide'), btn(t('Ajouter'), { kind: 'solid', id: 'skadd', icon: icon('barcode') }))}</div>`);
   const sq = $('#sq');
   if (sq) sq.oninput = () => { stockQ = sq.value; renderStock(); const n = $('#sq'); n.focus(); n.setSelectionRange(n.value.length, n.value.length); };
   $('#skadd').onclick = () => stockStart();
@@ -914,7 +914,7 @@ function renderStock() {
 }
 // Feuille d'un produit : les actions portent sur le lot à la date la plus proche.
 function stockProduit(p) {
-  const l = p[0], lot = () => stockLots().find(x => x.id === l.id), quand = l.dlc ? `avant le ${stockFmt(l.dlc)}` : 'sans date';
+  const l = p[0], lot = () => stockLots().find(x => x.id === l.id), quand = l.dlc ? t('avant le {date}', { date: stockFmt(l.dlc) }) : t('sans date');
   openMore([
     ['En consommer un', () => {
       const x = lot();
@@ -922,15 +922,15 @@ function stockProduit(p) {
       // Un de moins ; le lot disparaît à zéro.
       store.set('stock', x.qte > 1 ? stockLots().map(y => y.id === x.id ? { ...y, qte: y.qte - 1 } : y) : stockLots().filter(y => y.id !== x.id));
       if (x.qte <= 1) syncReminders();
-      toast(x.qte > 1 || p.length > 1 ? `${x.nom} : ${stockTotal(p) - 1} en stock` : `${x.nom} : fini`, true);
+      toast(x.qte > 1 || p.length > 1 ? t('{nom} : {n} en stock', { nom: x.nom, n: stockTotal(p) - 1 }) : t('{nom} : fini', { nom: x.nom }), true);
       renderStock();
     }, 'minus'],
     ['Modifier', () => { const x = lot(); if (x) stockStart(x); }, 'edit'],
     ['Changer la date limite', () => { const x = lot(); if (x) { stockFocusDate = true; stockStart(x); } }, 'calendar'],
-    ['Supprimer', () => uiAfterClose(() => uiConfirm(`Supprimer ${l.nom} ?`, `${l.qte} en stock, ${quand}`, 'Supprimer', () => {
+    ['Supprimer', () => uiAfterClose(() => uiConfirm(t('Supprimer {nom} ?', { nom: l.nom }), `${t('{n} en stock', { n: l.qte })}, ${quand}`, t('Supprimer'), () => {
       store.set('stock', stockLots().filter(x => x.id !== l.id));
       syncReminders();
       renderStock();
     })), 'trash', 'danger'],
-  ], l.nom, `${stockTotal(p)} en stock · ${quand}${p.length > 1 ? ` (${l.qte})` : ''}`);
+  ], l.nom, `${t('{n} en stock', { n: stockTotal(p) })} · ${quand}${p.length > 1 ? ` (${l.qte})` : ''}`);
 }

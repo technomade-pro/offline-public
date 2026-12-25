@@ -1,0 +1,16 @@
+{
+  "Amanite tue-mouches": [
+    {
+      "find": "There, it is primarily salted and pickled.",
+      "replace": "There, it is primarily salted and pickled. These local uses do not make it an edible mushroom: boiling only partly detoxifies it, and only mushrooms positively identified as edible should be eaten.",
+      "sources": "Même article, partie « Toxicity » (« at least partly detoxifies ») ; [ANSES, cueillette des champignons](https://www.anses.fr/fr/content/cueillette-des-champignons-vigilance-face-aux-risques-dintoxications)"
+    }
+  ],
+  "If commun": [
+    {
+      "find": "are eaten by some foragers in western countries, though the seed inside the aril is toxic.",
+      "replace": "are eaten by some foragers in western countries, but the deadly seed inside can be swallowed or chewed by mistake: do not eat them, and never give them to a child.",
+      "sources": "Même article, partie « Toxicity » (toute la plante toxique sauf l'arille, empoisonnements mortels) ; principe de prudence de l'[ANSES, cueillette des champignons](https://www.anses.fr/fr/content/cueillette-des-champignons-vigilance-face-aux-risques-dintoxications)"
+    }
+  ]
+}

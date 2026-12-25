@@ -89,10 +89,10 @@ final class Updater {
                 if (activity.isFinishing() || (auto && shown)) return;
                 shown = true;
                 new AlertDialog.Builder(activity)
-                        .setTitle("Nouvelle version disponible")
+                        .setTitle(Langue.t(activity, "Nouvelle version disponible", "New version available"))
                         .setMessage("Offline " + name)
-                        .setPositiveButton("Mettre à jour", (d, w) -> start(apk))
-                        .setNegativeButton("Plus tard", null)
+                        .setPositiveButton(Langue.t(activity, "Mettre à jour", "Update"), (d, w) -> start(apk))
+                        .setNegativeButton(Langue.t(activity, "Plus tard", "Later"), null)
                         .show();
             });
         } catch (Exception e) {
@@ -108,7 +108,7 @@ final class Updater {
         // Version précédente inconnue (mise à jour depuis la 1.9 ou avant) : on regarde si l'app a déjà été mise à jour.
         boolean updated = before != null ? !before.equals(now) : wasUpdated(a);
         if (updated) {
-            android.widget.Toast.makeText(a, "Offline " + now + " installée", android.widget.Toast.LENGTH_LONG).show();
+            android.widget.Toast.makeText(a, "Offline " + now + Langue.t(a, " installée", " installed"), android.widget.Toast.LENGTH_LONG).show();
         }
         if (!now.equals(before)) p.edit().putString("name", now).apply();
     }
@@ -151,7 +151,7 @@ final class Updater {
         int pad = (int) (24 * activity.getResources().getDisplayMetrics().density);
         bar.setPadding(pad, pad, pad, pad);
         AlertDialog progress = new AlertDialog.Builder(activity)
-                .setTitle("Téléchargement…")
+                .setTitle(Langue.t(activity, "Téléchargement…", "Downloading…"))
                 .setView(bar)
                 .setCancelable(false)
                 .show();
@@ -163,7 +163,7 @@ final class Updater {
                 main.post(() -> {
                     progress.dismiss();
                     new AlertDialog.Builder(activity)
-                            .setTitle("Échec du téléchargement")
+                            .setTitle(Langue.t(activity, "Échec du téléchargement", "Download failed"))
                             .setPositiveButton("OK", null)
                             .show();
                 });

@@ -1,5 +1,5 @@
 // Parcours automatique de toutes les routes de l'application (refonte, lot 1) :
-// node tools/test-parcours.mjs [port du serveur tools/serve.mjs, 8377 par défaut] [--strict]
+// node tools/test-parcours.mjs [port du serveur tools/serve.mjs, 8377 par défaut] [port de pilotage de Chrome, 9335 par défaut] [--strict] [--anglais]
 // Ouvre chaque route (outils, pages spéciales, tous les chapitres et fiches, variantes avec paramètres) et vérifie
 // qu'elle affiche une page non vide, sans erreur JavaScript. Vérifie aussi les anciennes adresses de TOOL_MOVED :
 // elles doivent mener à une vraie page (la leur ou leur remplaçante). Sans --strict, une ancienne adresse qui retombe
@@ -7,8 +7,9 @@
 import { ouvrirApp, sleep, HEURE_AUDIT } from './harnais.mjs';
 
 const STRICT = process.argv.includes('--strict');
-const port = process.argv.slice(2).find(a => !a.startsWith('--')) || '8377';
-const { cdp, js, ws, fermer } = await ouvrirApp({ port, debugPort: 9335, heure: HEURE_AUDIT });
+const [port = '8377', debugPort = '9335'] = process.argv.slice(2).filter(a => !a.startsWith('--'));
+const anglais = process.argv.includes('--anglais');
+const { cdp, js, ws, fermer } = await ouvrirApp({ port, debugPort: Number(debugPort), heure: HEURE_AUDIT, langue: anglais ? 'en' : '' });
 
 const erreurs = [];
 let courante = '';

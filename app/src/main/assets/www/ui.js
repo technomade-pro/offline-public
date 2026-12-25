@@ -19,7 +19,7 @@ const chip = (label, { on = false, data, cls = '' } = {}) =>
   `<button class="chip${on ? ' on' : ''}${cls ? ' ' + cls : ''}"${uiData(data)} aria-pressed="${on}">${uiEsc(label)}</button>`;
 const chipGroup = (label, chips, cls = 'chips') => `<div class="${cls}" role="group" aria-label="${uiEsc(label)}">${chips.join('')}</div>`;
 // Onglets : liens [href, libellé] ; l'onglet actif porte la classe on.
-const tabs = (items, active, label = 'Onglets') => `<nav class="tabs" role="tablist" aria-label="${uiEsc(label)}">${items.map(([h, l]) =>
+const tabs = (items, active, label = t('Onglets')) => `<nav class="tabs" role="tablist" aria-label="${uiEsc(label)}">${items.map(([h, l]) =>
   `<a class="tab${h === active ? ' on' : ''}" href="${h}" role="tab" aria-selected="${h === active}">${uiEsc(l)}</a>`).join('')}</nav>`;
 // Ligne de liste : bouton si data, lien si href, sinon simple ligne. val : valeur à droite, en gras (valCls : sa couleur).
 function listRow({ title, sub = '', trail = '', val = '', valCls = '', data, href, aria, cls = '', ic = '', chev = true } = {}) {
@@ -45,7 +45,7 @@ function actionSheet(title, actions) {
   const box = document.createElement('div');
   box.className = 'modal sheet';
   box.innerHTML = `<div class="modal-card"><h2>${uiEsc(title)}</h2><div class="plist">${actions.map(([l, ic, , cls = ''], i) => listRow({ title: l, ic, cls, data: { act: i }, chev: false })).join('')}</div>
-    <div class="actions">${btn('Fermer', { data: { no: 1 } })}</div></div>`;
+    <div class="actions">${btn(t('Fermer'), { data: { no: 1 } })}</div></div>`;
   openDialog(box);
   box.querySelector('[data-no]').onclick = () => box.remove();
   box.querySelectorAll('[data-act]').forEach(b => b.onclick = () => { box.remove(); uiAfterClose(actions[+b.dataset.act][2]); });
@@ -77,8 +77,8 @@ const banner = (level, title, detail = '', href = '') => {
 };
 // État vide qui dit quoi faire ; action = HTML d'un bouton (btn(...)).
 const empty = (message, action = '') => `<div class="empty"><p>${uiEsc(message)}</p>${action ? `<div class="actions">${action}</div>` : ''}</div>`;
-const errorState = (message, retryId) => `<div class="empty error" role="alert"><p>${uiEsc(message)}</p>${retryId ? `<div class="actions">${btn('Réessayer', { id: retryId })}</div>` : ''}</div>`;
-const skeleton = (lines = 3) => `<div class="skeleton" aria-busy="true" aria-label="Chargement">${'<i></i>'.repeat(lines)}</div>`;
+const errorState = (message, retryId) => `<div class="empty error" role="alert"><p>${uiEsc(message)}</p>${retryId ? `<div class="actions">${btn(t('Réessayer'), { id: retryId })}</div>` : ''}</div>`;
+const skeleton = (lines = 3) => `<div class="skeleton" aria-busy="true" aria-label="${t('Chargement')}">${'<i></i>'.repeat(lines)}</div>`;
 
 // ----- Annonces pour les lecteurs d'écran (TalkBack) -----
 // Une région permanente : vider puis remplir fait annoncer même un texte identique au précédent.
@@ -145,7 +145,7 @@ function uiConfirm(title, text, go, onGo) {
   const box = document.createElement('div');
   box.className = 'modal';
   box.innerHTML = `<div class="modal-card"><h2>${uiEsc(title)}</h2>${text ? `<p>${uiEsc(text)}</p>` : ''}
-    <div class="actions">${btn('Annuler', { data: { no: 1 } })}${btn(go, { kind: 'solid', data: { oui: 1 } })}</div></div>`;
+    <div class="actions">${btn(t('Annuler'), { data: { no: 1 } })}${btn(go, { kind: 'solid', data: { oui: 1 } })}</div></div>`;
   openDialog(box);
   box.querySelector('[data-no]').onclick = () => box.remove();
   box.querySelector('[data-oui]').onclick = () => { box.remove(); onGo(); };
@@ -156,7 +156,7 @@ function uiPrompt(title, value, go, onGo) {
   const box = document.createElement('div');
   box.className = 'modal';
   box.innerHTML = `<form class="modal-card"><h2>${uiEsc(title)}</h2><input class="ui-in" value="${uiEsc(value)}" aria-label="${uiEsc(title)}" autocomplete="off" enterkeyhint="done">
-    <div class="actions"><button type="button" class="btn" data-no>Annuler</button><button class="btn solid">${uiEsc(go)}</button></div></form>`;
+    <div class="actions"><button type="button" class="btn" data-no>${t('Annuler')}</button><button class="btn solid">${uiEsc(go)}</button></div></form>`;
   openDialog(box);
   box.querySelector('[data-no]').onclick = () => box.remove();
   box.querySelector('form').onsubmit = e => { e.preventDefault(); const v = box.querySelector('input').value.trim(); box.remove(); onGo(v); };

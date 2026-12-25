@@ -128,11 +128,9 @@ En cas de carie, faites un plombage provisoire avec de la cire de bougie, du tab
 
 Pour éviter de graves problèmes de pieds, faites-vous à vos chaussures avant toute sortie. Lavez et massez vos pieds chaque jour. Coupez vos ongles bien droit. Portez une semelle et des chaussettes sèches à votre taille. Poudrez vos pieds et vérifiez chaque jour l'absence d'ampoules.
 
-Si vous avez une petite ampoule, ne la percez pas : intacte, elle est protégée de l'infection. Placez un rembourrage autour pour soulager la pression et réduire les frottements. Si elle éclate, traitez-la comme une plaie ouverte : nettoyez-la, pansez-la chaque jour et rembourrez autour. Laissez aussi les grosses ampoules intactes. Pour éviter qu'elles éclatent ou se déchirent sous la pression en laissant une plaie douloureuse :
-* Prenez une aiguille à coudre et un fil propre ou stérilisé.
-* Après avoir nettoyé l'ampoule, traversez-la avec l'aiguille et le fil. *(à confirmer)*
-* Retirez l'aiguille et laissez dépasser les deux bouts du fil. Le fil absorbe le liquide de l'ampoule, ce qui limite la taille du trou et l'empêche de se refermer.
-* Rembourrez autour de l'ampoule.
+Si vous avez une petite ampoule, ne la percez pas : intacte, elle est protégée de l'infection. Placez un rembourrage autour pour soulager la pression et réduire les frottements. Si elle éclate, traitez-la comme une plaie ouverte : nettoyez-la, pansez-la chaque jour et rembourrez autour. Laissez aussi les grosses ampoules intactes :
+* Ne percez pas l'ampoule vous-même. Couvrez-la d'un pansement souple et rembourrez autour.
+* Si elle éclate, laissez le liquide s'écouler, gardez la peau en place et couvrez. _(Source : NHS, 2023.)_
 
 **Reposez-vous suffisamment**
 
@@ -190,7 +188,7 @@ En situation de survie, arrêtez immédiatement tout saignement grave : vous n'a
 * _Veineux._ Le sang veineux retourne au cœur par les veines. Il s'écoule en un flot régulier, _rouge foncé, bordeaux ou bleuâtre_. Il est généralement plus facile à arrêter qu'un saignement artériel.
 * _Capillaires._ Les capillaires sont les minuscules vaisseaux qui relient artères et veines. Ce saignement survient surtout dans les petites coupures et éraflures, et s'arrête facilement.
 
-On arrête un saignement externe dans cet ordre : compression directe, pansement compressif, puis garrot en dernier recours.
+On arrête un saignement externe par compression directe, puis pansement compressif. Sur un bras ou une jambe, si la compression n'arrête pas un saignement grave ou est impossible, posez un garrot sans attendre, 5 à 7 cm au-dessus de la plaie, jamais sur une articulation. Notez l'heure. _(Source : Resuscitation Council UK, 2025.)_
 
 **Compression directe**
 
@@ -210,7 +208,7 @@ Surélever un membre blessé le plus haut possible au-dessus du cœur ralentit l
 
 **Garrot**
 
-N'utilisez un garrot qu'en dernier recours : si la compression directe est inefficace ou impossible (plaie inaccessible, plusieurs victimes, besoin de vous dégager). Ne posez jamais de garrot autour du cou. Un garrot laissé trop longtemps peut entraîner une gangrène et la perte du membre, et un garrot mal posé peut abîmer définitivement les nerfs et les tissus. Si vous devez en poser un, placez-le autour du membre, entre la plaie et le cœur, à quelques centimètres au-dessus de la plaie, jamais sur la plaie, sur une fracture ou sur une articulation. Serrez jusqu'à l'arrêt du saignement. Utilisez une bande large (au moins 4 centimètres), jamais une ficelle ou un fil. La [figure 4-4](#fig4-4) montre comment poser un garrot. Notez l'heure de pose sur le garrot ou sur le front de la victime, et laissez le garrot visible.
+Sur un bras ou une jambe, posez un garrot sans attendre si la compression directe n'arrête pas un saignement grave ou est impossible (plaie inaccessible, plusieurs victimes, besoin de vous dégager). Ne posez jamais de garrot autour du cou. Un garrot laissé trop longtemps peut entraîner une gangrène et la perte du membre, et un garrot mal posé peut abîmer définitivement les nerfs et les tissus. Si vous devez en poser un, placez-le autour du membre, entre la plaie et le cœur, 5 à 7 cm au-dessus de la plaie, jamais sur la plaie, sur une fracture ou sur une articulation. Serrez jusqu'à l'arrêt du saignement. Utilisez une bande large (au moins 4 centimètres), jamais une ficelle ou un fil. La [figure 4-4](#fig4-4) montre comment poser un garrot. Notez l'heure de pose sur le garrot ou sur le front de la victime, et laissez le garrot visible.
 
 <a name="fig4-4"></a>![Figure 4-4. Pose d'un garrot](fig04-04.png)
 
@@ -436,7 +434,7 @@ Appliquez des compresses chaudes pour faire mûrir le furoncle. Autre méthode, 
 
 **Mycoses**
 
-Gardez la peau propre et sèche, et exposez la zone infectée le plus possible au soleil. **Ne grattez pas.** Pendant la guerre du Vietnam, des soldats ont utilisé, avec plus ou moins de succès, des poudres antifongiques, du savon à la lessive, de l'eau de Javel, de l'alcool, du vinaigre, de l'eau très salée et de l'iode. Comme toute méthode **« peu orthodoxe »**, utilisez-les avec **prudence**. *(à confirmer)*
+Gardez la peau propre et sèche. **Ne grattez pas.** Contre la teigne et le pied d'athlète, utilisez un antifongique : demandez conseil à un pharmacien. La teigne du cuir chevelu demande en général des comprimés sur ordonnance. Ne partagez ni serviette ni peigne. _(Source : NHS.)_
 
 **Éruptions**
 
@@ -445,10 +443,10 @@ Pour bien traiter une éruption, il faut d'abord en trouver la cause, ce qui peu
 * Si elle est sèche, gardez-la humide.
 * Ne la grattez pas.
 
-Pour assécher une éruption suintante, utilisez une compresse de vinaigre ou d'acide tannique tiré du thé, ou de glands ou d'écorce de feuillu bouillis. Gardez humide une éruption sèche en y frottant un peu de graisse animale fondue. *(à confirmer)*
+Pour assécher une éruption suintante, utilisez une compresse de vinaigre ou d'acide tannique tiré du thé, ou de glands ou d'écorce de feuillu bouillis. L'acide tannique est un usage traditionnel, sans efficacité prouvée ici. Ne l'utilisez pas sur une plaie ouverte, des cloques percées ou une peau infectée. _(Source : Agence européenne des médicaments, 2010.)_ Gardez humide une éruption sèche en y frottant un peu de graisse animale fondue. *(à confirmer)*
 
 Traitez les éruptions comme des plaies ouvertes : nettoyez et pansez-les chaque jour. Dans la nature comme en captivité, de nombreuses substances peuvent servir d'antiseptique pour soigner les plaies :
-* _Pastilles d'iode._ 5 à 15 pastilles par litre d'eau font un bon liquide de rinçage pendant la cicatrisation. *(à confirmer)*
+* _Eau potable._ Rincez abondamment la plaie à l'eau potable, ou bouillie puis refroidie. N'utilisez pas les pastilles d'iode prévues pour l'eau de boisson. _(Source : Cochrane, CD003861.)_
 * _Ail._ Frottez-le sur la plaie, ou faites-le bouillir pour en extraire les huiles et rincez la zone avec cette eau. *(à confirmer)*
 * _Eau salée._ 2 à 3 cuillères à soupe de sel par litre d'eau tuent les bactéries. *(à confirmer)*
 * _Miel._ Pur ou dilué dans de l'eau. Son efficacité est démontrée sur les brûlures superficielles.
@@ -468,7 +466,7 @@ Traitez les éruptions comme des plaies ouvertes : nettoyez et pansez-les chaque
 * Brûlure au phosphore blanc : le phosphore se rallume au contact de l'air. Inondez la zone d'eau froide, retirez les particules avec une pince (jamais à mains nues) et gardez la zone couverte de linges mouillés en permanence jusqu'aux soins. Pas d'eau chaude ni de pommade grasse.
 * En survie de longue durée, sans soins possibles, un pansement au miel est une option documentée pour les brûlures superficielles et intermédiaires : il accélère la cicatrisation de 4 à 5 jours par rapport à un pansement classique. Le miel ne remplace pas les soins médicaux des brûlures profondes.
 * Changez le pansement chaque jour et surveillez les signes d'infection, comme pour une plaie ouverte.
-* Remplacez les liquides perdus, de préférence par la bouche, ou par perfusion si vous en avez les moyens. À défaut, la voie rectale est possible : le liquide n'a pas besoin d'être stérile, seulement purifié, et on peut absorber environ 1 à 1,5 litre par heure avec un tuyau introduit dans le rectum.
+* Remplacez les liquides perdus, de préférence par la bouche, ou par perfusion si vous en avez les moyens. À défaut, la voie rectale existe, mais c'est un geste de soignant : le liquide doit être purifié, pas forcément stérile, et dans une étude, le débit était d'environ 250 ml par heure. N'essayez pas sans formation ; donnez plutôt de petites gorgées répétées si la victime est consciente. _(Source : Journal of Pain and Symptom Management, 1998.)_
 * Maintenez les voies aériennes libres.
 * Traitez l'état de choc.
 * Envisagez la morphine, sauf si les brûlures sont proches du visage.
@@ -485,7 +483,7 @@ Il est dû à la défaillance du système de régulation thermique du corps (tem
 * Absence de transpiration.
 * Perte de connaissance ou délire, qui peut s'accompagner de pâleur, de lèvres et d'ongles bleutés (cyanose) et de peau froide.
 
-**REMARQUE :** à ce stade, la victime est en état de choc grave. Refroidissez-la le plus vite possible. Le moyen le plus efficace est de l'immerger dans de l'eau froide jusqu'au cou (ruisseau, bassin, bâche remplie d'eau), en la surveillant pour éviter qu'elle se refroidisse trop. Sinon, arrosez-la d'eau, ou au moins appliquez des compresses fraîches et humides sur toutes les articulations, surtout le cou, les aisselles et l'aine. Mouillez bien la tête : le cuir chevelu perd beaucoup de chaleur. Perfusez si possible et faites-la boire. Vous pouvez l'éventer.
+**REMARQUE :** à ce stade, la victime est en état de choc grave. Refroidissez-la le plus vite possible. Le moyen le plus efficace est de l'immerger dans de l'eau froide jusqu'au cou (ruisseau, bassin, bâche remplie d'eau), en la surveillant pour éviter qu'elle se refroidisse trop. Sinon, arrosez-la d'eau, ou au moins appliquez des compresses fraîches et humides sur toutes les articulations, surtout le cou, les aisselles et l'aine. Mouillez bien la tête : le cuir chevelu perd beaucoup de chaleur. Appelez le 15 ou le 112. Ne la faites boire que si elle est bien consciente et avale sans difficulté. Arrêtez l'immersion quand sa température passe sous 39 °C, si vous pouvez la mesurer. Perfusion : seulement par une personne formée. _(Sources : Resuscitation Council UK, 2025 ; NHS, 2026 ; American Family Physician, 2025.)_ Vous pouvez l'éventer.
 
 Pendant le refroidissement, attendez-vous à :
 * Des vomissements.
@@ -519,7 +517,7 @@ N'essayez pas de dégeler les zones atteintes près d'une flamme. Si les soins m
 
 C'est l'incapacité du corps à maintenir sa température centrale au-dessus de 35 °C. Une exposition au frais ou au froid, courte ou longue, peut la provoquer. La déshydratation, le manque de nourriture et de repos y prédisposent.
 
-Le traitement immédiat est essentiel. Mettez la victime dans le meilleur abri possible, à l'abri du vent, de la pluie et du froid. Retirez tous ses vêtements mouillés et habillez-la au sec. Remplacez les liquides perdus par des boissons chaudes, et réchauffez-la dans un sac de couchage avec deux personnes si possible, peau contre peau. Si elle ne peut pas boire, la réhydratation par voie rectale est possible.
+Le traitement immédiat est essentiel. Mettez la victime dans le meilleur abri possible, à l'abri du vent, de la pluie et du froid. Retirez tous ses vêtements mouillés et habillez-la au sec. Remplacez les liquides perdus par des boissons chaudes, et réchauffez-la dans un sac de couchage avec deux personnes si possible, peau contre peau. Si elle ne peut pas boire, la réhydratation par voie rectale existe, mais c'est un geste de soignant : n'essayez pas sans formation.
 
 **LA DIARRHÉE**
 

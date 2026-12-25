@@ -44,5 +44,13 @@ final class Notifs {
                 activity.runOnUiThread(() -> activity.requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, 9));
             if (key.startsWith("meteo")) MeteoWatch.schedule(activity);
         }
+
+        // Langue des notifications : « fr » ou « en », toute autre valeur est ignorée (Langue.java).
+        @JavascriptInterface
+        public void langue(String code) { Langue.choisir(activity, code); }
+
+        // Réglage « Automatique » : oublie le choix, les notifications suivent la langue du téléphone, même app fermée.
+        @JavascriptInterface
+        public void langueAuto() { Langue.auto(activity); }
     }
 }

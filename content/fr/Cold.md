@@ -83,13 +83,13 @@ L'hypothermie est la baisse de la température du corps plus rapide que sa capac
 
 Le premier symptôme est le frisson, qui peut devenir incontrôlable au point d'empêcher la personne de s'occuper d'elle-même. Cela commence quand la température centrale descend vers 35,5 °C. Entre 35 et 32 °C apparaissent un ralentissement de la pensée, un raisonnement irrationnel et une fausse sensation de chaleur. Entre 32 et 30 °C et en dessous : rigidité musculaire, perte de connaissance et signes de vie à peine perceptibles. En dessous de 25 °C, la mort est presque certaine.
 
-Pour traiter l'hypothermie, réchauffez tout le corps. Si vous en avez les moyens, plongez d'abord uniquement le tronc dans une eau chaude à 37,7 à 43,3 °C.
+Pour traiter l'hypothermie, manipulez la victime avec douceur et gardez-la allongée. Mettez-la à l'abri, isolez-la du sol, retirez les vêtements mouillés, enveloppez-la. Appliquez des sources de chaleur sur la poitrine, le dos et les aisselles, sans brûler la peau. Pas de bain ni de douche chaude, même si l'hypothermie paraît légère. Rien à boire ni à manger si elle n'est pas bien consciente. _(Source : Wilderness Medical Society, 2019.)_
 
 > **ATTENTION**
 >
 > Réchauffer tout le corps dans un bain chaud ne doit se faire qu'à l'hôpital, à cause du risque accru d'arrêt cardiaque et de choc de réchauffement.
 
-L'un des moyens les plus rapides d'apporter de la chaleur au centre du corps est un lavement à l'eau tiède, mais c'est rarement possible en situation de survie. Autre méthode : envelopper la victime dans un sac de couchage réchauffé avec une autre personne déjà chaude, tous deux nus.
+Ne faites pas de lavement à l'eau tiède : il n'apporte que très peu de chaleur. Placez plutôt des sources de chaleur sur la poitrine, sous les aisselles et dans le dos, en protégeant la peau des brûlures. _(Sources : Manuel MSD ; American Family Physician, 2020.)_ Autre méthode : envelopper la victime dans un sac de couchage réchauffé avec une autre personne déjà chaude, tous deux nus.
 
 > **ATTENTION**
 >
@@ -101,7 +101,7 @@ Si la personne est consciente, donnez-lui des boissons chaudes et sucrées. Le m
 >
 > Ne forcez jamais une personne inconsciente à boire.
 
-Le traitement de l'hypothermie présente deux dangers : un réchauffement trop rapide et la « chute secondaire » (afterdrop). Un réchauffement trop rapide peut provoquer des troubles circulatoires menant à un arrêt cardiaque. La chute secondaire est la baisse brutale de la température centrale quand on sort la victime de l'eau chaude, probablement due au retour vers le tronc du sang froid qui stagnait dans les membres. Concentrer le réchauffement sur le tronc et stimuler la circulation périphérique en limite les effets. Plonger le tronc dans un bain chaud, si possible, est le meilleur traitement. Manipulez une victime d'hypothermie grave avec douceur et gardez-la allongée.
+Le traitement de l'hypothermie présente deux dangers : un réchauffement trop rapide et la « chute secondaire » (afterdrop). Un réchauffement trop rapide peut provoquer des troubles circulatoires menant à un arrêt cardiaque. La chute secondaire est la baisse brutale de la température centrale quand on sort la victime de l'eau chaude, probablement due au retour vers le tronc du sang froid qui stagnait dans les membres. Concentrer le réchauffement sur le tronc et stimuler la circulation périphérique en limite les effets. Manipulez une victime d'hypothermie grave avec douceur et gardez-la allongée.
 
 **LES GELURES**
 
@@ -146,7 +146,7 @@ La peau exposée peut attraper des coups de soleil même par des températures n
 
 **L'OPHTALMIE DES NEIGES**
 
-Elle est due aux rayons ultraviolets du soleil réfléchis par la neige. Symptômes : sensation de sable dans les yeux, douleur dans et au-dessus des yeux qui augmente quand on les bouge, yeux rouges et larmoyants, et mal de tête qui s'intensifie avec l'exposition à la lumière. Une exposition prolongée peut abîmer définitivement les yeux. Pour la soigner, bandez-vous les yeux jusqu'à disparition des symptômes.
+Elle est due aux rayons ultraviolets du soleil réfléchis par la neige. Symptômes : sensation de sable dans les yeux, douleur dans et au-dessus des yeux qui augmente quand on les bouge, yeux rouges et larmoyants, et mal de tête qui s'intensifie avec l'exposition à la lumière. Une exposition prolongée peut abîmer définitivement les yeux. Pour la soigner, reposez vos yeux à l'abri de la lumière, avec des compresses fraîches et humides. La guérison prend en général 1 à 3 jours. Un bandage prolongé peut la retarder. Si la douleur ou la vue ne s'améliorent pas, consultez. _(Sources : American Academy of Ophthalmology ; UIAA, 2020.)_
 
 Portez des lunettes de soleil pour la prévenir. Sinon, improvisez : découpez des fentes dans un morceau de carton, de bois fin, d'écorce ou autre ([figure 15-3](#fig15-3)). Mettre de la suie sous les yeux réduit aussi les reflets et l'éblouissement.
 

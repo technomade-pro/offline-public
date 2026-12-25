@@ -123,7 +123,7 @@ Les piles bon marché, surtout en 9 V, sont souvent au zinc-carbone. Elles font 
 
 #### Piles au lithium (non rechargeables : piles bouton 3 V et piles cylindriques de différentes tailles)
 
-Les piles bouton sont celles des montres, des appareils auditifs et des petits pointeurs laser. Les piles cylindriques 3 V au lithium servent surtout dans les alarmes domestiques. Elles ont une énergie et un courant moyens. Elles se déchargent très lentement : même neuves depuis 10 ans, elles fonctionnent encore. Leur contenu n'est pas toxique, mais peut prendre feu au contact de l'air. Ne les rechargez pas : elles brûleraient. Elles ne coulent pas en fin de vie et se conservent environ 15 ans. Certains chargeurs de téléphone d'urgence acceptent des piles jetables : elles conviennent bien à ces chargeurs.
+Les piles bouton sont celles des montres, des appareils auditifs et des petits pointeurs laser. Les piles cylindriques 3 V au lithium servent surtout dans les alarmes domestiques. Elles ont une énergie et un courant moyens. Elles se déchargent très lentement : même neuves depuis 10 ans, elles fonctionnent encore. Leur contenu peut prendre feu au contact de l'air. **ATTENTION : une pile bouton avalée est une urgence vitale, même en cas de simple doute et sans symptôme.** Appelez aussitôt le 15, le 112 ou un centre antipoison. Ne donnez ni à boire ni à manger, ne faites pas vomir. Gardez ces piles hors de portée des enfants. _(Sources : HAS, 2022 ; Santé.fr, 2024.)_ Ne les rechargez pas : elles brûleraient. Elles ne coulent pas en fin de vie et se conservent environ 15 ans. Certains chargeurs de téléphone d'urgence acceptent des piles jetables : elles conviennent bien à ces chargeurs.
 
 #### Au nickel (rechargeables : 1,2 V, surtout AA et AAA)
 

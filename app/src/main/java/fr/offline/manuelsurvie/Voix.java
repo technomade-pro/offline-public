@@ -44,16 +44,6 @@ final class Voix {
     private void creer() {
         tts = new TextToSpeech(activity, status -> activity.runOnUiThread(() -> {
             if (status != TextToSpeech.SUCCESS || tts == null) { js("", "error"); tts = null; return; }
-            int r = tts.setLanguage(Locale.FRANCE);
-            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
-                js("", "nolang");
-                try {
-                    activity.startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));
-                } catch (Exception ignored) { }
-                tts.shutdown();
-                tts = null;
-                return;
-            }
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
                 @Override public void onStart(String id) { js(id, "start"); }
                 @Override public void onDone(String id) { js(id, "done"); }
@@ -68,6 +58,16 @@ final class Voix {
     private void parler(String json) {
         try {
             JSONArray a = new JSONArray(json);
+            // Langue du texte, donnée par la page (« l ») : anglais pour une fiche traduite, français sinon.
+            int r = tts.setLanguage("en".equals(a.getJSONObject(0).optString("l")) ? Locale.UK : Locale.FRANCE);
+            if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                js("", "nolang");
+                try {
+                    activity.startActivity(new Intent(TextToSpeech.Engine.ACTION_INSTALL_TTS_DATA));
+                } catch (Exception ignored) { }
+                shutdown();
+                return;
+            }
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 tts.speak(o.getString("t"), i == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD, new Bundle(), o.getString("id"));

@@ -10,8 +10,8 @@ android {
         applicationId 'fr.offline'
         minSdk 26
         targetSdk 35
-        versionCode 163
-        versionName '2.59'
+        versionCode 166
+        versionName '2.60'
     }
 
     signingConfigs {

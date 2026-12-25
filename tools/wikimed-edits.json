@@ -52,5 +52,12 @@
       "replace": "Ce fruit est mucilagineux et sucré, mais la graine mortelle qu'il entoure peut être avalée ou mâchée par erreur : on ne le mange pas, et jamais un enfant.",
       "sources": "Même article, partie « Toxicité » (graine et toutes les parties sauf l'arille très toxiques, empoisonnements mortels) ; principe de prudence de l'[ANSES, cueillette des champignons](https://www.anses.fr/fr/content/cueillette-des-champignons-vigilance-face-aux-risques-dintoxications)"
     }
+  ],
+  "Gastro-entérite": [
+    {
+      "find": "Mélanger un litre d’eau stérile, six cuillères à café de sucre et une cuillère à café de sel.",
+      "replace": "Mélanger un litre d’eau stérile, six cuillères à café rases de sucre et une demi-cuillère à café rase de sel.",
+      "sources": "[Rehydration Project, solution maison](https://rehydrate.org/solutions/homemade.htm) ; [IFRC, préparer une solution de réhydratation orale](https://epidemics.ifrc.org/volunteer/action/preparing-oral-rehydration-solution-ors)"
+    }
   ]
 }

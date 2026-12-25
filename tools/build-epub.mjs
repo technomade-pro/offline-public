@@ -1,5 +1,6 @@
-// Livres EPUB d'Offline (app/src/main/assets/www/epub/) : encyclopédie de survie, encyclopédies médicale et de l'autonomie, mode d'emploi.
-// Usage : node tools/build-epub.mjs (après tools/build-content.mjs, qui produit content.js).
+// Livres EPUB d'Offline (app/src/main/assets/www/epub/) : encyclopédie de survie, encyclopédies médicale et de l'autonomie, mode d'emploi ;
+// les mêmes en anglais (textes de content-en.js, titres de langue-en.js).
+// Usage : node tools/build-epub.mjs (après tools/build-content.mjs, qui produit content.js, content-fr.js et content-en.js).
 // Le texte vient de content.js, mis en forme par md.js comme dans l'application ; les liens vers d'autres
 // chapitres du même livre restent cliquables, les liens vers les outils d'Offline deviennent du texte.
 // EPUB 3, zip écrit ici sans dépendance (fichier « mimetype » en premier, non compressé).
@@ -9,15 +10,21 @@ import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { tmpdir } from 'node:os';
 import zlib from 'node:zlib';
+import { codeApp } from './sources-app.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const www = path.join(root, 'app/src/main/assets/www');
 const sandbox = { window: {} };
 vm.createContext(sandbox);
-vm.runInContext(readFileSync(path.join(www, 'content.js'), 'utf8'), sandbox);
+for (const f of ['content.js', 'content-fr.js']) vm.runInContext(readFileSync(path.join(www, f), 'utf8'), sandbox);
 vm.runInContext(readFileSync(path.join(www, 'md.js'), 'utf8') + '\nwindow.MD = MD;', sandbox);
 const { CONTENT, MED, VERSION, MD } = sandbox.window;
-const appJs = readFileSync(path.join(www, 'app.js'), 'utf8');
+const FR = { ...CONTENT };
+vm.runInContext(readFileSync(path.join(www, 'content-en.js'), 'utf8'), sandbox);
+const EN = CONTENT, MED_EN = sandbox.window.MED;
+const TEXTES_EN = vm.runInNewContext(readFileSync(path.join(www, 'langue-en.js'), 'utf8') + '\n;TEXTES_EN');
+const enAnglais = s => { if (!TEXTES_EN[s]) throw new Error(`EPUB anglais : « ${s} » sans traduction`); return TEXTES_EN[s]; };
+const appJs = codeApp();
 const GROUPS = vm.runInNewContext('(' + appJs.match(/const GROUPS = (\[[\s\S]*?\n\]);/)[1] + ')');
 
 const ENT = { nbsp: 160, laquo: 171, raquo: 187, eacute: 233, egrave: 232, agrave: 224, ccedil: 231, ecirc: 234, ocirc: 244, ucirc: 251, icirc: 238,
@@ -38,7 +45,8 @@ function xhtml(h) {
     .replace(/<a\s+href="#"[^>]*>([\s\S]*?)<\/a>/g, '$1');
 }
 
-function book({ id, title, uid, chapters, extra = '' }) {
+function book({ id, title, uid, chapters, lang = 'fr' }) {
+  const sommaire = lang === 'en' ? 'Contents' : 'Sommaire';
   const images = new Set();
   const ids = new Set(chapters.map(c => c.id));
   const files = chapters.map(c => {
@@ -47,16 +55,17 @@ function book({ id, title, uid, chapters, extra = '' }) {
         const m = href.match(/^#\/c\/([^?]+)/);
         if (m && ids.has(m[1])) return `<a href="${m[1]}.xhtml">${t}</a>`;
         if (/^https?:\/\//.test(href)) return `<a href="${href.replace(/&/g, '&amp;')}">${t}</a>`;
-        if (CONTENT[href] && ids.has(href)) return `<a href="${href}.xhtml">${t}</a>`;
+        if (FR[href] && ids.has(href)) return `<a href="${href}.xhtml">${t}</a>`;
         return t;
       },
       img: src => { const n = src.replace(/^.*\//, ''); images.add(n); return 'img/' + n; },
       task: () => '',
     };
-    const body = xhtml(MD.render(c.md, ctx)) + (c.foot ? xhtml(c.foot) : '');
+    const note = c.note ? `<blockquote><p><strong>Offline note</strong></p>${MD.render(c.note.md, ctx)}<p><small>${c.note.src.map(([l, u]) => `<a href="${u}">${esc(l)}</a>`).join(' · ')}</small></p></blockquote>` : '';
+    const body = xhtml(note) + xhtml(MD.render(c.md, ctx)) + (c.foot ? xhtml(c.foot) : '');
     return [c.id + '.xhtml', `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="fr" lang="fr">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}">
 <head><meta charset="utf-8" /><title>${esc(c.title)}</title><link rel="stylesheet" href="style.css" /></head>
 <body><h1>${esc(c.title)}</h1>
 ${body}
@@ -66,9 +75,9 @@ ${body}
   for (const c of chapters) { const g = groups.find(x => x[0] === c.group); g ? g[1].push(c) : groups.push([c.group, [c]]); }
   const nav = `<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="fr" lang="fr">
-<head><meta charset="utf-8" /><title>Sommaire</title><link rel="stylesheet" href="style.css" /></head>
-<body><nav epub:type="toc" id="toc"><h1>Sommaire</h1><ol>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${lang}" lang="${lang}">
+<head><meta charset="utf-8" /><title>${sommaire}</title><link rel="stylesheet" href="style.css" /></head>
+<body><nav epub:type="toc" id="toc"><h1>${sommaire}</h1><ol>
 ${groups.map(([g, cs]) => g ? `<li><span>${esc(g)}</span><ol>${cs.map(c => `<li><a href="${c.id}.xhtml">${esc(c.title)}</a></li>`).join('')}</ol></li>` : cs.map(c => `<li><a href="${c.id}.xhtml">${esc(c.title)}</a></li>`).join('')).join('\n')}
 </ol></nav></body></html>`;
   const imgFiles = [...images].filter(n => existsSync(path.join(www, 'img', n)));
@@ -76,9 +85,9 @@ ${groups.map(([g, cs]) => g ? `<li><span>${esc(g)}</span><ol>${cs.map(c => `<li>
   // Dates fixes : le livre ne change (et le dépôt ne grossit) que si son contenu change.
   const now = '2026-01-01T00:00:00Z';
   const opf = `<?xml version="1.0" encoding="utf-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="fr">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="uid" xml:lang="${lang}">
 <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
-<dc:identifier id="uid">urn:uuid:${uid}</dc:identifier><dc:title>${esc(title)}</dc:title><dc:language>fr</dc:language>
+<dc:identifier id="uid">urn:uuid:${uid}</dc:identifier><dc:title>${esc(title)}</dc:title><dc:language>${lang}</dc:language>
 <dc:creator>Offline</dc:creator><dc:publisher>Offline ${esc(VERSION || '')}</dc:publisher><meta property="dcterms:modified">${now}</meta>
 </metadata>
 <manifest>
@@ -139,19 +148,27 @@ function zip(entries) {
   return Buffer.concat([...parts, cd, e]);
 }
 
-const manual = GROUPS.filter(([g]) => g !== 'À propos').flatMap(([g, list]) => list.filter(([cid]) => CONTENT[cid]).map(([cid, t]) => ({ id: cid, title: t, group: g, md: CONTENT[cid] })));
-const encArts = enc => MED.cats.filter(c => (c[2] || '') === enc).flatMap(([g, list]) => list.map(aid => { const a = MED.art[aid];
-  return { id: aid, title: a.t, group: g, md: CONTENT[aid],
+const manual = GROUPS.filter(([g]) => g !== 'À propos').flatMap(([g, list]) => list.filter(([cid]) => FR[cid]).map(([cid, t]) => ({ id: cid, title: t, group: g, md: FR[cid] })));
+const encArts = (enc, en) => MED.cats.filter(c => (c[2] || '') === enc).flatMap(([g, list]) => list.map(aid => { const a = (en ? MED_EN : MED).art[aid];
+  if (en) return { id: aid, title: a.t, group: enAnglais(g), md: EN[aid], note: a.note,
+    foot: `<p class="src">Wikipedia · <a href="https://${a.fr ? 'fr' : 'en'}.wikipedia.org/w/index.php?oldid=${a.rev}">${esc(a.w)}</a> · version ${a.rev} of ${a.date} · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>${a.mod ? ' · modified' : ''}${a.note ? ' · note added by Offline' : ''}</p>` };
+  return { id: aid, title: a.t, group: g, md: FR[aid],
     foot: `<p class="src">Wikipédia · ${esc(a.w)} · version ${a.rev} du ${a.date} · CC BY-SA 4.0${a.mod ? ' · modifié' : ''}</p>` }; }));
 const med = encArts(''), auto = encArts('auto');
-const guide = [{ id: 'Guide', title: 'Mode d’emploi', group: '', md: CONTENT.Guide }, { id: 'Credits', title: 'Crédits et licence', group: '', md: CONTENT.Credits }];
-const credits = { id: 'Credits', title: 'Crédits et licence', group: 'À propos', md: CONTENT.Credits };
+const guide = [{ id: 'Guide', title: 'Mode d’emploi', group: '', md: FR.Guide }, { id: 'Credits', title: 'Crédits et licence', group: '', md: FR.Credits }];
+const credits = { id: 'Credits', title: 'Crédits et licence', group: 'À propos', md: FR.Credits };
+// Les mêmes chapitres, texte et titres en anglais.
+const anglais = chapters => chapters.map(c => ({ ...c, title: enAnglais(c.title), group: c.group && enAnglais(c.group), md: EN[c.id] }));
 
 const res = [
   book({ id: 'offline-encyclopedie-de-survie', title: 'Offline · Survie', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c01', chapters: [...manual, credits] }),
   book({ id: 'offline-encyclopedie-medicale', title: 'Offline · Santé', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c02', chapters: [...med, credits] }),
   book({ id: 'offline-encyclopedie-autonomie', title: 'Offline · Autonomie', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c04', chapters: [...auto, credits] }),
   book({ id: 'offline-mode-d-emploi', title: 'Offline · Mode d’emploi', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c03', chapters: guide }),
+  book({ id: 'offline-survival', title: 'Offline · Survival', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c11', chapters: anglais([...manual, credits]), lang: 'en' }),
+  book({ id: 'offline-health', title: 'Offline · Health', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c12', chapters: [...encArts('', true), ...anglais([credits])], lang: 'en' }),
+  book({ id: 'offline-self-reliance', title: 'Offline · Self-reliance', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c14', chapters: [...encArts('auto', true), ...anglais([credits])], lang: 'en' }),
+  book({ id: 'offline-user-guide', title: 'Offline · User guide', uid: '6f1c2a40-0b7e-4c6e-9a1d-5a0f1e2b3c13', chapters: anglais(guide), lang: 'en' }),
 ];
 writeFileSync(path.join(tmpdir(), 'offline-epub-check.json'), JSON.stringify(res.flatMap(r => r.xml.map(([f, t]) => [path.basename(r.out) + '/' + f, t]))));
 for (const r of res) console.log(`${path.basename(r.out)} : ${r.files} chapitres, ${r.images} images, ${Math.round(readFileSync(r.out).length / 1024)} Ko`);

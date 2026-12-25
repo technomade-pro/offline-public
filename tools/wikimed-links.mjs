@@ -1,6 +1,6 @@
 // Liste les liens que l'app crée du manuel vers l'encyclopédie (première apparition par partie),
 // avec un extrait autour du mot, pour relire les faux positifs avant publication.
-// node tools/wikimed-links.mjs > rapport.txt
+// node tools/wikimed-links.mjs [--en] > rapport.txt (--en : fiches et mots clés anglais, tools/wikimed-en.json)
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,10 +12,17 @@ vm.runInNewContext(readFileSync(join(root, 'app/src/main/assets/www/md.js'), 'ut
 const { MD } = ctx;
 
 const list = { ...JSON.parse(readFileSync(join(root, 'tools', 'wikimed-articles.json'), 'utf8')), ...JSON.parse(readFileSync(join(root, 'tools', 'autonomie-articles.json'), 'utf8')) };
+const EN = process.argv.includes('--en');
+const nomFr = a => a.n || a.w.replace(/\s*\([^)]*\)$/, '');
+if (EN) {
+  const anglais = JSON.parse(readFileSync(join(root, 'tools', 'wikimed-en.json'), 'utf8'));
+  for (const c of Object.keys(list)) list[c] = list[c].map(a => anglais[nomFr(a)]).filter(a => !a.absent);
+}
+const fiches = join(root, 'content', EN ? 'en' : 'fr');
 const fold = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/’/g, "'");
 const TERMS = new Map(), EXCL = {};
 for (const arts of Object.values(list)) for (const a of arts) {
-  const n = a.n || a.w.replace(/\s*\([^)]*\)$/, '');
+  const n = nomFr(a);
   for (const k of a.k) TERMS.set(fold(k), n);
   EXCL[n] = (a.x || []).map(fold);
 }
@@ -27,8 +34,8 @@ const RE = new RegExp('(?<![\\p{L}\\p{N}])(' + [...TERMS.keys()].sort((a, b) => 
   .map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?:s|x)?(?![\\p{L}\\p{N}])', 'gu');
 
 const counts = {};
-for (const f of readdirSync(join(root, 'content', 'fr')).filter(f => f.endsWith('.md')).sort()) {
-  const md = readFileSync(join(root, 'content', 'fr', f), 'utf8');
+for (const f of readdirSync(fiches).filter(f => f.endsWith('.md')).sort()) {
+  const md = readFileSync(join(fiches, f), 'utf8');
   let sec = '', buf = [];
   const flush = () => {
     const text = MD.plain(buf.join('\n')), folded = fold(text), seen = new Set();
@@ -50,6 +57,6 @@ for (const f of readdirSync(join(root, 'content', 'fr')).filter(f => f.endsWith(
 }
 console.log('\n# Liens par article');
 for (const arts of Object.values(list)) for (const a of arts) {
-  const n = a.n || a.w.replace(/\s*\([^)]*\)$/, '');
+  const n = nomFr(a);
   console.log(`${n}\t${counts[n] || 0}`);
 }

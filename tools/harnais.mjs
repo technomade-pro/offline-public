@@ -15,7 +15,8 @@ const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/b
 
 // Chrome seul : { cdp, js, ws, fermer }.
 // webgl : rendu logiciel, nécessaire à la carte.
-export async function ouvrirChrome(debugPort = 9333, webgl = false) {
+// telephone : langue du téléphone (navigator.language), en français sauf demande, quelle que soit celle du PC.
+export async function ouvrirChrome(debugPort = 9333, webgl = false, telephone = 'fr-FR') {
   const prof = mkdtempSync(path.join(tmpdir(), 'offline-chrome-'));
   const chrome = spawn(CHROME, ['--headless=new', ...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), `--remote-debugging-port=${debugPort}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
   let list;
@@ -31,6 +32,7 @@ export async function ouvrirChrome(debugPort = 9333, webgl = false) {
     if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400));
     return r.result.result.value;
   };
+  await cdp('Emulation.setUserAgentOverride', { userAgent: await js('navigator.userAgent'), acceptLanguage: telephone });
   const fermer = async () => { ws.close(); chrome.kill(); await sleep(500); try { rmSync(prof, { recursive: true, force: true }); } catch { } };
   return { cdp, js, ws, fermer };
 }
@@ -60,6 +62,14 @@ export const DEMO = (t = NOW) => { const Date = { now: () => t }; return {
   fold: { 'res:Alimentation': 1, 'med:Urgences et premiers secours': 1 },
 }; };
 
+// Les mêmes données d'exemple, textes en anglais.
+const DEMO_EN = { 'Code du portail': 'Gate code', 'Réserve d\'eau': 'Water reserve', '24 L à la cave, changées en octobre': '24 L in the cellar, changed in October',
+  'Vérifier le kit d\'urgence': 'Check the emergency kit', 'Piles pour la radio': 'Batteries for the radio', 'Plein d\'eau': 'Fill up with water', 'Réunion de quartier': 'Neighbourhood meeting',
+  'Maison': 'Home', 'Point de rendez-vous': 'Meeting point', 'Famille Martin': 'Martin family', '2 adultes, 2 enfants (8 et 11 ans)': '2 adults, 2 children (8 and 11)',
+  'Parking de la mairie': 'Town hall car park', 'Placard de l\'entrée': 'Hall cupboard', 'Pénicilline': 'Penicillin', 'Aucun': 'None' };
+export const demoAnglais = v => typeof v === 'string' ? DEMO_EN[v] || v : Array.isArray(v) ? v.map(demoAnglais)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, demoAnglais(x)])) : v;
+
 const PONTS_PUBLIEE = `
     Systeme: { preprod: () => false, fdroid: () => false, barres() {} },
     Cartes: (() => {
@@ -72,11 +82,13 @@ const PONTS_PUBLIEE = `
 // Application chargée dans le cadre `__w` de la page : { cdp, js, ws, fermer }.
 // publiee : comme la version publiée (Systeme.preprod() faux : outils en test cachés, pas de « (beta) »), avec une carte du
 // Plan installée pour Paris. Ses tuiles viennent du dossier CARTES donné à tools/serve.mjs ; sans lui, la carte reste vide.
+// langue : 'en' ou 'fr' pour un choix fait dans les Réglages ; sans elle, réglage automatique, d'après telephone.
 // heure : chaîne ISO locale (par exemple HEURE_AUDIT) pour figer l'horloge, ou null pour l'heure réelle.
-export async function ouvrirApp({ port = '8377', demo, debugPort = 9333, heure = null, publiee = false } = {}) {
+export async function ouvrirApp({ port = '8377', demo, debugPort = 9333, heure = null, publiee = false, langue = '', telephone = 'fr-FR' } = {}) {
   NOW = heure ? Date.parse(heure) : Date.now();
   demo = demo || DEMO();
-  const c = await ouvrirChrome(debugPort, publiee);
+  if (langue) demo = { ...demo, langue };
+  const c = await ouvrirChrome(debugPort, publiee, telephone);
   const { cdp, js } = c;
   // Le domaine Page doit être actif pour que le script soit injecté au chargement.
   if (heure) { await cdp('Page.enable'); await cdp('Page.addScriptToEvaluateOnNewDocument', { source: figer(NOW) }); }

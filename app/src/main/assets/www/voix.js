@@ -1,8 +1,8 @@
 // Lecture à voix haute des fiches (pont Java Voix, synthèse vocale d'Android hors ligne).
 // Un haut-parleur au bout de chaque titre lit sa partie seule ; « Écouter » dans le menu ⋮ lit toute la fiche.
-const VOIX_EXCLU = '.ch-toc, .crumbs, .med-foot, .print-only, details, figure, figcaption, nav, .voix-b, .noprint';
+const VOIX_EXCLU = '.ch-toc, .crumbs, .avis-l, .med-foot, .print-only, details, figure, figcaption, nav, .voix-b, .noprint';
 const VOIX_BLOCS = 'h1, h2, h3, h4, p, li, tr, dt, dd';
-let voixGen = 0, voixEls = {}, voixDernier = '', voixBouton = null;
+let voixLangue = 'fr', voixGen = 0, voixEls = {}, voixDernier = '', voixBouton = null;
 
 // Blocs lisibles de la fiche, dans l'ordre : titres, paragraphes, éléments de liste, lignes de tableau.
 function voixBlocs() {
@@ -41,10 +41,12 @@ function voixLire(blocs, bouton) {
   if (!window.Voix || !blocs.length) return;
   const g = ++voixGen, items = [];
   voixEls = {};
+  // Voix de la langue du texte : une fiche traduite se lit en anglais, les autres en français.
+  voixLangue = $('.read-view').lang === 'en' ? 'en' : 'fr';
   blocs.forEach((el, i) => voixMorceaux(voixTexte(el)).forEach((t, j) => {
     const id = `v${g}-${i}-${j}`;
     voixEls[id] = el;
-    items.push({ id, t: voixNiveau(el) ? t + '.' : t });
+    items.push({ id, l: voixLangue, t: voixNiveau(el) ? t + '.' : t });
   }));
   voixDernier = items[items.length - 1].id;
   voixBouton = bouton || null;
@@ -75,7 +77,7 @@ function voixStop() {
 const voixEnCours = () => !!voixDernier;
 
 window.onVoix = (id, etat) => {
-  if (etat === 'nolang') { voixFin(); toast('Voix française à installer'); return; }
+  if (etat === 'nolang') { voixFin(); toast(voixLangue === 'en' ? t('Voix anglaise à installer') : t('Voix française à installer')); return; }
   if (id && !id.startsWith(`v${voixGen}-`)) return;
   const el = voixEls[id];
   if (etat === 'start' && el) {
@@ -92,7 +94,7 @@ function voixInit() {
   voixBlocs().filter(el => voixNiveau(el) && voixNiveau(el) <= 3).forEach(h => {
     const b = document.createElement('button');
     b.className = 'voix-b noprint';
-    b.setAttribute('aria-label', 'Écouter cette partie');
+    b.setAttribute('aria-label', t('Écouter cette partie'));
     b.innerHTML = icon('voix');
     b.addEventListener('click', e => {
       e.preventDefault();

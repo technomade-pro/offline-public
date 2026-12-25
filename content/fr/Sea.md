@@ -294,7 +294,7 @@ En région chaude, videz et saignez les poissons dès qu'ils sont pris. Coupez c
 
 Ne mangez jamais un poisson aux branchies pâles et luisantes, aux yeux enfoncés, à la peau et à la chair molles, ou à l'odeur désagréable. Un bon poisson présente les caractéristiques inverses ; le poisson de mer sent l'eau salée ou le poisson frais. Ne confondez pas anguilles et serpents de mer, qui ont un corps nettement écailleux et une queue aplatie en forme de pagaie. Les deux sont comestibles, mais manipulez les serpents de mer avec précaution, car leur morsure est venimeuse. Le cœur, le sang, la paroi intestinale et le foie de la plupart des poissons sont comestibles ; faites cuire les intestins. Les petits poissons partiellement digérés trouvés dans l'estomac des gros poissons sont aussi comestibles, tout comme les tortues de mer.
 
-La viande de requin est une bonne nourriture, crue, séchée ou cuite. Elle se gâte très vite à cause de la forte concentration d'urée dans le sang : saignez-la immédiatement et faites-la tremper en changeant l'eau plusieurs fois. Considérez tous les requins comme comestibles, sauf le requin du Groenland, dont la chair contient beaucoup de vitamine A. Ne mangez pas le foie, trop riche en vitamine A.
+La viande de requin est une bonne nourriture si elle est bien cuite. Ne la mangez pas crue, sauf après 7 jours de congélation, comme les autres poissons de mer. Les femmes enceintes ou allaitantes et les enfants de moins de 3 ans doivent l'éviter, à cause du mercure. _(Source : Anses.)_ Elle se gâte très vite à cause de la forte concentration d'urée dans le sang : saignez-la immédiatement et faites-la tremper en changeant l'eau plusieurs fois. Considérez tous les requins comme comestibles, sauf le requin du Groenland, dont la chair fraîche est toxique (oxyde de triméthylamine). _(Source : Toxicon, 1991.)_ Ne mangez pas le foie, trop riche en vitamine A.
 
 **Matériel de pêche**
 
@@ -342,7 +342,7 @@ Pour le traiter :
 * Lavez le malade et le radeau pour faire disparaître la vue et l'odeur des vomissures.
 * Empêchez le malade de manger tant que la nausée persiste.
 * Faites-le s'allonger et se reposer.
-* Donnez-lui des comprimés contre le mal de mer si vous en avez. S'il ne peut pas les avaler, introduisez-les par voie rectale. Une fois le mal de mer installé, ces comprimés ont tendance à aggraver l'état du malade : prenez-les toujours avant l'apparition des symptômes.
+* Donnez-lui des comprimés contre le mal de mer si vous en avez. Prenez-les dès l'embarquement dans le radeau, avant les premiers symptômes, en suivant la notice. Une fois le mal de mer installé, ils agissent moins bien. _(Sources : Drugs in Context, 2019 ; AMSEA.)_
 
 **REMARQUE :** certains naufragés disent avoir été aidés en montant un taud ou en fixant l'horizon ou un nuage. D'autres disent que nager quelques minutes à côté du radeau les a aidés, mais il faut être extrêmement prudent.
 
@@ -356,7 +356,7 @@ Ces problèmes sont semblables à ceux du froid, avec les mêmes symptômes et t
 
 **Cécité ou maux de tête**
 
-Si des flammes, de la fumée ou d'autres produits atteignent les yeux, rincez-les immédiatement à l'eau de mer, puis à l'eau douce si possible. Appliquez une pommade si vous en avez. Bandez les deux yeux 18 à 24 heures, ou plus si les lésions sont graves. Si l'éclat du ciel et de l'eau rend vos yeux rouges et irrités, bandez-les légèrement. Prévenez ce problème en portant des lunettes de soleil, improvisées si nécessaire.
+Si des flammes, de la fumée ou d'autres produits atteignent les yeux, rincez-les aussitôt et longtemps, au moins 15 minutes, paupières ouvertes, à l'eau douce propre si possible, sinon à l'eau de mer. Retirez les lentilles. Demandez un avis médical par radio. Ne bandez pas les yeux par principe. _(Sources : MedlinePlus, 2025 ; Cochrane, 2016.)_ N'appliquez qu'une pommade prévue pour les yeux, si possible après un avis médical par radio. Si l'éclat du ciel et de l'eau rend vos yeux rouges et irrités, reposez-les à l'abri de la lumière, avec des compresses fraîches et humides. _(Source : American Academy of Ophthalmology.)_ Prévenez ce problème en portant des lunettes de soleil, improvisées si nécessaire.
 
 **La constipation**
 
@@ -364,7 +364,7 @@ C'est un problème courant sur un radeau. Ne prenez pas de laxatif, qui aggraver
 
 **Difficultés à uriner**
 
-C'est fréquent, et surtout dû à la déshydratation. Mieux vaut ne pas le traiter, au risque d'aggraver la déshydratation.
+Uriner peu, et foncé, vient surtout de la déshydratation : buvez dès que vous avez de l'eau douce. Mais une vessie pleine et douloureuse sans pouvoir uriner est une urgence : demandez une aide médicale immédiatement. _(Sources : NIDDK, 2019 ; NHS, 2026.)_
 
 **Les coups de soleil**
 
@@ -489,7 +489,7 @@ La côte offre plus de ressources pour vos besoins de base, mais présente aussi
 
 **Le corail**
 
-Mort ou vivant, le corail provoque des coupures douloureuses. Des centaines de dangers aquatiques peuvent causer des plaies profondes, de fortes hémorragies et des risques d'infection. Nettoyez soigneusement toutes les coupures de corail et rincez-les abondamment à l'eau douce. Si la plaie continue de piquer, un rinçage au vinaigre peut aider. *(à confirmer)* Une povidone iodée diluée peut servir sur les coupures superficielles. Surveillez l'infection : des traînées rouges qui partent de la plaie demandent un médecin.
+Mort ou vivant, le corail provoque des coupures douloureuses. Des centaines de dangers aquatiques peuvent causer des plaies profondes, de fortes hémorragies et des risques d'infection. Brossez la coupure à l'eau et au savon, puis rincez abondamment à l'eau douce. Le vinaigre n'est utile que contre la brûlure du corail de feu. _(Source : Divers Alert Network.)_ Une povidone iodée diluée peut servir sur les coupures superficielles. Surveillez l'infection : des traînées rouges qui partent de la plaie demandent un médecin.
 
 **Les poissons toxiques**
 
@@ -499,7 +499,7 @@ Ces toxines résistent à toute cuisson. Elles n'ont pas de goût, si bien que l
 
 Les toxines provoquent un engourdissement des lèvres, de la langue, des orteils et du bout des doigts, de fortes démangeaisons et une inversion nette des sensations de température : le froid paraît chaud et le chaud froid. S'y ajoutent souvent nausées, vomissements, perte de la parole, vertiges et une paralysie qui finit par entraîner la mort.
 
-En plus des poissons à chair toxique, d'autres sont dangereux à toucher. Beaucoup de raies ont un aiguillon venimeux dans la queue, et certaines espèces donnent des décharges électriques. Certains poissons de récif, comme le poisson-pierre et le poisson-crapaud, ont des épines venimeuses qui causent des blessures très douloureuses mais rarement mortelles : une brûlure, voire une douleur atroce sans rapport avec la gravité apparente de la plaie. Plonger la zone piquée dans l'eau la plus chaude supportable, sans se brûler, pendant 20 à 30 minutes soulage souvent, car la chaleur détruit une partie du venin. Pas d'incision, de garrot ni d'aspiration. Une méduse, rarement mortelle, inflige une piqûre très douloureuse si ses tentacules vous touchent. Voir [Animaux dangereux](Animals) et [Poissons et mollusques toxiques](FishAndMollusks).
+En plus des poissons à chair toxique, d'autres sont dangereux à toucher. Beaucoup de raies ont un aiguillon venimeux dans la queue, et certaines espèces donnent des décharges électriques. Certains poissons de récif, comme le poisson-pierre et le poisson-crapaud, ont des épines venimeuses qui causent des blessures très douloureuses mais rarement mortelles : une brûlure, voire une douleur atroce sans rapport avec la gravité apparente de la plaie. Plonger la zone piquée dans de l'eau chaude, 45 °C au plus, pendant 30 à 90 minutes ou jusqu'au soulagement, calme souvent la douleur, car la chaleur détruit une partie du venin. Testez l'eau avec un membre non blessé : la douleur empêche de sentir une brûlure. _(Source : Toxins, 2024.)_ Pas d'incision, de garrot ni d'aspiration. Une méduse, rarement mortelle, inflige une piqûre très douloureuse si ses tentacules vous touchent. Voir [Animaux dangereux](Animals) et [Poissons et mollusques toxiques](FishAndMollusks).
 
 **Les poissons agressifs**
 

@@ -49,7 +49,7 @@ public class Navigateur extends Activity {
         close.setImageResource(R.drawable.ic_fermer);
         close.setImageTintList(ColorStateList.valueOf(fg));
         close.setPadding((int) (16 * dp), (int) (16 * dp), (int) (12 * dp), (int) (16 * dp));
-        close.setContentDescription("Fermer");
+        close.setContentDescription(Langue.t(this, "Fermer", "Close"));
         close.setOnClickListener(v -> finish());
         title = new TextView(this);
         title.setTextSize(17);
@@ -64,7 +64,7 @@ public class Navigateur extends Activity {
         ext.setImageResource(R.drawable.ic_ouvrir);
         ext.setImageTintList(ColorStateList.valueOf(accent));
         ext.setPadding((int) (12 * dp), (int) (16 * dp), (int) (16 * dp), (int) (16 * dp));
-        ext.setContentDescription("Ouvrir dans le navigateur");
+        ext.setContentDescription(Langue.t(this, "Ouvrir dans le navigateur", "Open in the browser"));
         ext.setOnClickListener(v -> openOutside(web.getUrl() != null ? web.getUrl() : url));
         top.addView(ext);
         root.addView(top, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (56 * dp)));
@@ -95,7 +95,7 @@ public class Navigateur extends Activity {
             public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (!r.isForMainFrame()) return;
                 v.loadDataWithBaseURL(null, "<html><body style=\"font-family:sans-serif;padding:32px;color:#6b665d;text-align:center\">"
-                        + "<p style=\"font-size:18px\">Pas de connexion</p></body></html>", "text/html", "UTF-8", null);
+                        + "<p style=\"font-size:18px\">" + Langue.t(Navigateur.this, "Pas de connexion", "No connection") + "</p></body></html>", "text/html", "UTF-8", null);
             }
         });
         web.setWebChromeClient(new android.webkit.WebChromeClient() {

@@ -1,7 +1,9 @@
 // Télécharge les articles de tools/wikimed-articles.json et tools/autonomie-articles.json depuis fr.wikipedia.org,
 // les convertit en Markdown et écrit content/med/<id>.md + content/med/index.json.
 // Les corrections sourcées de tools/wikimed-edits.json sont appliquées au passage.
-// À lancer à la main : node tools/fetch-wikimed.mjs (réseau requis seulement pour les articles absents du cache)
+// Avec --en : les mêmes articles pris dans en.wikipedia.org (titres et mots clés : tools/wikimed-en.json, corrections :
+// tools/wikimed-edits-en.json), écrits dans content/med-en/ ; un article sans équivalent y est marqué « absent ».
+// À lancer à la main : node tools/fetch-wikimed.mjs [--en] (réseau requis seulement pour les articles absents du cache)
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,15 +12,19 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const list = JSON.parse(readFileSync(join(root, 'tools', 'wikimed-articles.json'), 'utf8'));
 // Encyclopédie de l'autonomie : mêmes articles Wikipédia, catégories marquées « auto » dans l'index.
 const auto = JSON.parse(readFileSync(join(root, 'tools', 'autonomie-articles.json'), 'utf8'));
-const edits = JSON.parse(readFileSync(join(root, 'tools', 'wikimed-edits.json'), 'utf8'));
+const EN = process.argv.includes('--en');
+const edits = JSON.parse(readFileSync(join(root, 'tools', EN ? 'wikimed-edits-en.json' : 'wikimed-edits.json'), 'utf8'));
+const anglais = EN ? JSON.parse(readFileSync(join(root, 'tools', 'wikimed-en.json'), 'utf8')) : {};
 // Dates de relecture des fiches relues à la main ({ "Brûlure": "2026-11-12" }), affichées en tête de fiche.
-const relu = JSON.parse(readFileSync(join(root, 'tools', 'wikimed-relu.json'), 'utf8'));
-const outDir = join(root, 'content', 'med');
-const API = 'https://fr.wikipedia.org/w/api.php';
+const relu = EN ? {} : JSON.parse(readFileSync(join(root, 'tools', 'wikimed-relu.json'), 'utf8'));
+const outDir = join(root, 'content', EN ? 'med-en' : 'med');
+const API = `https://${EN ? 'en' : 'fr'}.wikipedia.org/w/api.php`;
 const UA = 'ManuelSurvie/1.2 (application hors ligne)';
 
 // Sections sans intérêt hors ligne.
-const DROP = /^(notes?|références|notes et références|sources|bibliographie|voir aussi|articles? connexes|liens? externes|liens internes|annexes|galerie|filmographie|lectures complémentaires|pour approfondir|dans la culture.*|culture populaire|dans les arts|dans la fiction|arts et culture|littérature|cinéma|iconographie|vidéographie)$/i;
+const DROP = EN
+  ? /^(notes?|explanatory notes|footnotes|references?|notes and references|references and notes|citations|sources|general sources|bibliography|works cited|literature cited|cited (texts|literature|works)|see also|related articles|external links|further reading|gallery|filmography|(in )?(popular )?culture|in (the )?arts?.*|in fiction|(in )?literature|in media|in (art|film|popular culture|culture|mythology).*|cultural (references|depictions).*|art and literature|arts and culture|iconography)$/i
+  : /^(notes?|références|notes et références|sources|bibliographie|voir aussi|articles? connexes|liens? externes|liens internes|annexes|galerie|filmographie|lectures complémentaires|pour approfondir|dans la culture.*|culture populaire|dans les arts|dans la fiction|arts et culture|littérature|cinéma|iconographie|vidéographie)$/i;
 
 const slug = s => 'm-' + s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
   .replace(/œ/g, 'oe').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -98,7 +104,7 @@ function toMarkdown(blocks) {
 
 // Les réponses brutes sont gardées dans tools/wikimed-cache/ : relancer le script après
 // une correction ne refait aucune requête. Supprimer le cache pour reprendre une version récente.
-const cacheDir = join(root, 'tools', 'wikimed-cache');
+const cacheDir = join(root, 'tools', 'wikimed-cache', ...(EN ? ['en'] : []));
 async function fetchArticle(title) {
   const cache = join(cacheDir, slug(title) + '.json');
   try { return JSON.parse(readFileSync(cache, 'utf8')); } catch {}
@@ -133,18 +139,23 @@ for (const [cat, arts, enc] of cats) {
   for (const a of arts) {
     const name = display(a), id = slug(name);
     if (index.art[id]) throw new Error(`Article en double : ${name}`);
-    const { title, html, rev, ts } = await fetchArticle(a.w);
+    const e = anglais[name];
+    if (EN && !e) throw new Error(`${name} : absent de tools/wikimed-en.json`);
+    if (EN && e.absent) { index.art[id] = { absent: true, cat }; ids.push(id); console.log(`${id}\tsans équivalent anglais`); continue; }
+    const { title, html, rev, ts } = await fetchArticle(EN ? e.w : a.w);
     let md = toMarkdown(toBlocks(html));
+    // Prononciations retirées par Wikipédia de l'extrait anglais : parenthèses restées vides.
+    if (EN) md = md.replace(/ ?\((?:[ ,;:]|UK|US)*\)/g, '').replace(/\( ?[,;] /g, '(');
     let mod = false;
-    for (const e of edits[name] || []) {
-      if (!md.includes(e.find)) throw new Error(`${name} : passage à corriger introuvable : ${e.find.slice(0, 60)}`);
-      md = md.replace(e.find, e.replace);
+    for (const c of edits[name] || []) {
+      if (!md.includes(c.find)) throw new Error(`${name} : passage à corriger introuvable : ${c.find.slice(0, 60)}`);
+      md = md.replace(c.find, c.replace);
       mod = true;
     }
     unused.delete(name);
     writeFileSync(join(outDir, id + '.md'), md);
     const [y, mo, d] = ts.slice(0, 10).split('-');
-    index.art[id] = { t: name, w: title, rev, date: `${d}/${mo}/${y}`, mod, cat, k: a.k, x: a.x || [], ...(relu[name] ? { relu: relu[name].split('-').reverse().join('/') } : {}) };
+    index.art[id] = { t: EN ? e.n || e.w : name, w: title, rev, date: `${d}/${mo}/${y}`, mod, cat, k: (EN ? e : a).k, x: (EN ? e : a).x || [], ...(relu[name] ? { relu: relu[name].split('-').reverse().join('/') } : {}) };
     unrelu.delete(name);
     ids.push(id);
     console.log(`${id}\t${title}\t${rev}\t${md.length}`);

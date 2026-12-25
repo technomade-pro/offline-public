@@ -198,9 +198,9 @@ public class Annonces extends JobService {
             long code = v.getLong("versionCode");
             if (code <= versionCode(c) || code == sp.getLong("code", 0)) return;
             String nom = v.optString("version", v.optString("versionName").split("\n")[0]), notes = v.optString("notes", "");
-            String titre = "Offline · Nouvelle version " + nom, texte = notes.isEmpty() ? "Un appui pour l'installer" : notes;
+            String titre = Langue.t(c, "Offline · Nouvelle version ", "Offline · New version ") + nom, texte = notes.isEmpty() ? Langue.t(c, "Un appui pour l'installer", "Tap to install it") : notes;
             NotificationManager nm = c.getSystemService(NotificationManager.class);
-            nm.createNotificationChannel(new NotificationChannel("mises-a-jour", "Mises à jour", NotificationManager.IMPORTANCE_HIGH));
+            nm.createNotificationChannel(new NotificationChannel("mises-a-jour", Langue.t(c, "Mises à jour", "Updates"), NotificationManager.IMPORTANCE_HIGH));
             Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                     .putExtra("hash", "#/actualiser");
             PendingIntent tap = PendingIntent.getActivity(c, NID_VERSION, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
@@ -221,7 +221,7 @@ public class Annonces extends JobService {
     private static void notifie(Context c, JSONObject o) {
         if (!Notifs.on(c, "annonces")) return;
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Annonces d'Offline", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(c, "Annonces d'Offline", "Offline announcements"), NotificationManager.IMPORTANCE_HIGH));
         String id = o.optString("id"), texte = o.optString("texte");
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra("hash", "#/annonces?id=" + id);

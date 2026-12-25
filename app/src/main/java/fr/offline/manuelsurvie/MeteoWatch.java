@@ -34,7 +34,7 @@ import java.util.Locale;
 public class MeteoWatch extends JobService {
     private static final int JOB_ID = 44;
     private static final String CHANNEL = "meteo";
-    private static final String[][] DANGER = { { "orage", "Orage" }, { "neige", "Neige" }, { "verglas", "Verglas" }, { "rafales", "Rafales" } };
+    private static final String[][] DANGER = { { "orage", "Orage", "Storm" }, { "neige", "Neige", "Snow" }, { "verglas", "Verglas", "Ice" }, { "rafales", "Rafales", "Gusts" } };
 
     static void schedule(Context ctx) {
         JobScheduler js = ctx.getSystemService(JobScheduler.class);
@@ -116,8 +116,8 @@ public class MeteoWatch extends JobService {
                 if (v) { if (j < 0) j = i; max = Math.max(max, g[i]); }
             }
             if (j < 0 || sp.getLong(dg[0], 0) == t[j]) continue;
-            String nom = dg[0].equals("rafales") ? String.format(Locale.FRANCE, "Rafales %d km/h", Math.round(max)) : dg[1];
-            notify(c, 600 + di, nom + (t[j] <= now ? " en ce moment" : " " + dans(t[j], now)));
+            String nom = dg[0].equals("rafales") ? String.format(Langue.locale(c), Langue.t(c, "Rafales %d km/h", "Gusts %d km/h"), Math.round(max)) : Langue.t(c, dg[1], dg[2]);
+            notify(c, 600 + di, nom + (t[j] <= now ? Langue.t(c, " en ce moment", " right now") : " " + dans(c, t[j], now)));
             sp.edit().putLong(dg[0], t[j]).apply();
         }
         // Pluie qui commence dans les 3 heures, alors qu'il fait sec ; pas la nuit.
@@ -127,8 +127,8 @@ public class MeteoWatch extends JobService {
             if (j >= 0 && sp.getLong("pluie", 0) != t[j]) {
                 int f = j;
                 while (f < end && "pluie".equals(k[f])) f++;
-                String fin = f < end ? String.format(Locale.FRANCE, " (de %d h à %d h)", heure(t[j]), heure(t[f])) : String.format(Locale.FRANCE, " (à partir de %d h)", heure(t[j]));
-                notify(c, 650, "Pluie " + dans(t[j], now) + fin);
+                String fin = f < end ? String.format(Langue.locale(c), Langue.t(c, " (de %d h à %d h)", " (%d:00 to %d:00)"), heure(t[j]), heure(t[f])) : String.format(Langue.locale(c), Langue.t(c, " (à partir de %d h)", " (from %d:00)"), heure(t[j]));
+                notify(c, 650, Langue.t(c, "Pluie ", "Rain ") + dans(c, t[j], now) + fin);
                 sp.edit().putLong("pluie", t[j]).apply();
             }
         }
@@ -137,13 +137,13 @@ public class MeteoWatch extends JobService {
             int f = -1;
             for (int i = i0 + 1; i < Math.min(end, i0 + 3); i++) if (!"pluie".equals(k[i])) { f = i; break; }
             if (f >= 0 && f + 1 < end && !"pluie".equals(k[f + 1]) && sp.getLong("fin", 0) != t[f]) {
-                notify(c, 651, "Fin de la pluie " + dans(t[f], now) + String.format(Locale.FRANCE, " (vers %d h)", heure(t[f])));
+                notify(c, 651, Langue.t(c, "Fin de la pluie ", "End of rain ") + dans(c, t[f], now) + String.format(Langue.locale(c), Langue.t(c, " (vers %d h)", " (around %d:00)"), heure(t[f])));
                 sp.edit().putLong("fin", t[f]).apply();
             }
         }
     }
 
-    private static String dans(long t, long now) { return "dans " + Math.max(1, Math.round((t - now) / 3600e3)) + " h"; }
+    private static String dans(Context c, long t, long now) { return Langue.t(c, "dans ", "in ") + Math.max(1, Math.round((t - now) / 3600e3)) + " h"; }
 
     private static int heure(long t) { Calendar c = Calendar.getInstance(); c.setTimeInMillis(t); return c.get(Calendar.HOUR_OF_DAY); }
 
@@ -155,17 +155,17 @@ public class MeteoWatch extends JobService {
 
     private static void notify(Context c, int id, String text) {
         NotificationManager nm = c.getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Prévisions météo", NotificationManager.IMPORTANCE_HIGH));
+        nm.createNotificationChannel(new NotificationChannel(CHANNEL, Langue.t(c, "Prévisions météo", "Weather forecast"), NotificationManager.IMPORTANCE_HIGH));
         Intent open = new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra("hash", "#/meteo");
         PendingIntent tap = PendingIntent.getActivity(c, 30, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notif)
-                .setContentTitle("Offline · Météo")
+                .setContentTitle(Langue.t(c, "Offline · Météo", "Offline · Weather"))
                 .setContentText(text)
                 .setContentIntent(tap)
                 .setAutoCancel(true)
                 .build();
         try { nm.notify(id, n); } catch (SecurityException ignored) { }
-        Historique.ajoute(c, "meteo", "Météo", text, "#/meteo");
+        Historique.ajoute(c, "meteo", Langue.t(c, "Météo", "Weather"), text, "#/meteo");
     }
 }
