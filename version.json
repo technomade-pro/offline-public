@@ -1,7 +1,7 @@
 {
-  "versionCode": 168,
-  "versionName": "2.60.1\n\nPage À propos au nom d'Offline\nAvis et retours : nouvelle adresse e-mail, retirée de la page",
-  "version": "2.60.1",
-  "notes": "Page À propos au nom d'Offline\nAvis et retours : nouvelle adresse e-mail, retirée de la page",
-  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.60.1/offline-2.60.1.apk"
+  "versionCode": 169,
+  "versionName": "2.61\n\nChargement des pages plus sûr, toujours sans Internet\nPremière ouverture parfois un peu plus longue : Offline range vos données (notes, stock, points, réglages) à leur nouvel emplacement\nRien d'autre ne change à l'écran\nSauvegarde : pensez à exporter vos données de temps en temps",
+  "version": "2.61",
+  "notes": "Chargement des pages plus sûr, toujours sans Internet\nPremière ouverture parfois un peu plus longue : Offline range vos données (notes, stock, points, réglages) à leur nouvel emplacement\nRien d'autre ne change à l'écran\nSauvegarde : pensez à exporter vos données de temps en temps",
+  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.61/offline-2.61.apk"
 }
