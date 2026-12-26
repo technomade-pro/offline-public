@@ -1,7 +1,7 @@
 {
-  "versionCode": 166,
-  "versionName": "2.60\n\nOffline en anglais : écrans, fiches, encyclopédies, mode d'emploi, notifications\nLangue du téléphone suivie par défaut, au choix dans Réglages\nAvertissement médical : textes à titre informatif, non relus par un soignant ; consultez un médecin\nFiches de survie et de santé : corrections, avec sources\nRestrictions d'eau : consignes entières\nRappels alimentaires : nom du produit et marque\nCiel : les 88 constellations s'allument quand on les vise\nApplications conseillées : Staying Alive",
-  "version": "2.60",
-  "notes": "Offline en anglais : écrans, fiches, encyclopédies, mode d'emploi, notifications\nLangue du téléphone suivie par défaut, au choix dans Réglages\nAvertissement médical : textes à titre informatif, non relus par un soignant ; consultez un médecin\nFiches de survie et de santé : corrections, avec sources\nRestrictions d'eau : consignes entières\nRappels alimentaires : nom du produit et marque\nCiel : les 88 constellations s'allument quand on les vise\nApplications conseillées : Staying Alive",
-  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.60/offline-2.60.apk"
+  "versionCode": 168,
+  "versionName": "2.60.1\n\nPage À propos au nom d'Offline\nAvis et retours : nouvelle adresse e-mail, retirée de la page",
+  "version": "2.60.1",
+  "notes": "Page À propos au nom d'Offline\nAvis et retours : nouvelle adresse e-mail, retirée de la page",
+  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.60.1/offline-2.60.1.apk"
 }
