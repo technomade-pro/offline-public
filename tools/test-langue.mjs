@@ -85,10 +85,11 @@ const [port, debugPort = '9339'] = process.argv.slice(2);
 if (port) {
   const { ouvrirApp, HEURE_AUDIT } = await import('./harnais.mjs');
   const { js, fermer } = await ouvrirApp({ port, debugPort: Number(debugPort), heure: HEURE_AUDIT, langue: 'en' });
-  const r = await js(`(async () => { const w = __w, pause = ms => new Promise(r => setTimeout(r, ms));
-    for (const p of [...w.eval('PAGES_EN'), '/']) { w.location.hash = '#/__'; await pause(30); w.location.hash = '#' + p; await pause(300); }
+  const r = await js(`(async () => { const w = __w;
+    // Page affichée, puis une attente fixe : un texte demandé plus tard, sans traduction, doit être vu aussi.
+    for (const p of [...w.eval('PAGES_EN'), '/']) { await H.va('#/__'); await H.va('#' + p); await H.attend(H.plein, 'texte de la page ' + p); await H.pause(300); }
     w.eval('toolEntries().forEach(x => t(x[2])); shortcuts().forEach(x => t(x[2])); openStatePanel(); wifiInfo(null, true)');
-    await pause(200);
+    await H.pause(200);
     return { langue: w.document.documentElement.lang, manque: [...w.eval('textesManquants')], erreurs: __errors.slice() }; })()`);
   await fermer();
   if (r.langue !== 'en') echecs.push('application non ouverte en anglais');

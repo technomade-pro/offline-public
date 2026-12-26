@@ -10,6 +10,57 @@ import { fileURLToPath } from 'node:url';
 
 export const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// ---------- Attentes ----------
+// Un test attend ce dont il a besoin, jamais une durée devinée : sur une machine chargée, la page n'est pas encore prête.
+// Au bout de LIMITE, l'attente échoue, et le test avec elle. Après trois échecs, la panne est générale : les attentes
+// suivantes durent 3 s au plus, pour que le test finisse et dise tout ce qui manque.
+const LIMITE = 30e3, LIMITE_PANNE = 3e3;
+let epuisees = 0;
+// Attend que f() (asynchrone, depuis Node) soit vraie. Une erreur pendant un changement de page compte comme « pas encore ».
+export async function attendre(f, quoi) {
+  const limite = epuisees < 3 ? LIMITE : LIMITE_PANNE, fin = performance.now() + limite;
+  let erreur = '';
+  do {
+    try { const v = await f(); if (v) return v; erreur = ''; } catch (e) { erreur = ` (${String(e.message || e).split('\n')[0]})`; }
+    await sleep(100);
+  } while (performance.now() < fin);
+  epuisees++;
+  throw new Error(`Attendu en vain pendant ${limite / 1000} s : ${quoi}${erreur}`);
+}
+// Outils posés dans la page (window.H) ; w : fenêtre de l'application, celle du cadre ou la page elle-même.
+// H.patiente(f) : attend que f() soit vraie, rend false au bout de la limite ; le test vérifie ensuite et dit ce qui manque.
+// H.attend(f, quoi) : pareil, mais s'arrête en erreur.
+// H.va(adresse) : change de page et attend que l'application l'ait affichée. Son route() s'exécute pendant « hashchange » ;
+//   l'écouteur d'ici, ajouté après le sien, passe donc quand la page est écrite, redirections comprises.
+//   Une page peut aussi corriger sa propre adresse (replaceState), sans « hashchange » : c'est retenu à part.
+// H.plein() : la page affichée a du texte. H.telecharge(fonction, clé) : lance un téléchargement simulé et attend sa fin.
+const OUTILS_PAGE = w => `(() => { const w = ${w}, d = w.document, pause = ms => new Promise(r => setTimeout(r, ms));
+  let vue = null, corrigee = null, epuisees = 0;
+  w.addEventListener('hashchange', e => { vue = new URL(e.newURL).hash; });
+  const remplace = w.history.replaceState;
+  w.history.replaceState = function (...a) { remplace.apply(this, a); corrigee = w.location.hash; };
+  const H = window.H = { pause,
+    async patiente(f) { for (const fin = performance.now() + (epuisees < 3 ? ${LIMITE} : ${LIMITE_PANNE}); performance.now() < fin; await pause(20)) { const v = f(); if (v) return v; } epuisees++; return false; },
+    async attend(f, quoi) { const v = await H.patiente(f); if (!v) throw new Error('Attendu en vain : ' + quoi); return v; },
+    async va(h) { const avant = w.location.hash; vue = corrigee = null; w.location.hash = h; if (w.location.hash !== avant) await H.attend(() => vue !== null && [vue, corrigee].includes(w.location.hash), 'page ' + h); },
+    vue: () => vue,
+    plein: () => (d.body.className === 'home' ? d.querySelector('#toc').textContent + d.querySelector('#results').textContent : d.querySelector('#content').textContent).trim().length > 0,
+    async telecharge(f, cle) { const libre = () => !w.eval('DATA_BUSY')[cle]; await H.attend(libre, 'fin du téléchargement précédent (' + cle + ')');
+      if (w.eval(f + '()') === false) throw new Error(f + '() refusé'); await H.attend(libre, 'fin de ' + f + '()'); } };
+  return 1; })()`;
+// Page ouverte sans le cadre (vrai historique, vrai rechargement) : va à l'adresse, recharge, attend que pret (expression de
+// la page) soit vraie, et pose H. La marque __avant, mise sur l'ancienne page, disparaît avec elle.
+export async function recharger(c, url, pret) {
+  await c.cdp('Page.navigate', { url });
+  await c.js('window.__avant = 1');
+  await c.cdp('Page.reload');
+  await pagePrete(c, pret);
+}
+export async function pagePrete(c, pret) {
+  await attendre(() => c.js(`!window.__avant && document.readyState === 'complete' && !!(${pret})`), `page prête (${pret})`);
+  await c.js(OUTILS_PAGE('window'));
+}
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
   .find(p => { try { readFileSync(p, { flag: 'r' }); return true; } catch { return false; } });
 
@@ -20,7 +71,7 @@ export async function ouvrirChrome(debugPort = 9333, webgl = false, telephone = 
   const prof = mkdtempSync(path.join(tmpdir(), 'offline-chrome-'));
   const chrome = spawn(CHROME, ['--headless=new', ...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), `--remote-debugging-port=${debugPort}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
   let list;
-  for (let i = 0; i < 50 && !list; i++) { await sleep(200); try { list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json(); } catch { } }
+  await attendre(async () => { list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json(); return list.some(t => t.type === 'page'); }, `Chrome sur le port ${debugPort}`);
   const ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl);
   await new Promise(r => ws.onopen = r);
   let id = 0;
@@ -29,7 +80,7 @@ export async function ouvrirChrome(debugPort = 9333, webgl = false, telephone = 
   const cdp = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
   const js = async expr => {
     const r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true });
-    if (r.result.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400));
+    if (r.result.exceptionDetails) throw new Error(((r.result.exceptionDetails.exception || {}).description || JSON.stringify(r.result.exceptionDetails)).slice(0, 400));
     return r.result.result.value;
   };
   await cdp('Emulation.setUserAgentOverride', { userAgent: await js('navigator.userAgent'), acceptLanguage: telephone });
@@ -95,7 +146,7 @@ export async function ouvrirApp({ port = '8377', demo, debugPort = 9333, heure =
   await cdp('Emulation.setDeviceMetricsOverride', { width: 375, height: 760, deviceScaleFactor: 2, mobile: true });
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] });
   await cdp('Page.navigate', { url: `http://localhost:${port}/` });
-  await sleep(2500);
+  await attendre(() => js(`location.port === '${port}' && document.readyState === 'complete' && typeof store === 'object'`), 'première ouverture de l\'application');
   await js(`localStorage.clear(); ${Object.entries(demo).map(([k, v]) => `localStorage.setItem(${JSON.stringify(k)}, ${JSON.stringify(JSON.stringify(v))});`).join('')} 1`);
   let setup = readFileSync(path.join(root, 'tools/test-demarrage.js'), 'utf8');
   setup = setup.slice(0, setup.indexOf('  const q = s => w.document.querySelector(s);'))
@@ -112,6 +163,10 @@ export async function ouvrirApp({ port = '8377', demo, debugPort = 9333, heure =
   // devient un simple événement popstate, ce que voit l'app quand elle referme une fenêtre.
   await js(`document.querySelector('.modal')?.remove(); document.body.style.margin = 0; ${setup} window.__w = w; window.__errors = errors;
     w.history.back = () => setTimeout(() => w.dispatchEvent(new w.PopStateEvent('popstate', { state: null })), 0); return 'ok'; })()`);
-  await sleep(1500);
+  // Les vérifications du démarrage (checkAutonomie, app.js) partent d'une minuterie : attendues, puis un temps pour ce
+  // qu'elles lancent (écran de démarrage, actualisation).
+  await js(OUTILS_PAGE('__w'));
+  await js(`H.attend(() => __w.eval('autoChecked'), 'fin du démarrage de l\\'application')`);
+  await sleep(700);
   return c;
 }

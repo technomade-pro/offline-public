@@ -35,14 +35,14 @@ if (port) {
   const app = await ouvrirApp({ port, debugPort: +debug, heure: HEURE_CAPTURES });
   const LONGUE = `Interdit, sauf une piste de lavage sur deux\r\n(maintenue ouverte si une seule piste)\r\n\r\n${'Ne sont pas concernés les engins agricoles et les véhicules vétérinaires. '.repeat(12)}\r\nFIN-DE-CONSIGNE`;
   const PIEGE = 'Interdiction.\r\n<img src=x onerror="window.__xss=1"> & <b>gras</b>\r\n' + 'x'.repeat(200);
-  const r = JSON.parse(await app.js(`(async () => { const w = __w, dors = ms => new Promise(r => setTimeout(r, ms)), lit = w.Donnees.read;
+  const r = JSON.parse(await app.js(`(async () => { const w = __w, lit = w.Donnees.read;
     const z = JSON.parse(lit('o_vigieau.json')), ajout = ${JSON.stringify([['Plans d’eau', EXCEPTION], ['Lavage', LONGUE], ['Piège', PIEGE]])};
     z[0].usages = [...ajout.map(([nom, description]) => ({ nom, description })), ...z[0].usages];
     w.Donnees.read = n => n === 'o_vigieau.json' ? JSON.stringify(z) : lit(n);
-    const ouvre = async () => { w.location.hash = '#/'; await dors(200); w.location.hash = '#/observatoire?d=eau'; await dors(700);
+    const ouvre = async () => { await H.va('#/'); await H.va('#/observatoire?d=eau'); await H.patiente(() => w.document.querySelector('.obs-dom .obs-lignes'));
       const l = [...w.document.querySelectorAll('.obs-dom .obs-lignes')], e = w.document.documentElement;
       return { textes: l.slice(0, 3).map(x => x.innerText), n: l.length, large: e.scrollWidth <= e.clientWidth, coupe: l.filter(x => x.scrollWidth > x.clientWidth + 1 || x.scrollHeight > x.clientHeight + 1).length, img: w.document.querySelectorAll('.obs-dom img').length, xss: !!w.__xss }; };
-    w.eval('obsDownload()'); await dors(1800);
+    await H.telecharge('obsDownload', 'observatoire');
     const neuf = await ouvre();
     const s = w.eval("store.get('obs', null)"), attendu = s.vigieau.usages.length;
     // Relevé d'avant la correction : première ligne seule, sans marque.

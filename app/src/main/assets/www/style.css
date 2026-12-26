@@ -703,7 +703,7 @@ mark.current { outline: 2px solid var(--primary); }
 .modal { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--scrim-modal); }
 .modal-card { width: 100%; max-width: 420px; padding: 20px; background: var(--surface); border-radius: 18px; }
 .modal-card h2 { margin: 0 0 8px; font-size: 20px; }
-.modal-card p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; }
+.modal-card p { margin: 0 0 8px; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .modal-card .prow input { flex: none; width: 22px; height: 22px; accent-color: var(--primary); }
 .modal-card ul { margin: 0 0 16px; padding-left: 1.2em; font-weight: 500; }
 .welcome ul { font-weight: 400; font-size: 15px; line-height: 1.5; }

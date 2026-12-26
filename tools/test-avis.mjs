@@ -3,7 +3,7 @@
 // La fenêtre s'ouvre une fois par lancement, à la première page médicale, jamais sur Urgence ni sur une page ouverte
 // depuis elle ; elle se ferme avec son bouton et avec Retour, la page demandée derrière. Son texte est celui des Crédits.
 import { readFileSync } from 'node:fs';
-import { ouvrirApp, ouvrirChrome, sleep, HEURE_AUDIT } from './harnais.mjs';
+import { ouvrirApp, ouvrirChrome, recharger, HEURE_AUDIT } from './harnais.mjs';
 
 const [port = '8377', debugPort = '9346'] = process.argv.slice(2);
 const echecs = [];
@@ -20,10 +20,17 @@ async function pages(langue, debug) {
     n: d.querySelectorAll('.modal.avis-m').length, titre: m ? m.querySelector('h2').textContent : '', texte: m ? [...m.querySelectorAll('p')].map(p => p.textContent).join(' ') : '',
     bouton: m ? m.querySelector('button').textContent : '', focus: !!m && m.contains(d.activeElement), role: m ? m.getAttribute('role') : '',
     page: d.querySelector('#title').textContent, contenu: c.textContent.trim().length, ligne: !!c.querySelector('.avis-l a'), encadre: !!c.querySelector('.health a'), stocke: JSON.stringify(Object.keys(__w.localStorage).sort()) }; })()`);
-  const va = async h => { await js(`__w.location.hash = ${JSON.stringify(h)}; new Promise(r => setTimeout(r, 400))`); return etat(); };
+  // Page où la fenêtre doit s'ouvrir : attendue, avec son focus. Ailleurs, attente fixe : elle ne doit pas s'ouvrir.
+  const va = async (h, fenetre = false) => {
+    await js(`(async () => { await H.va(${JSON.stringify(h)}); const d = __w.document;
+      if (${fenetre}) await H.patiente(() => { const m = d.querySelector('.modal.avis-m'); return m && m.contains(d.activeElement); }); else await H.pause(400); })()`);
+    return etat();
+  };
+  // Fenêtre retirée, et son entrée d'historique avec elle.
+  const FERMEE = `H.patiente(() => !__w.document.querySelector('.modal') && !__w.eval('uiBackPending'))`;
   // Nouveau lancement : les variables en mémoire repartent de zéro.
-  const relance = async () => { await va('#/'); await js(`__w.document.querySelectorAll('.modal').forEach(m => m.remove()); __w.eval("avisVu = 0; avisPage = ''; avisAvant = ''"); 1`); };
-  const appuie = () => js(`__w.document.querySelector('.modal.avis-m button').click(); new Promise(r => setTimeout(r, 300))`);
+  const relance = async () => { await va('#/'); await js(`__w.document.querySelectorAll('.modal').forEach(m => m.remove()); __w.eval("avisVu = 0; avisPage = ''; avisAvant = ''"); ${FERMEE}`); };
+  const appuie = () => js(`__w.document.querySelector('.modal.avis-m button').click(); H.patiente(() => !__w.document.querySelector('.modal.avis-m') && !__w.eval('uiBackPending'))`);
   const titre = id => js(`__w.eval('TITLE')[${JSON.stringify(id)}]`);
 
   // Texte : celui des Crédits, sans la phrase sur la relecture pour les médicaments en français.
@@ -31,7 +38,7 @@ async function pages(langue, debug) {
   await relance();
   const avant = await va('#/outils');
   verifie(!avant.n, 'fenêtre sur une page non médicale');
-  let e = await va('#/c/m-hemorragie');
+  let e = await va('#/c/m-hemorragie', true);
   verifie(e.n === 1 && e.titre === TITRE[langue] && net(e.bouton) === BOUTON[langue], 'fenêtre absente ou incomplète sur une fiche de Santé');
   verifie(net(e.texte) === net(credits), 'texte différent de celui des Crédits');
   verifie(e.role === 'dialog' && e.focus, 'fenêtre sans rôle ou sans focus');
@@ -45,16 +52,16 @@ async function pages(langue, debug) {
 
   // Chaque sorte de page médicale.
   for (const [h, id] of [['#/c/Medicine', 'Medicine'], ['#/c/m-brulure?q=eau', 'm-brulure'], ['#/dictionnaire'], ['#/medicaments']]) {
-    await relance(); e = await va(h);
+    await relance(); e = await va(h, true);
     verifie(e.n === 1 && e.ligne && e.contenu, `pas de fenêtre ou de ligne sur ${h}`);
     if (h === '#/medicaments') verifie(/relues par|been reviewed/.test(e.texte) === (langue === 'en'), 'médicaments : phrase sur la relecture');
     if (id) verifie(e.page === await titre(id), `autre page derrière la fenêtre sur ${h}`);
   }
 
   // Médicaments d'abord : en français, la version réduite ne remplace pas le texte entier, qui s'ouvre une fois ensuite.
-  await relance(); e = await va('#/medicaments'); await appuie();
+  await relance(); e = await va('#/medicaments', true); await appuie();
   verifie(!(await va('#/outils')).n && !(await va('#/medicaments')).n, 'médicaments : fenêtre rouverte');
-  e = await va('#/c/m-brulure');
+  e = await va('#/c/m-brulure', langue === 'fr');
   verifie(langue === 'fr' ? e.n === 1 && net(e.texte) === net(credits) : !e.n, 'fiche de Santé après Médicaments');
   if (e.n) await appuie();
   verifie(!(await va('#/c/m-hemorragie')).n && !(await va('#/medicaments')).n, 'fenêtre rouverte après le texte entier');
@@ -72,7 +79,8 @@ async function pages(langue, debug) {
 
   // Petit écran, grands caractères : bouton entier à l'écran.
   await cdp('Emulation.setDeviceMetricsOverride', { width: 320, height: 480, deviceScaleFactor: 1, mobile: true });
-  await relance(); await va('#/c/m-brulure');
+  await js(`H.attend(() => __w.innerHeight === 480, 'petit écran')`);
+  await relance(); await va('#/c/m-brulure', true);
   // Taille du texte d'Android à 200 % : seules les lettres grandissent.
   await js(`{ const l = [...__w.document.querySelectorAll('.modal.avis-m :is(h2, p, button)')].map(x => [x, parseFloat(__w.getComputedStyle(x).fontSize)]); l.forEach(([x, n]) => { x.style.fontSize = n * 2 + 'px'; }); } 1`);
  
@@ -87,22 +95,21 @@ async function pages(langue, debug) {
 async function retours(langue, debug) {
   const verifie = verifieEn(langue);
   const vrai = await ouvrirChrome(debug);
-  await vrai.cdp('Page.navigate', { url: `http://localhost:${port}/` });
-  await sleep(2500);
+  // Prête quand les vérifications du démarrage (checkAutonomie, app.js) sont passées : elles peuvent ouvrir une fenêtre.
+  await recharger(vrai, `http://localhost:${port}/`, `typeof store === 'object'`);
   await vrai.js(`localStorage.setItem('welcomed', 'true'); localStorage.setItem('langue', '"${langue}"'); 1`);
   for (const h of ['#/c/Medicine', '#/c/m-brulure', '#/dictionnaire', '#/medicaments']) {
-    await vrai.cdp('Page.navigate', { url: `http://localhost:${port}/#/outils` });
-    await vrai.cdp('Page.reload');
-    await sleep(2500);
+    await recharger(vrai, `http://localhost:${port}/#/outils`, 'autoChecked');
     const lu = () => vrai.js(`({ n: document.querySelectorAll('.modal.avis-m').length, h: location.hash, page: document.querySelector('#title').textContent })`);
     // Avec un geste simulé : sans lui, Chrome saute parfois la page d'avant au Retour, même sans fenêtre.
-    await vrai.cdp('Runtime.evaluate', { userGesture: true, awaitPromise: true, expression: `document.querySelectorAll('.modal').forEach(m => m.remove()); location.hash = '#/niveau'; new Promise(r => setTimeout(r, 300))` });
-    await vrai.cdp('Runtime.evaluate', { userGesture: true, awaitPromise: true, expression: `location.hash = ${JSON.stringify(h)}; new Promise(r => setTimeout(r, 600))` });
+    await vrai.cdp('Runtime.evaluate', { userGesture: true, awaitPromise: true, expression: `document.querySelectorAll('.modal').forEach(m => m.remove()); H.va('#/niveau')` });
+    await vrai.cdp('Runtime.evaluate', { userGesture: true, awaitPromise: true, expression: `H.va(${JSON.stringify(h)}).then(() => H.patiente(() => document.querySelector('.modal.avis-m')))` });
     const a = await lu();
-    await vrai.js(`history.back(); new Promise(r => setTimeout(r, 600))`);
+    // Après chaque Retour, un temps fixe : la page ne doit pas reculer une fois de plus, ni la fenêtre revenir.
+    await vrai.js(`history.back(); H.patiente(() => !document.querySelector('.modal.avis-m')).then(() => H.pause(300))`);
     const b = await lu();
     verifie(a.n === 1 && !b.n && b.h === h && b.page === a.page, `Retour sur ${h} : ${JSON.stringify([a, b])}`);
-    await vrai.js(`history.back(); new Promise(r => setTimeout(r, 600))`);
+    await vrai.js(`history.back(); H.patiente(() => H.vue() === '#/niveau').then(() => H.pause(300))`);
     const c = await lu();
     verifie(c.h === '#/niveau' && !c.n, `deuxième Retour sur ${h} : ${JSON.stringify(c)}`);
   }

@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { ouvrirChrome, sleep, root } from './harnais.mjs';
+import { ouvrirChrome, recharger, pagePrete, sleep, root } from './harnais.mjs';
 
 const [port = '8377', debugPort = '9350'] = process.argv.slice(2);
 const echecs = [], cas = [];
@@ -16,14 +16,16 @@ async function telephone(tel, debug) {
   await v.cdp('Page.enable');
   // Pont Notifs simulé : retient les appels de langue, répond vide au reste.
   await v.cdp('Page.addScriptToEvaluateOnNewDocument', { source: `window.__lg = []; window.Notifs = new Proxy({}, { has: () => true, get: (o, k) => k === 'langue' ? c => { __lg.push(c); } : k === 'langueAuto' ? () => { __lg.push('auto'); } : () => '{}' });` });
-  const charge = async () => { await v.cdp('Page.navigate', { url: `http://localhost:${port}/#/reglages` }); await v.cdp('Page.reload'); await sleep(2500); };
+  // Page affichée, puis une seconde fixe : aucun appel de langue en trop ne doit suivre.
+  const PRET = `document.querySelector('[data-la].on')`;
+  const charge = async () => { await recharger(v, `http://localhost:${port}/#/reglages`, PRET); await sleep(1000); };
   const lit = async (nom, langue, choix) => {
     const r = await v.js(`({ tel: navigator.language, langue: LANGUE, html: document.documentElement.lang, titre: document.querySelector('#title').textContent, choix: (document.querySelector('[data-la].on') || { dataset: {} }).dataset.la, java: __lg.slice() })`);
     const attendu = { tel, langue, html: langue, titre: langue === 'en' ? 'Settings' : 'Réglages', choix, java: [choix] };
     if (JSON.stringify(r) !== JSON.stringify(attendu)) echecs.push(`${tel}, ${nom} : ${JSON.stringify(r)}`);
     cas.push([tel, nom, r.java, langue]);
   };
-  const clic = async k => { await v.js(`document.querySelector('[data-la="${k}"]').click(); 1`); await sleep(2500); };
+  const clic = async k => { await v.js(`window.__avant = 1; document.querySelector('[data-la="${k}"]').click(); 1`); await pagePrete(v, PRET); await sleep(1000); };
   await charge(); await v.js(`localStorage.clear(); localStorage.setItem('welcomed', 'true'); 1`);
   await charge(); await lit('nouvelle installation', auto, 'auto');
   await v.js(`localStorage.setItem('notes', '[{"id":"n1","title":"A","body":"B","cat":"","at":1}]'); localStorage.setItem('theme', '"dark"'); 1`);

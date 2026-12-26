@@ -32,7 +32,9 @@ const routes = [...new Set([...AVEC_PARAMETRES, ...tools, ...chapitres])];
 const ouvrir = async hash => {
   courante = hash;
   return js(`(async () => { const w = __w, d = w.document; d.querySelectorAll('.modal').forEach(m => m.remove());
-    w.location.hash = '#/__'; await new Promise(r => setTimeout(r, 30)); w.location.hash = ${JSON.stringify(hash)}; await new Promise(r => setTimeout(r, 250));
+    await H.va('#/__'); await H.va(${JSON.stringify(hash)}); await H.patiente(H.plein);
+    // Attente fixe : la page reste ouverte un moment, pour qu'une erreur tardive soit vue.
+    await H.pause(250);
     const home = d.body.className === 'home';
     return { home, titre: (d.querySelector('#title') || {}).textContent || '', n: home ? d.querySelector('#toc').textContent.trim().length + d.querySelector('#results').textContent.trim().length : d.querySelector('#content').textContent.trim().length }; })()`);
 };

@@ -979,14 +979,14 @@ Un dossier du téléphone est effacé si vous réinitialisez le téléphone : co
 
 ### À propos
 
-**Réglages › À propos** ouvre la page **Technomade**, du nom du créateur d'Offline.
+**Réglages › À propos** ouvre la page **Offline**.
 
 - **Votre avis** : choisissez **Problème**, **Idée** ou **Autre**, puis écrivez votre message. Seule la version d'Offline y est jointe. Rien ne part tout seul, et le message reste sur la page jusqu'à ce que vous l'effaciez ; il n'est pas dans la sauvegarde.
 - **Envoyer par e-mail** ouvre votre messagerie avec le message ; c'est vous qui l'envoyez.
 - **Publier sur GitHub** ouvre votre navigateur : le message sera **public**, n'y mettez ni nom, ni adresse, ni position. Il faut internet et un compte GitHub.
 - **Copier le message** permet de le coller ailleurs, même sans internet.
 - **Crédits** : l'origine du contenu, les sources et les licences.
-- **Annonces** : les messages de Technomade.
+- **Annonces** : les messages d'Offline.
 
 ## Vos données
 

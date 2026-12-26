@@ -14,19 +14,21 @@ const SANS_PARTIE = ['/pims', '/notifications', '/annonces', '/historique'];
 const echecs = [];
 let sans = 0;
 for (const [path, titre] of pages) {
-  await js(`__w.document.querySelectorAll('.modal').forEach(m => m.remove()); __w.location.hash = '#/c/Guide?s=' + encodeURIComponent(${JSON.stringify(titre)}); 1`);
-  await sleep(350);
+  await js(`__w.document.querySelectorAll('.modal').forEach(m => m.remove()); H.va('#/c/Guide?s=' + encodeURIComponent(${JSON.stringify(titre)}))`);
   const rang = fr.findIndex(x => x.replace(/\s+/g, ' ') === titre.replace(/\s+/g, ' '));
-  const r = await js(`(() => { const d = __w.document, norm = s => s.replace(/\\s+/g, ' ').trim();
+  const r = await js(`(async () => { const d = __w.document, norm = s => s.replace(/\\s+/g, ' ').trim();
     const hs = [...d.querySelectorAll('#content h1, #content h2, #content h3')].filter(h => !h.matches('.print-only'));
-    const h = hs[${rang}], y = h ? h.getBoundingClientRect().top : -1;
-    return { bon: y >= -2 && y < 160, n: hs.length, vu: h ? norm(h.firstChild.textContent) : '', voulu: __w.eval('t')(${JSON.stringify(titre)}) }; })()`);
+    const h = hs[${rang}], bon = () => { const y = h ? h.getBoundingClientRect().top : -1; return y >= -2 && y < 160; };
+    if (h) await H.patiente(bon);
+    return { bon: bon(), n: hs.length, vu: h ? norm(h.firstChild.textContent) : '', voulu: __w.eval('t')(${JSON.stringify(titre)}) }; })()`);
   if (rang < 0 && SANS_PARTIE.includes(path)) sans++;
   else if (rang < 0) echecs.push(`${path} : pas de partie « ${titre} » en français`);
   else if (r.n !== fr.length) echecs.push(`${path} : ${r.n} titres affichés, ${fr.length} attendus`);
   else if (!r.bon) echecs.push(`${path} : la partie « ${r.vu} » n'est pas en haut de l'écran`);
   if (process.argv.includes('--liste')) console.log(`${path} → ${r.vu}${r.vu === r.voulu ? '' : ` (outil : ${r.voulu})`}`);
 }
+// Attente fixe : une erreur tardive de la dernière page doit pouvoir arriver.
+await sleep(350);
 const err = await js('__errors.length');
 await fermer();
 if (err) echecs.push(`${err} erreur(s) JavaScript`);

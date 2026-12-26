@@ -53,11 +53,13 @@ if (port) {
   const { ouvrirApp, HEURE_AUDIT } = await import('./harnais.mjs');
   const lire = `(async () => { const w = __w; const out = {};
     for (const q of ['paracétamol', 'chlorhydrate de lidocaïne', 'lidocaine hydrochloride', 'acetylsalicylic', 'énoxaparine', 'aspirin']) {
-      w.location.hash = '#/medicaments'; await new Promise(r => setTimeout(r, 300));
+      await H.va('#/medicaments');
       const i = w.document.querySelector('#medq'); i.value = q; i.dispatchEvent(new w.Event('input', { bubbles: true }));
-      for (let k = 0; k < 40 && !w.document.querySelector('#meda').textContent; k++) await new Promise(r => setTimeout(r, 100));
+      await H.attend(() => w.eval('MEDS') && w.document.querySelector('#meda').textContent, 'base des médicaments');
       i.dispatchEvent(new w.Event('input', { bubbles: true }));
       const m = w.document.querySelectorAll('.medoc'); out[q] = [m.length, m[0] ? m[0].innerText.replace(/\\n+/g, ' | ') : '', w.document.querySelector('#meda').textContent]; }
+    // Attente fixe : en français, les traductions ne doivent pas se charger, même après coup.
+    await H.pause(300);
     out.en = !!w.MEDICAMENTS_EN; return JSON.stringify(out); })()`;
   for (const langue of ['fr', 'en']) {
     const app = await ouvrirApp({ port, debugPort: debug || 9570, heure: HEURE_AUDIT, langue });

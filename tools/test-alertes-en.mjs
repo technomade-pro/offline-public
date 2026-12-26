@@ -107,15 +107,19 @@ if (port) {
   const COMPLET = { 'trad-fren': 1, 'moteur-trad': 1 };
   const PIEGE = 'Crue <img src=x onerror="window.__xss=1"> importante "en cours" & <b>forte</b>';
   // Prépare les données (réponses enregistrées), puis ouvre la page d.
-  const donnees = `await w.eval('obsDownload()'); await new Promise(r => setTimeout(r, 1500));
+  const donnees = `await H.telecharge('obsDownload', 'observatoire');
     { const s = w.eval("store.get('obs', null)"); s.meteo ? s.meteo.text = ${JSON.stringify(PIEGE)} : 0; w.__s = s; w.eval("store.set('obs', window.__s)"); }`;
-  const page = (d, attente = 700) => `w.location.hash = '#/'; await new Promise(r => setTimeout(r, 200)); w.location.hash = '#/observatoire${d ? `?d=${d}` : ''}'; await new Promise(r => setTimeout(r, ${attente}));`;
+  // pret : ce que la page doit montrer (expression), attendu. Sans lui, attente fixe : rien ne doit s'ajouter à la page.
+  const page = (d, pret) => `await H.va('#/'); await H.va('#/observatoire${d ? `?d=${d}` : ''}'); ${pret ? `await H.patiente(() => ${pret});` : 'await H.pause(700);'}`;
+  const BOUTON = `$$('#albox button').length`, TRADUIT = `$$('.al-auto:not([hidden])').length`, FINI = `w.__n > 0 && !w.eval('alEnCours')`;
   const lance = async (app, code) => JSON.parse(await app.js(`(async () => { const w = __w, $$ = s => [...w.document.querySelectorAll(s)]; ${code} })()`));
   const etat = `return JSON.stringify({ fr: $$('.obs-text[lang=fr], .prow small[lang=fr]').length, auto: $$('.al-auto:not([hidden])').map(x => x.innerText), attente: $$('.al-auto[hidden]').length, bouton: $$('#albox button').map(x => x.innerText), xss: !!w.__xss, img: $$('.obs-dom img').length, texte: $$('.obs-dom').map(x => x.innerText).join(' '), tel: w.__tel, cache: w.localStorage.getItem('alTrad') });`;
   const routes = langue => ouvrirApp({ port, debugPort: +debug, heure: HEURE_CAPTURES, langue });
   const domaine = lireScript('donnees.js').match(/#\/observatoire([/?][^'`"$]*)\$\{/);
   verifie(domaine, 'adresse d’un domaine de la Veille nationale introuvable');
-  const D = (d, a) => page('', a).replace("'#/observatoire'", `'#/observatoire${domaine ? domaine[1] : '?d='}${d}'`);
+  // Page Eau en anglais : la table eau-en.js, chargée à la demande, redessine la page.
+  const D = (d, a) => (d === 'eau' ? `const table = () => w.eval('LANGUE !== "en" || eauIndex');` : '') + page('', a).replace("'#/observatoire'", `'#/observatoire${domaine ? domaine[1] : '?d='}${d}'`)
+    .replace('await H.pause(700);', d === 'eau' ? `await H.attend(table, 'table eau-en.js'); await H.pause(700);` : 'await H.pause(700);');
 
   const fr = await routes('');
   for (const d of ['meteo', 'eau', 'alim']) {
@@ -126,29 +130,29 @@ if (port) {
   await fr.fermer();
 
   const en = await routes('en');
-  let r = await lance(en, `${pont({})} ${donnees} ${D('meteo')} ${etat}`);
+  let r = await lance(en, `${pont({})} ${donnees} ${D('meteo', BOUTON)} await H.pause(700); ${etat}`);
   verifie(r.bouton.length === 1 && /^Download English translation \(about 2\d MB\)$/.test(r.bouton[0]), `sans modèle : bouton ${r.bouton}`);
   verifie(r.texte.includes('Crue <img') && !r.auto.length && !r.xss && !r.img, 'sans modèle : le français seul, échappé');
   verifie(!r.tel.length, 'sans modèle : rien ne se télécharge sans appui');
-  r = await lance(en, `const o = w.Maint && w.Maint.online; w.Maint ? w.Maint.online = () => false : 0; w.document.querySelector('#aldl').click(); await new Promise(r => setTimeout(r, 300)); w.Maint ? w.Maint.online = o : 0; ${etat}`);
+  r = await lance(en, `const o = w.Maint && w.Maint.online; w.Maint ? w.Maint.online = () => false : 0; w.document.querySelector('#aldl').click(); await H.pause(300); w.Maint ? w.Maint.online = o : 0; ${etat}`);
   verifie(!r.tel.length, 'sans réseau : rien ne se télécharge');
-  r = await lance(en, `w.eval("store.set('wifiInfo', 1)"); w.document.querySelector('#aldl').click(); await new Promise(r => setTimeout(r, 400)); ${etat}`);
+  r = await lance(en, `w.eval("store.set('wifiInfo', 1)"); w.document.querySelector('#aldl').click(); await H.patiente(() => w.__tel.length >= 2); ${etat}`);
   verifie(r.tel.sort().join() === 'moteur-trad,trad-fren', `appui : téléchargés ${r.tel}`);
   // Moteurs simulés : tradCharge et tradModele remplacés.
   const faux = reponse => `${pont(COMPLET)} w.eval('alMemo = null; alPanne = 0; alEnCours = false; tradMoteur = null'); w.localStorage.removeItem('alTrad'); w.__fin = 0; w.__n = 0; w.tradModele = async () => {};
     w.tradCharge = async () => ({ fin: () => w.__fin++, appel: (nom, x) => { w.__n++; return (${reponse})(x.texts[0].text); } });`;
   await en.js(`__w.__vrais = [__w.tradCharge, __w.tradModele]; 1`);
-  r = await lance(en, `${faux(`async s => [{ target: { text: s.replace('Crue', 'Flood').replace('importante', 'major') } }]`)} ${D('meteo')} ${etat}`);
+  r = await lance(en, `${faux(`async s => [{ target: { text: s.replace('Crue', 'Flood').replace('importante', 'major') } }]`)} ${D('meteo', TRADUIT)} ${etat}`);
   verifie(r.auto.length === 1 && r.auto[0].includes('Flood <img') && r.auto[0].includes('Machine translation, check the French original'), `traduit : ${r.auto}`);
   verifie(r.texte.includes('Crue <img') && !r.xss && !r.img, 'traduit : l’original reste, tout est échappé');
   verifie(!r.bouton.length && r.cache, 'traduit : ni bouton, et gardé en cache');
   r = await lance(en, `const n = w.__n; ${D('meteo')} w.__tel = [w.__n - n]; ${etat}`);
   verifie(r.auto.length === 1 && r.tel[0] === 0, 'cache : pas de second calcul');
-  r = await lance(en, `${faux(`async s => [{ target: { text: s.replace('Crue', '15 floods') } }]`)} ${D('meteo')} ${etat}`);
+  r = await lance(en, `${faux(`async s => [{ target: { text: s.replace('Crue', '15 floods') } }]`)} ${D('meteo', FINI)} ${etat}`);
   verifie(!r.auto.length && !r.attente && r.texte.includes('Crue <img'), 'nombre ajouté : français seul');
-  r = await lance(en, `${faux(`async () => { throw new Error('panne'); }`)} ${D('meteo')} ${etat}`);
+  r = await lance(en, `${faux(`async () => { throw new Error('panne'); }`)} ${D('meteo', FINI)} ${etat}`);
   verifie(!r.auto.length && r.texte.includes('Crue <img') && !r.cache, 'moteur en erreur : français seul, rien en cache');
-  r = await lance(en, `const vrai = w.setTimeout; w.setTimeout = (f, ms, ...a) => vrai(f, ms === 20000 ? 200 : ms, ...a); ${faux(`() => new Promise(() => {})`)} ${D('meteo', 1200)} w.setTimeout = vrai; w.__tel = [w.__fin]; ${etat}`);
+  r = await lance(en, `const vrai = w.setTimeout; w.setTimeout = (f, ms, ...a) => vrai(f, ms === 20000 ? 200 : ms, ...a); ${faux(`() => new Promise(() => {})`)} ${D('meteo', FINI)} w.setTimeout = vrai; w.__tel = [w.__fin]; ${etat}`);
   verifie(!r.auto.length && r.tel[0] === 1 && r.texte.includes('Crue <img'), 'moteur bloqué : arrêté, français seul');
   r = JSON.parse(await en.js(`(() => { const w = __w; w.eval('alMemo = null'); for (let i = 0; i < 450; i++) w.eval('alGarder')('texte ' + i + 'x'.repeat(300), 'text'); const c = JSON.parse(w.localStorage.getItem('alTrad')); return JSON.stringify([c.l.length, w.localStorage.getItem('alTrad').length, c.l.at(-1)[0].slice(0, 9)]); })()`));
   verifie(r[0] <= 200 && r[1] < 100000 && r[2] === 'texte 449', `cache limité : ${r}`);
@@ -176,11 +180,11 @@ if (port) {
   verifie(r.texte.includes('Interdiction.') && !r.texte.includes('Prohibited') && /official text in french/i.test(r.texte), 'eau : ancien relevé traduit');
   r = await lance(en, `${D('alim')} ${etat}`);
   verifie(/Suspected presence of Listeria monocytogenes/.test(r.texte) && /suspicion de présence de listéria monocytogenes/.test(r.texte), `alimentation : ${r.texte.slice(0, 400)}`);
-  r = await lance(en, `await w.eval('risqDownload()'); await new Promise(r => setTimeout(r, 1500)); w.location.hash = '#/risques'; await new Promise(r => setTimeout(r, 2500)); return JSON.stringify({ texte: w.document.querySelector('main, #view, body').innerText, liens: $$('a.prow').length });`);
+  r = await lance(en, `await H.telecharge('risqDownload', 'risques'); await H.va('#/risques'); await H.patiente(() => $$('a.prow').length && /very low/i.test(w.document.body.innerText)); return JSON.stringify({ texte: w.document.querySelector('main, #view, body').innerText, liens: $$('a.prow').length });`);
   verifie(['Flood', 'Inondation', 'Earthquake', 'Transport of dangerous goods', 'Shrinking and swelling of clay soils', 'very low'].every(x => r.texte.toLowerCase().includes(x.toLowerCase())), `risques : ${r.texte.slice(0, 900)}`);
   if (modele) {
     r = await lance(en, `w.tradCharge = w.__vrais[0]; w.tradModele = w.__vrais[1]; ${pont(COMPLET)} w.eval('alMemo = null; alPanne = 0; alEnCours = false; tradMoteur = null'); w.localStorage.removeItem('alTrad');
-      { const s = w.__s; s.meteo.text = 'Fortes pluies attendues samedi 5 décembre entre 11h et 18h sur le Morbihan.'; w.eval("store.set('obs', window.__s)"); } ${D('meteo', 9000)} ${etat}`);
+      { const s = w.__s; s.meteo.text = 'Fortes pluies attendues samedi 5 décembre entre 11h et 18h sur le Morbihan.'; w.eval("store.set('obs', window.__s)"); } ${D('meteo', TRADUIT)} ${etat}`);
     verifie(r.auto.length === 1 && /Heavy rain/i.test(r.auto[0]), `vrai moteur : ${JSON.stringify(r.auto)}`);
     console.log('vrai moteur :', r.auto[0]);
   } else console.log('vrai moteur : non essayé (modèle absent du serveur)');

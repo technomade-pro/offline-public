@@ -32,19 +32,19 @@ if (port) {
   const { ouvrirApp, HEURE_CAPTURES } = await import('./harnais.mjs');
   for (const langue of ['', 'en']) {
     const app = await ouvrirApp({ port, debugPort: Number(debug), heure: HEURE_CAPTURES, langue });
-    const page = prepare => app.js(`(async () => { const w = __w, dors = ms => new Promise(r => setTimeout(r, ms)); ${prepare}
-      w.location.hash = '#/__'; await dors(50); w.location.hash = '#/observatoire?d=alim'; await dors(500);
+    const page = prepare => app.js(`(async () => { const w = __w; ${prepare}
+      await H.va('#/__'); await H.va('#/observatoire?d=alim'); await H.patiente(() => w.document.querySelector('.rappel'));
       const l = [...w.document.querySelectorAll('.rappel')];
       return { t: l.map(x => x.querySelector('b').textContent), s: l.map(x => x.innerText), img: w.document.querySelectorAll('.rappel img').length, large: l.some(x => x.scrollWidth > x.clientWidth + 1), coupe: l.some(x => [...x.querySelectorAll('small:not(.zone)')].some(y => y.scrollWidth > y.clientWidth + 1)) }; })()`);
     const S = `const s = w.eval("store.get('obs', null)");`, G = `w.__s = s; w.eval("store.set('obs', window.__s)");`;
-    let r = await page(`w.eval('obsDownload()'); await dors(2500);`);
+    let r = await page(`await H.telecharge('obsDownload', 'observatoire');`);
     verifie(r.t.length === 30 && !r.large && !r.coupe && r.t.every(Boolean), `${langue || 'fr'} : page ${JSON.stringify(r).slice(0, 300)}`);
     const complet = r.t;
     // Panne : le relevé reste.
-    r = await page(`w.__fetch = w.Donnees.fetch; w.Donnees.fetch = (id, l) => setTimeout(() => w.onDonnees(id, Object.fromEntries(JSON.parse(l).map(([n]) => [n, 'erreur']))), 20); w.eval('obsDownload()'); await dors(1500); w.Donnees.fetch = w.__fetch;`);
+    r = await page(`w.__fetch = w.Donnees.fetch; w.Donnees.fetch = (id, l) => setTimeout(() => w.onDonnees(id, Object.fromEntries(JSON.parse(l).map(([n]) => [n, 'erreur']))), 20); await H.telecharge('obsDownload', 'observatoire'); w.Donnees.fetch = w.__fetch;`);
     verifie(JSON.stringify(r.t) === JSON.stringify(complet), `${langue || 'fr'} : relevé perdu après une panne`);
     // Réponse sans le champ libelle.
-    r = await page(`w.__read = w.Donnees.read; w.Donnees.read = n => n === 'o_rappel.json' ? w.__read(n).replace(/, ?"libelle": ?"(?:[^"\\\\\\\\]|\\\\\\\\.)*"/g, '') : w.__read(n); w.eval('obsDownload()'); await dors(2500); w.Donnees.read = w.__read; ${S} w.__sans = s.alim.list.every(x => !x[7]);`);
+    r = await page(`w.__read = w.Donnees.read; w.Donnees.read = n => n === 'o_rappel.json' ? w.__read(n).replace(/, ?"libelle": ?"(?:[^"\\\\\\\\]|\\\\\\\\.)*"/g, '') : w.__read(n); await H.telecharge('obsDownload', 'observatoire'); w.Donnees.read = w.__read; ${S} w.__sans = s.alim.list.every(x => !x[7]);`);
     verifie(r.t.length === 30 && r.t.every(Boolean) && await app.js('__w.__sans'), `${langue || 'fr'} : sans libelle ${JSON.stringify(r).slice(0, 300)}`);
     // Relevé au format d'avant (sept valeurs), tel que le rend une sauvegarde ; texte piégé.
     r = await page(`${S} s.alim.list = JSON.parse(JSON.stringify([[Date.now(), 'sachet 100g', 'netto', 'x', 'plats préparés et snacks', 'france entière', ''], [Date.now(), '<img src=x> piège', '<img src=x>', '<img src=x>', 'viandes', '<img src=x>', '']])); ${G}`);

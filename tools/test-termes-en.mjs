@@ -19,10 +19,11 @@ const [port, debug] = process.argv.slice(2);
 if (port) {
   const { ouvrirApp, HEURE_AUDIT } = await import('./harnais.mjs');
   const lire = `(async () => { const w = __w, out = { avant: !!w.TERMES || !!w.TERMES_EN };
-    w.location.hash = '#/dictionnaire'; await new Promise(r => setTimeout(r, 400));
+    await H.va('#/dictionnaire');
     const med = w.document.querySelector('[data-dl="med"]'); if (med) med.click();
-    for (let k = 0; k < 60 && !w.TERMES; k++) await new Promise(r => setTimeout(r, 100));
-    await new Promise(r => setTimeout(r, 800));
+    await H.attend(() => w.eval('TERMES_L'), 'termes médicaux');
+    // Attente fixe : en français, les traductions ne doivent pas se charger, même après coup.
+    await H.pause(800);
     for (const q of ['conjonctivite', 'conjunctivitis', 'éclampsique', 'shingles']) {
       const i = w.document.querySelector('#dcq'); i.value = q; i.dispatchEvent(new w.Event('input', { bubbles: true }));
       const m = w.document.querySelectorAll('.medoc'); out[q] = [m.length, m[0] ? m[0].innerText.replace(/\\n+/g, ' | ') : '']; }

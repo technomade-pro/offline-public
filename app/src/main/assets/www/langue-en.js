@@ -482,9 +482,9 @@ const TEXTES_EN = {
   'Raccourcissez-le, ou copiez-le pour le coller vous-même sur GitHub.': 'Shorten it, or copy it and paste it into GitHub yourself.', 'Publier sur GitHub ?': 'Post on GitHub?',
   'Votre message sera visible par tout le monde. N’y mettez ni nom, ni adresse, ni position. GitHub s’ouvre dans votre navigateur avec ce texte : rien n’est publié avant votre validation.': 'Your message will be visible to everyone. Do not include any name, address or position. GitHub opens in your browser with this text: nothing is posted until you confirm.',
   'Ouvrir GitHub': 'Open GitHub', 'Message public, compte GitHub nécessaire': 'Public message, GitHub account needed', 'Internet nécessaire': 'Internet needed',
-  'Aucune application e-mail : copiez le message': 'No email app: copy the message', 'Votre avis': 'Your feedback', 'Type de message': 'Type of message', 'Votre message': 'Your message',
+  'Aucune application e-mail': 'No email app', 'Copiez le message et envoyez-le à {adresse}': 'Copy the message and send it to {adresse}', 'Votre avis': 'Your feedback', 'Type de message': 'Type of message', 'Votre message': 'Your message',
   'Joint au message': 'Attached to the message', 'Envoyer par e-mail': 'Send by email', 'Publier sur GitHub': 'Post on GitHub', 'Copier le message': 'Copy the message', 'Crédits': 'Credits',
-  'Offline est créé par Technomade': 'Offline is made by Technomade', 'Origine du contenu': 'Origin of the content',
+  'Origine du contenu': 'Origin of the content',
   'Survival Manual, de ligi et ses contributeurs': 'Survival Manual, by ligi and contributors', 'Sources et licences': 'Sources and licences',
   'Données, cartes, icônes, GNU GPL version 3': 'Data, maps, icons, GNU GPL version 3', 'Écrivez d’abord votre message': 'Write your message first',
 

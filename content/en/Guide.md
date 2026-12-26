@@ -979,14 +979,14 @@ A folder on the phone is erased if you reset the phone: copy a backup file elsew
 
 ### About
 
-**Settings › About** opens the **Technomade** page, named after the creator of Offline.
+**Settings › About** opens the **Offline** page.
 
 - **Your feedback**: choose **Problem**, **Idea** or **Other**, then write your message. Only the version of Offline is attached to it. Nothing is sent by itself, and the message stays on the page until you delete it; it is not in the backup.
 - **Send by email** opens your email app with the message; you are the one who sends it.
 - **Post on GitHub** opens your browser: the message will be **public**, so do not put a name, address or position in it. You need internet and a GitHub account.
 - **Copy the message** lets you paste it elsewhere, even without internet.
 - **Credits**: the origin of the content, the sources and the licences.
-- **Announcements**: the messages from Technomade.
+- **Announcements**: the messages from Offline.
 
 ## Your data
 

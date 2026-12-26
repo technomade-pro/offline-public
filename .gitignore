@@ -16,3 +16,6 @@ docs/refonte/captures/apres/ecarts/
 
 # Clé de signature : hors de Git (secret OFFLINE_KEYSTORE de la CI ; garder une sauvegarde à part)
 signing/*.jks
+
+# Outils de développement (ESLint)
+node_modules/
