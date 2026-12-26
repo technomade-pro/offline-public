@@ -10,8 +10,8 @@ android {
         applicationId 'fr.offline'
         minSdk 26
         targetSdk 35
-        versionCode 168
-        versionName '2.60.1'
+        versionCode 169
+        versionName '2.61'
     }
 
     signingConfigs {
@@ -24,6 +24,8 @@ android {
     }
 
     buildTypes {
+        // Essais du transfert des données (tools/essais-transfert) : -PessaiTransfert installe le débogage à côté d'Offline.
+        debug { if (project.hasProperty('essaiTransfert')) applicationIdSuffix '.proto' }
         release {
             minifyEnabled false
             signingConfig signingConfigs.release
@@ -38,6 +40,8 @@ android {
 
 dependencies {
     implementation 'androidx.core:core:1.13.1'
+    // Page servie à une adresse https locale (WebViewAssetLoader), sans réseau.
+    implementation 'androidx.webkit:webkit:1.12.1'
     // Stock : lecture des codes-barres sur une photo, sans les services Google.
     implementation 'com.google.zxing:core:3.5.3'
     // Viseur du stock : caméra d'Android (mise au point, pleine résolution), bibliothèques libres d'AndroidX.

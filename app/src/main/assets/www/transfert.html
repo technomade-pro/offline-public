@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><title>Offline</title></head><body><script>
+// Transfert unique des données de l'ancienne adresse (file:) vers la nouvelle (https local). Chargée par
+// Transfert.java dans une WebView cachée, avant la page de l'application ; le pont Transfert n'existe que là.
+(function () {
+  'use strict';
+  var P = window.Transfert;
+  if (!P) return;
+  // Témoin : écrit en dernier, donc sa présence au démarrage suivant prouve que tout le reste est sur le disque.
+  // Nom en wxc_ : ni exporté ni effacé par la sauvegarde (BACKUP_SKIP, app-divers.js).
+  var TEMOIN = 'wxc_transfert', S = window.localStorage;
+  // Paire en JSON, moitiés d'emoji comprises : le pont remplace les surrogates isolés, d'où leur échappement.
+  var ligne = function (k, v) {
+    return JSON.stringify([k, v]).replace(/[\u0000-\u001f\u007f-\uffff]/g, function (c) { return '\\u' + ('0000' + c.charCodeAt(0).toString(16)).slice(-4); });
+  };
+  var cles = function () { var t = []; for (var i = 0; i < S.length; i++) if (S.key(i) !== TEMOIN) t.push(S.key(i)); return t.sort(); };
+  try {
+    if (location.protocol === 'file:') {
+      var k = cles();
+      for (var i = 0; i < k.length; i++) P.lue(ligne(k[i], S.getItem(k[i])));
+      return P.finLecture(k.length);
+    }
+    var etat = P.etat(), n, j, p, v;
+    if (etat === 'verifier') return P.verifiee(S.getItem(TEMOIN) !== null, cles().length);
+    if (etat !== 'ecrire' && etat !== 'completer') return P.echec('état ' + etat);
+    n = P.nombre();
+    // « ecrire » : l'application n'a encore jamais utilisé cette adresse, le reste d'un essai coupé est retiré.
+    // « completer » : elle l'a utilisée, seules les clés absentes sont ajoutées, rien n'est remplacé.
+    if (etat === 'ecrire') S.clear();
+    for (j = 0; j < n; j++) { p = JSON.parse(P.paire(j)); if (etat === 'ecrire' || S.getItem(p[0]) === null) S.setItem(p[0], p[1]); }
+    for (j = 0; j < n; j++) {
+      p = P.paire(j); v = JSON.parse(p)[0];
+      if (S.getItem(v) === null || (etat === 'ecrire' && ligne(v, S.getItem(v)) !== p)) return P.echec('valeur différente');
+    }
+    if (etat === 'ecrire' && S.length !== n) return P.echec('nombre de clés');
+    S.setItem(TEMOIN, '1');
+    P.ecrite();
+  } catch (e) { P.echec(String(e && e.name || e)); }
+})();
+</script></body></html>

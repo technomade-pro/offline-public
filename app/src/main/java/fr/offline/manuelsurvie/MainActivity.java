@@ -30,6 +30,10 @@ public class MainActivity extends Activity {
     private static final int CAMERA_REQUEST = 62;
 
     private WebView web;
+    private Adresse adresse;
+    // Page demandée avant que l'adresse soit choisie (onNewIntent pendant le transfert).
+    private boolean chargee;
+    private String enAttente;
     private android.webkit.PermissionRequest camRequest;
     private Updater updater;
     private Sensors sensors;
@@ -60,18 +64,24 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle state) {
         super.onCreate(state);
         web = new WebView(this);
+        adresse = new Adresse(this);
         // Noir avant le premier affichage de la page, au lieu du blanc (Viseur le rétablit).
         web.setBackgroundColor(android.graphics.Color.BLACK);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
         s.setBlockNetworkLoads(true);
         s.setBuiltInZoomControls(true);
         s.setDisplayZoomControls(false);
         // Image de l'appareil photo de la vue du ciel, lancée sans geste (vidéo muette).
         s.setMediaPlaybackRequiresUserGesture(false);
         web.setWebViewClient(new WebViewClient() {
+            // Fichiers embarqués servis à l'adresse locale ; tout le reste reste bloqué (setBlockNetworkLoads).
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest request) {
+                return adresse.fichier(request.getUrl());
+            }
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
@@ -101,7 +111,7 @@ public class MainActivity extends Activity {
                     catch (ActivityNotFoundException e) { web.evaluateJavascript("window.onMailAbsent&&onMailAbsent()", null); }
                     return true;
                 }
-                return !"file".equals(uri.getScheme());
+                return !adresse.estPage(uri);
             }
             // Retour prédictif : l'historique de la page a changé (nouvelle page, fenêtre ouverte ou fermée).
             @Override
@@ -119,7 +129,7 @@ public class MainActivity extends Activity {
             public void onPermissionRequest(android.webkit.PermissionRequest r) {
                 runOnUiThread(() -> {
                     boolean video = java.util.Arrays.asList(r.getResources()).contains(android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE);
-                    if (!video) { r.deny(); return; }
+                    if (!video || !adresse.estOrigine(r.getOrigin())) { r.deny(); return; }
                     if (checkSelfPermission(android.Manifest.permission.CAMERA) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                         r.grant(new String[] { android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE });
                     } else {
@@ -215,10 +225,17 @@ public class MainActivity extends Activity {
         // Notification de l'Observatoire : l'app s'ouvre sur sa page.
         String hash = getIntent().getStringExtra("hash");
         if (hash == null) hash = geoHash(getIntent());
-        if (hash != null) web.loadUrl("file:///android_asset/www/index.html" + hash);
-        else if (state == null || web.restoreState(state) == null) {
-            web.loadUrl("file:///android_asset/www/index.html");
-        }
+        String cible = hash;
+        // Données de l'ancienne adresse transférées avant le premier chargement de la page (une seule fois).
+        Transfert.puis(this, nouvelle -> {
+            if (isDestroyed()) return;
+            adresse.choisir(nouvelle);
+            chargee = true;
+            String h = enAttente != null ? enAttente : cible;
+            // Un état enregistré à l'autre adresse n'est pas repris : il rouvrirait la page à cette adresse.
+            boolean reprise = h == null && state != null && adresse.page().equals(state.getString("adresse"));
+            if (!reprise || web.restoreState(state) == null) web.loadUrl(adresse.page() + (h == null ? "" : h));
+        });
         Updater.announce(this);
         // Premier téléchargement automatique de ce qui manque pour tout utiliser hors ligne.
         weather.prefetch();
@@ -258,6 +275,11 @@ public class MainActivity extends Activity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         String hash = intent.getStringExtra("hash");
+        if (!chargee) {
+            String g = geoHash(intent);
+            if (g != null) enAttente = g; else if (hash != null && hash.matches("#/[a-z]+")) enAttente = hash;
+            return;
+        }
         if (hash != null && hash.matches("#/[a-z]+")) web.evaluateJavascript("location.hash='" + hash + "'", null);
         String geo = geoHash(intent);
         if (geo != null) web.evaluateJavascript("location.hash=" + org.json.JSONObject.quote(geo), null);
@@ -453,7 +475,9 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
+        if (!chargee) return;
         web.saveState(out);
+        out.putString("adresse", adresse.page());
     }
 
     // Android 8 à 12 (Android 13 et plus : syncBack).

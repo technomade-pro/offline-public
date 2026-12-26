@@ -64,12 +64,20 @@ export async function pagePrete(c, pret) {
 const CHROME = ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']
   .find(p => { try { readFileSync(p, { flag: 'r' }); return true; } catch { return false; } });
 
+// Chrome encore ouverts, fermés aussi quand le test s'arrête sur une erreur, par process.exit ou par une interruption :
+// sans cela, ils restaient ouverts, invisibles, après chaque échec.
+const ouverts = new Map();
+const effacer = prof => { try { rmSync(prof, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* reste dans le dossier temporaire */ } };
+process.on('exit', () => { for (const [chrome, prof] of ouverts) { chrome.kill('SIGKILL'); effacer(prof); } });
+for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(s, () => process.exit(130));
+
 // Chrome seul : { cdp, js, ws, fermer }.
 // webgl : rendu logiciel, nécessaire à la carte.
 // telephone : langue du téléphone (navigator.language), en français sauf demande, quelle que soit celle du PC.
 export async function ouvrirChrome(debugPort = 9333, webgl = false, telephone = 'fr-FR') {
   const prof = mkdtempSync(path.join(tmpdir(), 'offline-chrome-'));
   const chrome = spawn(CHROME, ['--headless=new', ...(webgl ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']), `--remote-debugging-port=${debugPort}`, `--user-data-dir=${prof}`, 'about:blank'], { stdio: 'ignore' });
+  ouverts.set(chrome, prof);
   let list;
   await attendre(async () => { list = await (await fetch(`http://127.0.0.1:${debugPort}/json/list`)).json(); return list.some(t => t.type === 'page'); }, `Chrome sur le port ${debugPort}`);
   const ws = new WebSocket(list.find(t => t.type === 'page').webSocketDebuggerUrl);
@@ -84,7 +92,7 @@ export async function ouvrirChrome(debugPort = 9333, webgl = false, telephone = 
     return r.result.result.value;
   };
   await cdp('Emulation.setUserAgentOverride', { userAgent: await js('navigator.userAgent'), acceptLanguage: telephone });
-  const fermer = async () => { ws.close(); chrome.kill(); await sleep(500); try { rmSync(prof, { recursive: true, force: true }); } catch { } };
+  const fermer = async () => { ws.close(); chrome.kill(); await sleep(500); ouverts.delete(chrome); effacer(prof); };
   return { cdp, js, ws, fermer };
 }
 

@@ -1,0 +1,4 @@
+Chargement des pages plus sûr, toujours sans Internet
+Première ouverture parfois un peu plus longue : Offline range vos données (notes, stock, points, réglages) à leur nouvel emplacement
+Rien d'autre ne change à l'écran
+Sauvegarde : pensez à exporter vos données de temps en temps
