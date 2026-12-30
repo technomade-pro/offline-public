@@ -153,7 +153,7 @@ function refreshFixDone(s) {
   clearTimeout(f.timer);
   const aid = f.aid ? `${t('Données d\'aide demandées')} · ` : '';
   if (s) {
-    lastFix = { lat: s.lat, lon: s.lon };
+    lastFixSet({ lat: s.lat, lon: s.lon });
     if (refreshing && refreshing.gps === null) refreshMark('gps', true, aid + t('position à ± {n} m', { n: Math.round(s.acc || 0) }));
   } else if (refreshing && refreshing.gps === null) refreshMark('gps', false, aid + t('pas de position (ciel dégagé conseillé)'));
   for (const k of f.wait) {
@@ -216,19 +216,6 @@ function refreshAll(auto = false) {
   refreshing = Object.fromEntries(REFRESH.map(([k]) => [k, null]));
   Object.keys(refreshWait).forEach(k => delete refreshWait[k]);
   REFRESH.forEach(([k]) => refreshStart(k));
-}
-// La page montre l'état ; rien ne part sans un appui sur « Tout actualiser » (ou en tirant la page vers le bas).
-function renderRefresh(force) {
-  if (/[?&]go=1/.test(location.hash)) history.replaceState(null, '', '#/actualiser');
-  const label = Object.fromEntries(REFRESH);
-  const row = k => `<div class="rrow" data-r="${k}"><i class="rmark">…</i><div class="rtxt"><div class="rl1"><b>${label[k]}</b><small class="rlast"></small></div><small class="rst">${t('En cours…')}</small><div class="rprog"></div></div></div>`;
-  renderPage(t('Synchronisation'), `<div class="notes"><button class="btn solid wide" id="netgo">${t('Tout actualiser')}</button>${REFRESH_GROUPS.map(([title, ic, keys]) =>
-    `<h2 class="wx-h rgroup">${RICON[ic]}${title}</h2><div class="plist">${keys.filter(k => (k !== 'cartes' || carteAny()) && (k !== 'langues' || tradAny())).map(row).join('')}</div>`).join('')}</div>`);
-  // Un appui sur une ligne la resynchronise seule (2.0.29 : toutes les lignes, plus seulement celles en échec), sauf si elle tourne déjà.
-  document.querySelectorAll('[data-r]').forEach(row => row.onclick = () => { if (refreshing && refreshing[row.dataset.r] === null) return; refreshAuto = false; refreshing = refreshing || {}; refreshStart(row.dataset.r); refreshRow(row.dataset.r); });
-  $('#netgo').onclick = () => { refreshAll(); REFRESH.forEach(([k]) => refreshRow(k)); };
-  if (force === true && !(refreshing && REFRESH.some(([k]) => refreshing[k] === null))) refreshAll();
-  REFRESH.forEach(([k]) => refreshRow(k));
 }
 window.onUpdateCheck = r => {
   // Version installée affichée dans tous les cas (demande de Jim, 1.72).
@@ -310,7 +297,7 @@ const BOOT_NOMS = { gps: 'Position', meteo: 'Météo', villes: 'Villes', taux: '
 // (moins de 10 min), finit très vite ou ne peut pas partir (hors ligne) : les lignes s'écrivent une à une, puis le O s'éteint.
 const BOOT_MIN = 3900, BOOT_MAX = 10000, BOOT_LIGNE = 1800, BOOT_PAS = 250;
 function bootShow() {
-  if (boot || !syncAuto() || !/^#?\/?$/.test(location.hash)) return;
+  if (boot || window.importAttente || !syncAuto() || !/^#?\/?$/.test(location.hash)) return;
   const el = document.createElement('div');
   el.id = 'boot';
   el.innerHTML = `<div class="boot-hd"><b class="logo on" aria-label="${'Offline'}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-onoff"/></svg><span>ffline</span></b>${window.VERSION ? `<small>v${uiEsc(versionTxt())}</small>` : ''}</div>
@@ -379,7 +366,8 @@ function bootUpdate() {
 // et les boutons Actualiser marchent toujours.
 const syncAuto = () => store.get('syncAuto', true) !== false;
 function autoRefresh() {
-  if (!syncAuto()) return;
+  // Import à terminer : la mémoire est presque pleine, rien n'est téléchargé tout seul.
+  if (window.importAttente || !syncAuto()) return;
   if (refreshing && REFRESH.some(([k]) => refreshing[k] === null)) return;
   if (Date.now() - store.get('autoRefreshAt', 0) < 10 * 60e3) return;
   store.set('autoRefreshAt', Date.now());
@@ -392,7 +380,7 @@ function autoRefresh() {
 window.onNet = on => {
   stNet = on;
   renderState();
-  technoReseau(on);
+  if (window.technoReseau) technoReseau(on); // technomade.js
   if (on && netWas === false) autoRefresh();
   netWas = on;
   if (on) { carteWifi(); toutReprend(); }

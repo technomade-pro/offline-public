@@ -230,7 +230,7 @@ function phraseLangue(q) {
   return best;
 }
 const tradRech = { cache: new Map(), timer: 0, q: '' };
-const tradPret = (a, b) => { const f = carteEtat().fichiers; return 'moteur-trad' in f && tradEtapes(a, b).every(([x, y]) => tradNom(x, y) in f); };
+const tradPret = (a, b) => { if (tradVieux) return false; const f = carteEtat().fichiers; return 'moteur-trad' in f && tradEtapes(a, b).every(([x, y]) => tradNom(x, y) in f); };
 // Traductions d'une phrase, faites en arrière-plan après une pause dans la frappe ; redraw les affiche.
 function phraseTraductions(q, redraw) {
   if (tradRech.cache.has(q)) return tradRech.cache.get(q);

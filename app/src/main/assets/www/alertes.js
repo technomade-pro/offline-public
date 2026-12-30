@@ -162,7 +162,7 @@ let alEnCours = false, alPanne = 0;
 // Traduit, un par un, les textes de la page qui attendent. En cas d'échec, le français reste seul ; nouvel essai après 5 minutes.
 async function alLance() {
   if (LANGUE !== 'en' || !document.querySelector('[data-al][hidden]') || !window.Cartes) return;
-  if (alManque().length) return alBouton();
+  if (tradVieux || alManque().length) return alBouton();
   const b = $('#albox');
   if (b) b.remove();
   if (alEnCours || Date.now() - alPanne < AL_REPOS) return;
@@ -199,6 +199,7 @@ function alBouton() {
   if (!haut) return;
   let b = $('#albox');
   if (!b) { b = document.createElement('div'); b.id = 'albox'; b.className = 'actions'; haut.after(b); }
+  if (tradVieux) { b.innerHTML = `<p>${tradVieuxTexte()}</p>`; return; }
   const e = carteEtat(), manque = alManque(), run = manque.map(n => e.encours[n]).filter(Boolean);
   window.onTrad = alSuit;
   if (run.length) {

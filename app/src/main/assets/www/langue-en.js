@@ -152,7 +152,12 @@ const TEXTES_EN = {
   'Sauvegarde': 'Backup', 'Sauvegarde automatique': 'Automatic backup', 'Aucun dossier choisi': 'No folder chosen', 'Coupée': 'Off', 'Couper la sauvegarde automatique ?': 'Turn off automatic backup?',
   'Aucune nouvelle copie ne sera faite. Les sauvegardes déjà enregistrées sont gardées.': 'No new copy will be made. Backups already saved are kept.',
   'Exporter mes données': 'Export my data', 'Importer une sauvegarde': 'Import a backup', 'Choisir un dossier': 'Choose a folder', 'Sauvegarde du {date}': 'Backup from {date}', 'Remplacer mes données': 'Replace my data',
-  'Traces': 'Tracks', 'Coches des fiches': 'Ticks in guides', 'Réglages et le reste': 'Settings and everything else', 'Échec de l\'import': 'Import failed', 'Sauvegarde enregistrée': 'Backup saved',
+  'Traces': 'Tracks', 'Coches des fiches': 'Ticks in guides', 'Réglages et le reste': 'Settings and everything else', 'Échec de l\'import': 'Import failed', 'Import à terminer : rien n’est enregistré': 'Import not finished: nothing is saved',
+  'Sauvegarde abîmée : rien n’a été remplacé': 'Damaged backup: nothing was replaced', 'Sauvegarde trop grande : rien n’a été remplacé': 'Backup too large: nothing was replaced',
+  'Mémoire du téléphone presque pleine : rien n’a été remplacé': 'Phone storage almost full: nothing was replaced', 'Import à terminer': 'Import not finished', 'Import terminé': 'Import finished', 'Import interrompu': 'Import interrupted',
+  'Votre sauvegarde est gardée à part, complète. Libérez au moins {n} Mo sur le téléphone, puis réessayez.': 'Your backup is kept separately, complete. Free up at least {n} MB on the phone, then try again.',
+  'La copie de la sauvegarde est abîmée : certaines données peuvent manquer. Importez de nouveau votre fichier de sauvegarde.': 'The copy of the backup is damaged: some data may be missing. Import your backup file again.',
+  'Sauvegarde enregistrée': 'Backup saved',
   'Échec de la sauvegarde': 'Backup failed', 'Fichier non reconnu': 'File not recognised', 'Dossier non accessible': 'Folder not accessible', 'Sauvegarde automatique activée': 'Automatic backup turned on', 'Dossier choisi': 'Folder chosen',
 
   // ----- Fenêtres d'ouverture -----
@@ -294,7 +299,7 @@ const TEXTES_EN = {
   'Fortes averses de neige': 'Heavy snow showers', 'Orage avec grêle': 'Storm with hail', 'Affichée': 'Shown', 'Autres lieux': 'Other places', 'Ajouter une ville': 'Add a town',
   'Nom de la ville': 'Town name', 'Chercher': 'Search', 'Aller plus loin': 'More', 'Vigilance météo': 'Weather warnings', 'Aucune ville trouvée': 'No town found', 'Actualiser': 'Refresh',
   'Télécharger les prévisions': 'Download forecast', 'ressenti\u00a0{n}°': 'feels like\u00a0{n}°', 'Vent {v} km/h': 'Wind {v} km/h', 'Aujourd’hui': 'Today',
-  'vent {v}, rafales {r} km/h': 'wind {v}, gusts {r} km/h', 'Prévisions expirées': 'Forecast expired', 'Prévisions du {date} à {heure}': 'Forecast from {date} at {heure}', 'À pied': 'On foot',
+  'vent {v}, rafales {r} km/h': 'wind {v}, gusts {r} km/h', 'Prévisions expirées': 'Forecast expired', 'Prévisions illisibles. Téléchargez-les à nouveau.': 'Unreadable forecast. Download it again.', 'Réponse incomplète': 'Incomplete response', 'Prévisions du {date} à {heure}': 'Forecast from {date} at {heure}', 'À pied': 'On foot',
   'Vélo': 'Bike', 'Voiture': 'Car', 'Ma position (dernière météo)': 'My position (last weather)', 'D’un lieu à un autre': 'From one place to another', 'Le long d’une trace': 'Along a track',
   'Départ': 'Departure', 'Arrivée': 'Arrival', 'Choisir un point ou une ville': 'Choose a point or a town', 'Aucune trace enregistrée': 'No saved track', 'Sens': 'Direction', 'Aller': 'Outward',
   'À l’envers': 'Reversed', 'Allure': 'Pace', 'Écart': 'Spacing', 'Écart entre deux points, en km': 'Spacing between two points, in km', 'Heure de départ': 'Departure time', 'Calculer': 'Calculate',
@@ -552,6 +557,7 @@ const TEXTES_EN = {
   'Moteur de lecture à télécharger': 'Reading engine to download', 'Lecture du texte…': 'Reading the text…', 'Aucun texte trouvé': 'No text found',
   'Échec de la lecture : {erreur}': 'Reading failed: {erreur}', 'Langue du texte': 'Language of the text', 'Traduire en': 'Translate into', 'Moteur de traduction': 'Translation engine',
   'Inverser les langues': 'Swap languages', 'Texte à traduire': 'Text to translate', 'Photo': 'Photo', 'Moteur de traduction de Firefox · Mozilla': 'Firefox translation engine · Mozilla',
+  'La traduction demande Android System WebView {min} ou plus récent (version de ce téléphone : {n}). Mettez à jour Android System WebView et Chrome, puis relancez Offline.': 'Translation needs Android System WebView {min} or later (version on this phone: {n}). Update Android System WebView and Chrome, then restart Offline.',
   'Préparation…': 'Preparing…', 'Traduction…': 'Translating…', 'Échec de la traduction : {erreur}': 'Translation failed: {erreur}', 'Aucune langue': 'No language',
 
   // ----- Lot 2 : mots communs (suite) -----
@@ -571,4 +577,8 @@ const TEXTES_EN = {
   'Préparation': 'Planning', 'Kits de survie': 'Survival kits', 'Outils et équipement': 'Tools and equipment', 'Multi-outil': 'Multi-tool', 'Cordes et nœuds': 'Ropes and knots',
   'Applications': 'Apps', 'Dépannage auto': 'Car repair', 'Mécanique de base': 'Basic mechanical skills', 'Crédits et licence': 'Credits and licence',
   'Voix anglaise à installer': 'English voice to install',
+  'Page indisponible': 'Page unavailable', 'Cette page n’a pas pu se charger. Fermez Offline, puis rouvrez-le.': 'This page could not load. Close Offline, then open it again.',
+  'Vos notes, vos tâches et votre calendrier restent enregistrés sur ce téléphone.': 'Your notes, tasks and calendar are still saved on this phone.',
+  'Vos villes et les dernières prévisions restent enregistrées sur ce téléphone.': 'Your cities and the latest forecasts are still saved on this phone.',
+  'Vos pas et vos sessions restent enregistrés sur ce téléphone.': 'Your steps and sessions are still saved on this phone.', 'Vos données restent enregistrées sur ce téléphone.': 'Your data is still saved on this phone.', 'Cela ne veut pas dire qu’il n’y a ni risque ni alerte.': 'This does not mean that there is no risk or alert.', 'Vos traces et vos points restent enregistrés sur ce téléphone.': 'Your tracks and points are still saved on this phone.', 'Vos cartes restent enregistrées sur ce téléphone.': 'Your maps are still saved on this phone.', 'Votre stock reste enregistré sur ce téléphone.': 'Your supplies are still saved on this phone.',
 };

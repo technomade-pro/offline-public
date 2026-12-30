@@ -53,59 +53,6 @@ function carteDepEtat(code, e, verif) {
     : maj.length ? t('Mise à jour disponible') : Object.keys(verif).length ? t('À jour') : '';
   return { run, part, err, maj, taille, pct, txt, recu };
 }
-function renderCarteDl() {
-  const e = carteEtat(), verif = store.get('carteVerif', {}).tailles || {};
-  const tout = [...Object.values(e.fichiers), ...Object.values(e.partiels)].reduce((s, x) => s + x, 0);
-  const has = c => carteFichiers(c).some(x => x in e.fichiers || x in e.partiels || x in e.encours);
-  const { ici, codes } = carteOrdre(CARTE_DEPS.map(([c]) => c));
-  const mine = codes.filter(has), dispo = codes.filter(c => !has(c));
-  const ready = Object.keys(e.fichiers).some(x => x.endsWith('-plan'));
-  const occ = e.libre ? Math.round(tout / (tout + e.libre) * 100) : 0;
-  const carteDep = code => {
-    const st = carteDepEtat(code, e, verif);
-    const puce = ([k, l]) => {
-      const x = `${code}-${k}`, run = e.encours[x];
-      const c = run ? 'run' : x in e.fichiers ? 'on' : x in e.partiels ? 'part' : '';
-      const v = run && run[1] ? ` ${t('{n} %', { n: Math.floor(run[0] / run[1] * 100) })}` : '';
-      return `<span class="cq ${c}" id="cq-${x}">${l}${v}</span>`;
-    };
-    const act = st.run.length ? btn(t('Pause'), { data: { cpause: code } })
-      : st.err.length ? btn(t('Réessayer'), { kind: 'solid', data: { cretry: code } })
-        : st.part.length ? btn(t('Reprendre'), { kind: 'solid', data: { cresume: code } })
-          : st.maj.length ? btn(t('Mettre à jour'), { kind: 'solid', data: { cmaj: code } }) : '';
-    // Liste déroulante (2.0.21) : une ligne par carte, l'état en petit, le bouton utile ; calques dans le ⋮.
-    const ok = !act && !st.run.length;
-    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}${st.recu ? `<small class="cdate">${t('Reçue le {date}', { date: new Date(st.recu).toLocaleDateString(LOCALE) })}</small>` : ''}</span><small id="cs-${code}" class="${st.run.length ? 'run' : ok && st.txt === t('À jour') ? 'ok' : ''}">${st.run.length ? t('{n} %', { n: st.pct }) : [st.taille ? carteOctets(st.taille) : '', act ? '' : st.txt].filter(Boolean).join(' · ')}</small>${act}${st.run.length ? '' : `<button class="icon" data-cmore="${code}" aria-label="${uiEsc(t('Options de la carte {nom}', { nom: carteDepNom(code) }))}"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5v.1M12 12v.1M12 18.5v.1" stroke-width="3"/></svg></button>`}</div>`;
-  };
-  const ligneDispo = code => {
-    const base = ['plan', 'lieux'].reduce((s, k) => s + (CARTE_TAILLES[`${code}-${k}`] || 0), 0);
-    return `<div class="crow"><span>${uiEsc(carteDepNom(code))}</span><small>${carteOctets(base)}</small>${btn(t('Ajouter'), { kind: 'solid', data: { cadd: code } })}</div>`;
-  };
-  // Listes ouvertes : retenues ; fermées par défaut (avec des dizaines de cartes, une liste ouverte serait trop longue).
-  const acc = store.get('carteAcc', null) || { mine: false, dispo: false };
-  const ouvert = k => !!acc[k];
-  renderPage(t('Cartes'), `<div class="notes">
-    ${ready ? `<a class="btn wide solid" href="#/map">${t('Ouvrir la carte')}</a>` : ''}
-    ${e.libre ? `<div class="cspace"><div class="cgauge" role="progressbar" aria-label="${t('Espace occupé par les cartes')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${occ}"><i style="width:${occ}%"></i></div>
-      <small>${t('{libre} libres · {pris} utilisés', { libre: carteOctets(e.libre), pris: carteOctets(tout) })}</small></div>` : ''}
-    ${mine.length ? `<details class="cacc" id="cacc-mine"${ouvert('mine') ? ' open' : ''}><summary>${t('Mes cartes')} <span>${mine.length}</span>${CHEV}</summary>${mine.map(carteDep).join('')}</details>` : ''}
-    ${dispo.length ? `<details class="cacc" id="cacc-dispo"${ouvert('dispo') ? ' open' : ''}><summary>${t('Disponibles')} <span>${dispo.length}</span>${CHEV}</summary>${dispo.length > 6 ? `<div class="cacc-q"><input id="cdq" type="search" placeholder="${t('Rechercher un département')}" aria-label="${t('Rechercher un département')}" autocomplete="off"></div>` : ''}<div id="cdispo">${dispo.map(ligneDispo).join('')}</div></details>` : ''}
-    <p class="attrib">© IGN</p></div>`);
-  const dep = code => [code, (CARTE_CAT[code] || {}).nom || code];
-  const each = (a, f) => document.querySelectorAll(`#content [data-${a}]`).forEach(b => b.onclick = () => f(b.dataset[a]));
-  const go = list => { list.forEach(x => { carteErreurs.delete(x); Cartes.telecharger(x); }); setTimeout(renderCarteDl, 150); };
-  const reseau = () => (window.Maint ? Maint.online() : navigator.onLine) || (toast(t('Pas de réseau')), false);
-  const accord = list => carteAccord(list, () => go(list));
-  each('cadd', c => window.Cartes && reseau() && carteFenetre(dep(c), null));
-  each('cpause', c => { if (window.Cartes) carteFichiers(c).filter(x => x in carteEtat().encours).forEach(x => Cartes.annuler(x)); setTimeout(renderCarteDl, 300); });
-  each('cresume', c => window.Cartes && reseau() && accord(carteDepEtat(c, carteEtat(), verif).part));
-  each('cretry', c => window.Cartes && reseau() && accord(carteDepEtat(c, carteEtat(), verif).err));
-  each('cmaj', c => window.Cartes && reseau() && accord(carteDepEtat(c, carteEtat(), verif).maj));
-  each('cmore', c => openMore([['Ajouter ou retirer des calques', () => window.Cartes && carteFenetre(dep(c), null, true)],
-    ['Supprimer la carte', () => carteSupprimer(c)]], carteDepNom(c)));
-  ['mine', 'dispo'].forEach(k => { const d = $(`#cacc-${k}`); if (d) d.ontoggle = () => store.set('carteAcc', { ...store.get('carteAcc', acc), [k]: d.open }); });
-  if ($('#cdq')) $('#cdq').oninput = ev => { const f = fold(ev.target.value.trim()); document.querySelectorAll('#cdispo .crow').forEach(r => { r.hidden = !!f && !fold(r.textContent).includes(f); }); };
-}
 // Disponibles (2.0.16) : les 4 plus proches sur l'écran, tous les autres dans cette feuille, avec une recherche.
 function carteTous(dispo) {
   const box = document.createElement('div');
@@ -131,22 +78,6 @@ function carteTous(dispo) {
       if (window.Cartes) carteFenetre([c, (CARTE_CAT[c] || {}).nom || c], null);
     });
   });
-}
-function carteSupprimer(code) {
-  const box = document.createElement('div');
-  box.className = 'modal';
-  box.innerHTML = `<div class="modal-card"><h2>${uiEsc(t('Supprimer la carte {nom} ?', { nom: carteDepNom(code) }))}</h2>
-    <div class="actions">${btn(t('Annuler'), { id: 'cdno' })}${btn(t('Supprimer'), { kind: 'solid', id: 'cdyes' })}</div></div>`;
-  openDialog(box);
-  box.querySelector('#cdno').onclick = () => box.remove();
-  box.querySelector('#cdyes').onclick = () => {
-    box.remove();
-    if (!window.Cartes) return;
-    const e = carteEtat();
-    carteFichiers(code).forEach(x => { if (x in e.encours) Cartes.annuler(x); if (x in e.fichiers || x in e.partiels) Cartes.supprimer(x); carteErreurs.delete(x); });
-    announce(t('Carte supprimée'));
-    setTimeout(renderCarteDl, 300);
-  };
 }
 // Dernière position connue d'Android, même ancienne, sans attendre le GPS.
 function carteDerniere() {
@@ -219,7 +150,7 @@ function carteFenetre([code, nom], fin, gerer = false) {
     ajouts().forEach(x => { carteErreurs.delete(x); Cartes.telecharger(x); });
     close();
     // Après la fermeture de la fenêtre (son retour d'historique annulerait le changement de page).
-    uiAfterClose(() => { if (location.hash.startsWith('#/map-dl')) renderCarteDl(); else location.hash = '#/map-dl'; });
+    uiAfterClose(() => { if (location.hash.startsWith('#/map-dl') && window.renderCarteDl) renderCarteDl(); else location.hash = '#/map-dl'; });
   };
 }
 // Un département sans carte, touché sur le fond de France.
@@ -261,7 +192,9 @@ let carteJobs = null, carteKo = false;
 // par défaut) : lancé par Offline (carteAuto), un téléchargement attend le Wi-Fi (carteAttente) ; lancé par l'utilisateur,
 // il part aussi en données mobiles, après l'annonce de sa taille. Tant que l'explication n'a pas été lue (wifiInfo), rien
 // de lourd ne part seul en données mobiles.
+// Les autres fichiers changent carteAuto par carteAutoSet.
 let carteAuto = false, carteAttente = false;
+function carteAutoSet(on) { carteAuto = on; }
 const wifiSeul = () => store.get('wifiSeul', false) === true;
 const wifiLu = () => !!store.get('wifiInfo', 0);
 const carteLimite = () => !!(window.Maint && Maint.limite && Maint.limite());
@@ -328,7 +261,7 @@ function carteSync() {
 }
 window.onCartesVerif = r => {
   if (r) store.set('carteVerif', { tailles: r.tailles, at: Date.now() });
-  if (location.hash.startsWith('#/map-dl')) setTimeout(renderCarteDl, 100);
+  if (location.hash.startsWith('#/map-dl') && window.renderCarteDl) setTimeout(renderCarteDl, 100);
   if (!r) { refreshMark('langues', false, t('Vérification impossible')); return refreshMark('cartes', false, t('Vérification impossible')); }
   const e = carteEtat(), file = toutFile();
   // Ce que « Tout télécharger » tient déjà (en cours ou en pause) ne part pas d'ici.
@@ -337,7 +270,7 @@ window.onCartesVerif = r => {
   const trad = carteLangue;
   // Langues installées avant 2.56 : le moteur de traduction, sorti de l'APK, se télécharge avec elles.
   const moteur = Object.keys(e.fichiers).some(n => n.startsWith('trad-')) && !('moteur-trad' in e.fichiers) ? ['moteur-trad'] : [];
-  const langues = [...new Set([...Object.keys(e.partiels), ...moteur, ...Object.keys(r.tailles).filter(n => r.tailles[n] !== e.fichiers[n])])].filter(n => trad(n) && libres(n));
+  const langues = [...new Set([...Object.keys(e.partiels), ...moteur, ...Object.keys(r.tailles).filter(n => r.tailles[n] !== e.fichiers[n])])].filter(n => trad(n) && libres(n) && !tradInutile(n));
   const lanceLangues = () => {
     langues.forEach(n => Cartes.telecharger(n));
     refreshMark('langues', true, langues.length ? t('{n} langue en cours de mise à jour|{n} langues en cours de mise à jour', { n: langues.length }) : t('À jour'));
@@ -399,11 +332,11 @@ window.onCartes = (nom, recu, total, etat) => {
     return;
   }
   if (!location.hash.startsWith('#/map-dl') && !(location.hash.startsWith('#/map') && !carteMap)) return;
-  if (etat !== 'run') { if (etat === 'error') { toast(t('Téléchargement interrompu')); announce(t('Téléchargement interrompu')); } else if (etat === 'done') announce(t('Carte téléchargée')); return setTimeout(renderCarteDl, 100); }
+  if (etat !== 'run') { if (etat === 'error') { toast(t('Téléchargement interrompu')); announce(t('Téléchargement interrompu')); } else if (etat === 'done') announce(t('Carte téléchargée')); return window.renderCarteDl && setTimeout(renderCarteDl, 100); }
   const b = document.getElementById(`cq-${nom}`), l = (CARTE_CALQUES.find(([k]) => nom.endsWith('-' + k)) || [])[1];
   if (b && total) b.textContent = `${l} ${t('{n} %', { n: Math.floor(recu / total * 100) })}`;
   const code = nom.split('-')[0], st = document.getElementById(`cs-${code}`);
-  if (!st) return setTimeout(renderCarteDl, 100);
+  if (!st) return window.renderCarteDl && setTimeout(renderCarteDl, 100);
   const d = carteDepEtat(code, carteEtat(), store.get('carteVerif', {}).tailles || {});
   st.textContent = d.run.length ? t('{n} %', { n: d.pct }) : [d.taille ? carteOctets(d.taille) : '', d.txt].filter(Boolean).join(' · ');
 };
@@ -630,7 +563,7 @@ function renderFullMap() {
   const e = carteEtat(), tous = Object.keys(e.fichiers), noms = tous.filter(n => !/-(lieux|adresses)$/.test(n) && !cartePhoto(n) && !carteLangue(n) && n !== 'energie'), chercheOk = tous.some(n => !noms.includes(n) && !cartePhoto(n));
   const has = k => noms.some(n => n.endsWith(`-${k}`));
   // Sans plan, avec la seule Vue du ciel d'avant : la page Cartes plutôt qu'un fond vide.
-  if (!noms.length || (!has('plan') && tous.some(cartePhoto))) return renderCarteDl();
+  if (!noms.length || (!has('plan') && tous.some(cartePhoto))) return window.renderCarteDl ? renderCarteDl() : cartesAbsentes();
   document.body.className = 'mapfull';
   $('#pager').innerHTML = '';
   const vus = store.get('carteVus', { courbes: true, photo: false });
@@ -663,7 +596,7 @@ function renderFullMap() {
     </div>${vers ? `<div class="mvers"><div class="mvers-t"><b>${escapeHtml(pin.n || t('Point'))}</b><span id="mvd"></span></div>
       <button class="btn solid" id="mvtr" hidden>${t('Tracer')}</button><button class="mvx" id="mvx" aria-label="${t('Arrêter')}">${icon('close')}</button></div>` : ''}<button class="mrose" id="mrose" aria-label="${t('Orientation')}"><svg viewBox="0 0 48 48"><path class="w" d="M8 26l16-4 16 4-16 4z"/><path class="s" d="M24 42l-4-16h8z"/><path class="n" d="M24 14l4 12h-8z"/><text x="24" y="12" text-anchor="middle">N</text></svg></button><div class="mattr">© IGN</div>${chercheOk ? `<button class="mbtn mfind" id="mfind" aria-label="${t('Rechercher')}"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/></svg></button><div class="mcherche" id="mcherche" hidden><input id="mq" type="search" aria-label="${t('Rechercher')}" autocomplete="off"><div id="mres"></div></div>` : ''}`;
   if (window.Cartes) Cartes.pleinEcran(true);
-  lastFix = lastFix || carteDerniere();
+  lastFixSet(lastFix || carteDerniere());
   const v = store.get('carteVue', null), from = lastFix || dataPos();
   // Par défaut la carte suit la position, et la direction regardée est en haut. Déplacer la carte au doigt fige la vue.
   let suivi = (!pin || vers) && !pts && !trFixe, nord = store.get('carteNord', false), doigts = false, mCap = null, camT = 0, vueT = 0, first = !pin && !pts && !trFixe;
@@ -765,7 +698,7 @@ function renderFullMap() {
         const c = carteMap.getCenter(), at = { lat: c.lat, lon: c.lng };
         ici.disabled = true; ici.textContent = t('Recherche…');
         announce(t('Recherche des lieux autour de ce point'));
-        placesBusy = true;
+        placesBusySet(true);
         Lieux.refresh(at.lat, at.lon);
         if (window.Donnees) resDownload(at);
       };
@@ -891,8 +824,8 @@ function renderFullMap() {
     if (!nord) suiviSet(true);
     else if (carteMap) carteMap.easeTo({ bearing: 0 });
   };
-  onFix = s => {
-    if (s.lat != null) lastFix = { lat: s.lat, lon: s.lon };
+  onFixSet(s => {
+    if (s.lat != null) lastFixSet({ lat: s.lat, lon: s.lon });
     if (vers && lastFix && $('#mvd')) $('#mvd').textContent = fmtDist(distM(lastFix, pin));
     if (!carteMap) return;
     const cap = s.v > 1.5 && s.c != null ? s.c : s.h != null ? s.h + (s.d || 0) : null;
@@ -918,7 +851,7 @@ function renderFullMap() {
     if (ecart < 1.5 && !bouge) return;
     camT = Date.now();
     carteMap.easeTo({ ...(ll ? { center: ll } : {}), bearing: b, duration: 160, easing: x => x });
-  };
+  });
   if (window.Offline) Offline.start();
 }
 

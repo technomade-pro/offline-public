@@ -71,13 +71,13 @@ function renderUrgence() {
   urgDrawPos();
   // SOS (2.0) : la position est relancée ; si les lieux téléchargés sont loin d'elle (« Chercher ici » ailleurs, trajet),
   // ils sont retéléchargés autour d'elle, et « Le plus proche » se redessine à leur arrivée.
-  onFix = s => {
+  onFixSet(s => {
     if (s.lat == null) return;
-    lastFix = { lat: s.lat, lon: s.lon }; urgFix = { lat: s.lat, lon: s.lon, acc: s.acc }; urgDrawPos();
+    lastFixSet({ lat: s.lat, lon: s.lon }); urgFix = { lat: s.lat, lon: s.lon, acc: s.acc }; urgDrawPos();
     const meta = placesMeta();
     // Une relance au plus toutes les 2 minutes : un échec de téléchargement ne boucle pas.
     if (Date.now() - (renderUrgence.relance || 0) > 120e3 && (!meta || distM(lastFix, meta) > 7000) && (window.Maint ? Maint.online() : navigator.onLine)) { renderUrgence.relance = Date.now(); placesDownload(); }
-  };
+  });
   if (window.Offline) Offline.start();
 }
 
@@ -98,13 +98,13 @@ const MORE = {
   [`/c/${ENCYCLO}`]: [['Exporter en EPUB', () => exportEpub('offline-encyclopedie-medicale')]],
   [`/c/${AUTO}`]: [['Exporter en EPUB', () => exportEpub('offline-encyclopedie-autonomie')]],
   '/c/Guide': [['Exporter en PDF', printGuide], ['Exporter en EPUB', () => exportEpub('offline-mode-d-emploi')]],
-  '/stock': [['Exporter en tableau (Excel)', stockExport], ['Imprimer ou exporter en PDF', stockPrint]],
+  '/stock': [['Exporter en tableau (Excel)', () => stockExport()], ['Imprimer ou exporter en PDF', () => stockPrint()]],
   // Cartes (lot 8) : la réponse arrive dans onCartesVerif (carte.js), qui reprend aussi une carte republiée.
   '/map-dl': [['Vérifier les mises à jour', () => {
     if (!window.Cartes) return;
     if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
     toast(t('Vérification…'));
-    carteAuto = false;
+    carteAutoSet(false);
     Cartes.verifier();
   }]],
 };

@@ -58,7 +58,7 @@ final class Weather {
                     String url = String.format(Locale.US, API, l.getLatitude(), l.getLongitude());
                     JSONObject o = new JSONObject();
                     o.put("at", System.currentTimeMillis());
-                    o.put("data", new JSONObject(get(url)));
+                    o.put("data", Prevision.lue(get(url)));
                     prefs.edit().putString("data", o.toString()).apply();
                     reply(o.toString());
                 } catch (Exception e) {

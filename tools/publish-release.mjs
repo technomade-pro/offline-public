@@ -38,7 +38,11 @@ if (!noDoc) {
 // proposerait pas la version publiée. Augmentez versionCode (pas versionName) avant le build à publier.
 try {
   const pre = gh('release', 'view', 'preprod', '-R', REPO, '--json', 'name', '--jq', '.name').match(/\((\d+)\)/);
-  if (pre && +pre[1] >= code) throw new Error(`versionCode ${code} déjà pris par la pré-production : passez-le à ${+pre[1] + 1} dans app/build.gradle, poussez, puis publiez ce build.`);
+  // Même numéro et même fichier (empreintes GitHub) : les bêta-testeurs ont déjà exactement cette version.
+  const empreinte = (depot, choix) => JSON.parse(gh('api', `repos/${depot}/releases?per_page=100`)).find(choix)?.assets.find(a => a.name.endsWith('.apk'))?.digest;
+  const essaye = empreinte(REPO, r => r.tag_name === 'preprod');
+  const memeApk = pre && +pre[1] === code && essaye && essaye === empreinte('MogTylan/offline', r => r.draft && r.name === `ci-${run}`);
+  if (pre && +pre[1] >= code && !memeApk) throw new Error(`versionCode ${code} déjà pris par la pré-production : passez-le à ${+pre[1] + 1} dans app/build.gradle, poussez, puis publiez ce build.`);
 } catch (e) { if (/versionCode/.test(e.message)) throw e; }
 
 const dir = mkdtempSync(join(tmpdir(), 'offline-'));

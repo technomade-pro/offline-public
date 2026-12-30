@@ -224,14 +224,40 @@ const HELP = {
   '/carte': 'Lieux', '/map-dl': 'Carte', '/tout': 'Tout télécharger', '/actualiser': 'Synchronisation', '/notifications': 'Notifications', '/annonces': 'Annonces', '/historique': 'Historique des notifications', '/partager': 'Partager l\x27application', '/sauvegarde': 'Sauvegarde', '/urgence': 'Urgence',
   '/trajet': 'Météo du trajet', '/note': 'Notes', '/suivre': 'Suivre la trace', '/carburants-prix': 'Carburants', '/carburants-fav': 'Carburants', '/aller': 'Guidage', '/tuiles': 'Tableau de bord', '/technomade': 'À propos',
 };
+// Page écrite dans un module qui ne s'est pas chargé : un message, et le reste d'Offline fonctionne.
+const pageAbsente = (plus = '') => renderPage(t('Page indisponible'), `<div class="notes">${empty(t('Cette page n’a pas pu se charger. Fermez Offline, puis rouvrez-le.') + plus)}</div>`);
+// Carnet et stock : jamais une liste vide, qui ferait croire à une perte.
+const carnetAbsent = () => pageAbsente(' ' + t('Vos notes, vos tâches et votre calendrier restent enregistrés sur ce téléphone.'));
+const meteoAbsente = () => pageAbsente(' ' + t('Vos villes et les dernières prévisions restent enregistrées sur ce téléphone.'));
+const pasAbsents = () => pageAbsente(' ' + t('Vos pas et vos sessions restent enregistrés sur ce téléphone.'));
+const sauvegardeAbsente = () => pageAbsente(' ' + t('Vos données restent enregistrées sur ce téléphone.'));
+// Risques et Veille nationale : une page absente ne doit jamais faire croire que tout va bien.
+const risquesAbsents = () => pageAbsente(' ' + t('Cela ne veut pas dire qu’il n’y a ni risque ni alerte.'));
+const tracesAbsentes = () => pageAbsente(' ' + t('Vos traces et vos points restent enregistrés sur ce téléphone.'));
+const cartesAbsentes = () => pageAbsente(' ' + t('Vos cartes restent enregistrées sur ce téléphone.'));
+const stockAbsent = () => pageAbsente(' ' + t('Votre stock reste enregistré sur ce téléphone.'));
+if (!window.renderTuiles) delete MORE['/tuiles'];
+if (!window.renderStock) delete MORE['/stock']; // menu ⋮ : ses actions sont dans le module
 const TOOLS = {
-  '/outils': renderTools, '/reglages': renderSettings, '/bibliotheque': renderLibrary, '/map': renderFullMap, '/map-dl': renderCarteDl, '/tout': renderTout, '/lampe': renderTorch, '/sifflet': renderWhistle,
-  '/soleil': renderSun, '/ciel': renderSky, '/foudre': renderLightning, '/eau': renderBoil,
-  '/niveau': renderLevel, '/podometre': renderPedometer, '/antennes': renderCells,
-  '/accueil': renderHomeEdit, '/satellites': renderSats, '/notes': renderNotes, '/note': renderNote,
-  '/notifications': renderNotifs, '/annonces': renderAnnonces, '/historique': renderHistorique, '/taches': renderTodos, '/calendrier': renderCalendar, '/stock': renderStock, '/conversion': renderConvert, '/radio': renderRadio, '/actualiser': renderRefresh, '/maj': () => location.replace('#/actualiser'), '/trajet': renderRoute, '/calculatrice': renderCalc, '/partager': renderShare, '/sauvegarde': renderBackup, '/urgence': renderUrgence, '/sonometre': renderSound, '/luxmetre': renderLux, '/carburants': () => renderFuel('near'), '/carburants-prix': () => renderFuel('prix'), '/carburants-fav': () => renderFuel('fav'), '/trace': renderTrace, '/aller': renderGoto, '/suivre': renderFollow, '/points': renderPoints, '/morse': renderMorse, '/traduction': renderTraduction, '/dictionnaire': renderDictionnaire, '/lsf': renderLsf, '/pims': renderPims, '/kit': renderKit, '/risques': renderRisques, '/ressources': renderResources, '/observatoire': renderObservatoire,
-  '/documents': renderDocuments, '/medicaments': renderMedicaments, '/vitesse': renderVitesse, '/tuiles': renderTuiles, '/technomade': renderTechnomade,
+  '/outils': renderTools, '/reglages': renderSettings, '/bibliotheque': renderLibrary, '/map': renderFullMap, '/map-dl': window.renderCarteDl || cartesAbsentes, '/tout': window.renderTout || pageAbsente, '/lampe': renderTorch, '/sifflet': renderWhistle,
+  '/soleil': renderSun, '/ciel': window.renderSky || pageAbsente, '/foudre': renderLightning, '/eau': renderBoil,
+  '/niveau': window.renderLevel || pageAbsente, '/podometre': window.renderPedometer || pasAbsents, '/antennes': window.renderCells || pageAbsente,
+  '/accueil': renderHomeEdit, '/satellites': window.renderSats || pageAbsente, '/notes': window.renderNotes || carnetAbsent, '/note': window.renderNote || carnetAbsent,
+  '/notifications': renderNotifs, '/annonces': renderAnnonces, '/historique': renderHistorique, '/taches': window.renderTodos || carnetAbsent, '/calendrier': window.renderCalendar || carnetAbsent, '/stock': window.renderStock || stockAbsent, '/conversion': window.renderConvert || pageAbsente, '/radio': window.renderRadio || pageAbsente, '/actualiser': window.renderRefresh || pageAbsente, '/maj': () => location.replace('#/actualiser'), '/trajet': window.renderRoute || meteoAbsente, '/calculatrice': window.renderCalc || pageAbsente, '/partager': window.renderShare || pageAbsente, '/sauvegarde': window.renderBackup || sauvegardeAbsente, '/urgence': renderUrgence, '/sonometre': window.renderSound || pageAbsente, '/luxmetre': window.renderLux || pageAbsente, '/carburants': window.renderFuel ? () => renderFuel('near') : pageAbsente, '/carburants-prix': window.renderFuel ? () => renderFuel('prix') : pageAbsente, '/carburants-fav': window.renderFuel ? () => renderFuel('fav') : pageAbsente, '/trace': window.renderTrace || tracesAbsentes, '/aller': window.renderGoto || tracesAbsentes, '/suivre': window.renderFollow || tracesAbsentes, '/points': window.renderPoints || tracesAbsentes, '/morse': window.renderMorse || pageAbsente, '/traduction': window.renderTraduction || pageAbsente, '/dictionnaire': renderDictionnaire, '/lsf': window.renderLsf || pageAbsente, '/pims': renderPims, '/kit': renderKit, '/risques': window.renderRisques || risquesAbsents, '/ressources': window.renderResources || pageAbsente, '/observatoire': window.renderObservatoire || risquesAbsents,
+  '/documents': window.renderDocuments || pageAbsente, '/medicaments': renderMedicaments, '/vitesse': window.renderVitesse || pageAbsente, '/tuiles': window.renderTuiles || pageAbsente, '/technomade': window.renderTechnomade || pageAbsente,
 };
+
+// Import à terminer (reprise.js) : écran d'attente à la place de l'accueil et des pages de saisie. Urgence, fiches, plan
+// familial, carte, météo et outils restent lisibles ; store.set y refuse les saisies.
+const IMPORT_FERME = ['', '/', '/sauvegarde', '/notes', '/note', '/taches', '/calendrier', '/stock', '/points', '/trace', '/fiche', '/podometre', '/reglages', '/accueil', '/notifications'];
+function renderImportAttente() {
+  renderPage(t('Import à terminer'), `<div class="notes">${empty(t('Votre sauvegarde est gardée à part, complète. Libérez au moins {n} Mo sur le téléphone, puis réessayez.', { n: window.importAttente.besoin }),
+    btn(t('Réessayer'), { kind: 'solid', id: 'impre' }))}
+    <div class="plist"><a class="prow" href="#/urgence"><span>${t('Urgence')}</span><i class="chev" aria-hidden="true">${CHEV}</i></a>
+    <a class="prow" href="#/bibliotheque"><span>${t('Bibliothèque')}</span><i class="chev" aria-hidden="true">${CHEV}</i></a>
+    <a class="prow" href="#/outils"><span>${t('Outils')}</span><i class="chev" aria-hidden="true">${CHEV}</i></a></div></div>`);
+  $('#impre').onclick = () => location.reload();
+}
 
 // ---------- Routage ----------
 let current = null;
@@ -294,7 +320,7 @@ function route() {
   const m = path.match(/^\/c\/(.+)$/);
   // Le GPS reste allumé tant que Réseau attend une position, même sur une autre page.
   if (!GPS_PAGES.includes(path) && !refreshFix && window.Offline) Offline.stop();
-  onFix = null;
+  onFixSet(null);
   stopTools();
   current = null;
   // Bouton ? : ouvre la partie du mode d'emploi qui porte le nom de l'outil.
@@ -306,7 +332,10 @@ function route() {
   $('#help').onclick = aide;
   $('#more').hidden = !more;
   $('#more').onclick = () => openMore(more);
-  if (m && TITLE[m[1]]) {
+  if (window.importAttente && IMPORT_FERME.includes(path)) {
+    document.body.className = 'reading';
+    renderImportAttente();
+  } else if (m && TITLE[m[1]]) {
     current = m[1];
     document.body.className = 'reading';
     renderChapter(m[1], q, params.get('s'), params.get('f'));
@@ -324,7 +353,7 @@ function route() {
     renderMap(params.get('s'));
   } else if (path === '/meteo') {
     document.body.className = 'reading';
-    renderWeather();
+    (window.renderWeather || meteoAbsente)();
   } else if (path === '/applis') {
     document.body.className = 'reading';
     renderApps();
@@ -357,7 +386,7 @@ window.addEventListener('hashchange', () => gpsIcon());
 // Tirer la page vers le bas, depuis son haut : relance son actualisation (même effet que son bouton Actualiser).
 const PULL_BTN = ['#dget', '#plget', '#wxget', '#rget'];
 function pullAction() {
-  if (location.hash.startsWith('#/actualiser')) return () => renderRefresh(true);
+  if (location.hash.startsWith('#/actualiser')) return window.renderRefresh ? () => renderRefresh(true) : null;
   const b = PULL_BTN.map(s => $(s)).find(x => x && !x.disabled);
   return b ? () => b.click() : null;
 }
@@ -406,6 +435,10 @@ setTimeout(backupAuto, 5000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) backupAuto(); });
 // Résultat d'un export ou d'un import arrivé pendant qu'Offline redémarrait (Android l'a fermé derrière le sélecteur).
 setTimeout(() => { const m = window.Sauvegarde && Sauvegarde.message ? Sauvegarde.message() : ''; if (m) window.onBackup(m); }, 800);
+
+// Fin d'un import (reprise.js). Copie illisible : dit une fois, puis la copie est supprimée.
+if (window.importTermine) toast(t('Import terminé'), true);
+if (window.importPerdu) uiConfirm(t('Import interrompu'), t('La copie de la sauvegarde est abîmée : certaines données peuvent manquer. Importez de nouveau votre fichier de sauvegarde.'), t('Importer une sauvegarde'), () => { window.importPerdu = false; Sauvegarde.importFini(); location.hash = '#/sauvegarde'; });
 
 // Rappel des applications conseillées qui manquent : une fois, puis une fois après chaque nouvelle version.
 function appsReminder() {
@@ -460,6 +493,7 @@ function checkAutonomie() {
 }
 if (window.Annonces) Annonces.verifier();
 (function welcome() {
+  if (window.importAttente) return;
   setTimeout(() => toutOffre(appsReminder), 2500);
   if (store.get('welcomed', false)) return setTimeout(checkAutonomie, 1200);
   store.set('welcomed', true);

@@ -11,6 +11,7 @@ import { createServer } from 'node:net';
 import { availableParallelism } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourcesJson } from './meteo-cas.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 // Chrome ouverts en même temps, au plus : trop nombreux, ils ralentissent les pages, qui semblent alors vides à tort.
@@ -32,11 +33,24 @@ const LECTURE = [
   ['Fiches en anglais', [outil('test-fiches-en.mjs')]],
   ['Mode d\'emploi en anglais', [outil('test-guide-en.mjs')]],
 ];
+// Weather.java, MeteoWatch.java, ImportSur.java et Sauvegarde.java, exécutés avec le vrai org.json d'Android : seulement où le SDK a ses sources (pas chez GitHub).
+if (sourcesJson()) LECTURE.push(['Météo, code Java', [outil('test-meteo-java.mjs')]], ['Import, code Java', [outil('test-import-java.mjs')]]);
+else console.log('Non lancé ici : Météo, code Java ; Import, code Java (sources d\'Android absentes du SDK)');
 // [nom, Chrome ouverts à la fois, (port du serveur, port de pilotage de Chrome) => arguments de node, variables]
 const CHROME = [
   ['Parcours de toutes les pages', 1, (s, c) => [outil('test-parcours.mjs'), s, c]],
   ['Parcours en anglais', 1, (s, c) => [outil('test-parcours.mjs'), s, c, '--anglais']],
   ['Boutons', 1, (s, c) => [outil('test-boutons.mjs'), s, c]],
+  ['Modules', 1, (s, c) => [outil('test-modules.mjs'), s, c]],
+  ['Carnet', 1, (s, c) => [outil('test-carnet.mjs'), s, c]],
+  ['Stock', 1, (s, c) => [outil('test-stock.mjs'), s, c]],
+  ['Météo', 1, (s, c) => [outil('test-meteo.mjs'), s, c]],
+  ['Langues et documents', 1, (s, c) => [outil('test-langues.mjs'), s, c]],
+  ['Foyer et sauvegarde', 1, (s, c) => [outil('test-foyer.mjs'), s, c]],
+  ['Import d\'une sauvegarde', 1, (s, c) => [outil('test-import.mjs'), s, c]],
+  ['Risques, carburants et synchronisation', 1, (s, c) => [outil('test-donnees.mjs'), s, c]],
+  ['Navigation', 1, (s, c) => [outil('test-navigation.mjs'), s, c]],
+  ['Outils', 1, (s, c) => [outil('test-outils.mjs'), s, c]],
   ['Bouton « ? »', 1, s => [outil('test-aide.mjs'), s], c => ({ CDP_PORT: c })],
   ['Bouton « ? » en anglais', 1, s => [outil('test-aide.mjs'), s, 'en'], c => ({ CDP_PORT: c })],
   ['Traduction de l\'interface', 1, (s, c) => [outil('test-langue.mjs'), s, c]],

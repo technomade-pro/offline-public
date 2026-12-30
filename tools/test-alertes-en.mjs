@@ -115,7 +115,7 @@ if (port) {
   const lance = async (app, code) => JSON.parse(await app.js(`(async () => { const w = __w, $$ = s => [...w.document.querySelectorAll(s)]; ${code} })()`));
   const etat = `return JSON.stringify({ fr: $$('.obs-text[lang=fr], .prow small[lang=fr]').length, auto: $$('.al-auto:not([hidden])').map(x => x.innerText), attente: $$('.al-auto[hidden]').length, bouton: $$('#albox button').map(x => x.innerText), xss: !!w.__xss, img: $$('.obs-dom img').length, texte: $$('.obs-dom').map(x => x.innerText).join(' '), tel: w.__tel, cache: w.localStorage.getItem('alTrad') });`;
   const routes = langue => ouvrirApp({ port, debugPort: +debug, heure: HEURE_CAPTURES, langue });
-  const domaine = lireScript('donnees.js').match(/#\/observatoire([/?][^'`"$]*)\$\{/);
+  const domaine = lireScript('app-veille.js').match(/#\/observatoire([/?][^'`"$]*)\$\{/);
   verifie(domaine, 'adresse d’un domaine de la Veille nationale introuvable');
   // Page Eau en anglais : la table eau-en.js, chargée à la demande, redessine la page.
   const D = (d, a) => (d === 'eau' ? `const table = () => w.eval('LANGUE !== "en" || eauIndex');` : '') + page('', a).replace("'#/observatoire'", `'#/observatoire${domaine ? domaine[1] : '?d='}${d}'`)

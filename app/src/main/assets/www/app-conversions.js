@@ -1,3 +1,6 @@
+// Module (type="module" dans index.html) : ses noms sont privés, ceux des autres fichiers restent lisibles. Il ne montre
+// que ce qui est posé sur window à la fin. Ni import ni export : voir index.html (ancienne adresse).
+
 // ----- Conversion -----
 // Facteurs vers l'unité de base de chaque grandeur (définitions exactes : yard et livre internationaux, mille marin).
 const UNITS = {
@@ -64,12 +67,12 @@ function renderConvert() {
   $('#cswap').onclick = () => { const a = $('#cfrom').value; $('#cfrom').value = $('#cto').value; $('#cto').value = a; calc(); };
   calc();
 }
-window.onRates = r => {
+function onRates(r) {
   ratesBusy = false;
   refreshMark('taux', !r.error, r.error ? t('Pas de connexion') : t('À jour (taux du {date})', { date: r.date ? fromYmd(r.date).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long' }) : t('jour') }));
   if (location.hash.startsWith('#/conversion')) renderConvert();
   if (r.error && $('#rerr')) $('#rerr').hidden = false;
-};
+}
 
 // ----- Morse -----
 // Code morse international (UIT-R M.1677-1). Durées : point 1, trait 3, entre signes 1, entre lettres 3, entre mots 7.
@@ -94,17 +97,6 @@ function morseSeq(code, unit) {
     seq.push(!lastSign ? unit : !lastLetter ? unit * 3 : unit * 7);
   })));
   return seq;
-}
-let tone = null;
-function toneOn(on) {
-  if (on && !tone) {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.frequency.value = 700; g.gain.value = 0.6;
-    o.connect(g).connect(audio.destination);
-    o.start();
-    tone = { stop: () => { o.stop(); g.disconnect(); } };
-  } else if (!on && tone) { tone.stop(); tone = null; }
 }
 // Joue une fois (pas en boucle) une séquence, puis appelle done.
 function playOnce(seq, set, done) {
@@ -229,3 +221,8 @@ function renderLsf() {
   }
 }
 
+// ----- Visible des autres fichiers -----
+window.renderConvert = renderConvert; // pages ouvertes par app.js (TOOLS)
+window.renderMorse = renderMorse;
+window.renderLsf = renderLsf;
+window.onRates = onRates; // appelée par Android (Rates.java)

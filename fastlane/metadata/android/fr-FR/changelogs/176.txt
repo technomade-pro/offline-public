@@ -1,0 +1,6 @@
+Import plus sûr : la sauvegarde est vérifiée avant de remplacer vos données, un import interrompu se termine à la réouverture
+Saisies conservées : texte du stock, des tâches et du calendrier retrouvé si vous quittez avant d'enregistrer
+Météo plus sûre : une réponse incomplète n'efface plus la bonne prévision et n'empêche plus une alerte d'orage
+Icônes : nouvel anneau
+Traduction hors ligne : message clair si le téléphone est trop ancien
+Code mieux séparé, vos données ne changent pas

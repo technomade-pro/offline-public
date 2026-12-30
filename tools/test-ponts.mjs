@@ -3,10 +3,13 @@
 // 1. Chaque fonction que Java appelle dans la page (window.onX&&onX(…), markBack…) existe bien dans un fichier de www/.
 //    Java ne signale rien quand elle manque : la panne serait silencieuse.
 // 2. Chaque méthode Android appelée par la page (Track.start()…) existe en Java avec @JavascriptInterface.
-// 3. Les fonctions appelées par Java sont visibles par la page entière, donc pas enfermées dans un module.
+// 3. Les fonctions appelées par Java sont visibles par la page entière : dans un module, seulement si elles sont sur window.
+// 4. Chaque page prise dans un module (window.renderX || pageAbsente, carnetAbsent, stockAbsent, meteoAbsente, pasAbsents, sauvegardeAbsente, risquesAbsents, tracesAbsentes ou cartesAbsentes) y est bien posée sur window : une faute de frappe
+//    afficherait sinon « Page indisponible » sans autre signe.
 import { readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { modulesPage } from './sources-app.mjs';
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const www = path.join(root, 'app/src/main/assets/www'), javaDir = path.join(root, 'app/src/main/java/fr/offline/manuelsurvie');
@@ -22,8 +25,14 @@ const appels = new Map();
 for (const [classe, src] of Object.entries(java)) {
   for (const m of src.matchAll(/window\.(\w+)\s*&&|\bjs\("(on\w+)"/g)) { const f = m[1] || m[2]; appels.set(f, [...new Set([...(appels.get(f) || []), classe])]); }
 }
-const definie = f => Object.keys(js).filter(n => new RegExp(`window\\.${f}\\s*=(?!=)|^(?:async )?function ${f}\\(`, 'm').test(js[n]));
+const modules = modulesPage();
+const definie = f => Object.keys(js).filter(n => new RegExp(`window\\.${f}\\s*=(?!=)${modules.includes(n) ? '' : `|^(?:async )?function ${f}\\(`}`, 'm').test(js[n]));
 for (const [f, classes] of appels) if (!definie(f).length) echecs.push(`${classes.join(', ')} appelle ${f}(), introuvable dans la page`);
+
+// ---------- Pages prises dans un module ----------
+const prises = [...js['app.js'].matchAll(/window\.(\w+) \|\| (?:pageAbsente|carnetAbsent|stockAbsent|meteoAbsente|pasAbsents|sauvegardeAbsente|risquesAbsents|tracesAbsentes|cartesAbsentes)\b/g)].map(m => m[1]);
+for (const f of prises) if (!definie(f).some(n => modules.includes(n))) echecs.push(`app.js ouvre ${f}(), qu'aucun module ne pose sur window`);
+if (modules.length && !prises.length) echecs.push('Aucune page prise dans un module : contrôle à adapter');
 
 // ---------- Page vers Java ----------
 const main = java.MainActivity, ponts = {};

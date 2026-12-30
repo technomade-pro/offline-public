@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Offline</title>
 <link rel="stylesheet" href="style.css">
+<!-- Import d'une sauvegarde à terminer : avant toute lecture des données, thème compris. -->
+<script src="reprise.js"></script>
 <!-- Thème posé avant le premier affichage (app.js le tient ensuite à jour) : évite un flash clair en mode sombre. -->
 <script>try { var S = function (k) { return JSON.parse(localStorage.getItem(k)); }, t = S('theme'), o = { montagne: 1, foret: 1, desert: 1, ocean: 1, violet: 1, graphite: 1, soleil: 2, lisible: 2, economie: 3 }[t]; if (o) { localStorage.setItem('theme', JSON.stringify(o === 3 ? 'dark' : 'light')); if (o === 1) localStorage.setItem('couleur', JSON.stringify(t)); if (o === 2) localStorage.setItem('lisib', JSON.stringify(t)); t = S('theme'); } var d = document.documentElement; d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); if (S('couleur') === 'or') localStorage.setItem('couleur', JSON.stringify('desert')); if (S('couleur') && d.dataset.theme !== 'night') d.dataset.couleur = S('couleur'); if (/^(neutre|ardoise|chaud|olive)$/.test(S('fond')) && d.dataset.theme !== 'night') d.dataset.fond = S('fond'); if (S('lisib')) d.dataset.lisib = S('lisib'); if (S('font') === 'system') d.dataset.font = 'system'; } catch (e) {}</script>
 </head>
@@ -87,32 +89,60 @@
 <script src="donnees.js"></script>
 <script src="carte/contours.js"></script>
 <script src="carte/catalogue.js"></script>
+<script src="app-cartes.js" type="module"></script>
 <script src="carte.js"></script>
 <script src="trad.js"></script>
+<script src="app-traduction.js" type="module"></script>
 <script src="alertes-en.js"></script>
 <script src="alertes.js"></script>
-<script src="stock.js"></script>
+<script src="stock.js" type="module"></script>
 <script src="documents.js"></script>
+<script src="app-documents.js" type="module"></script>
 <script src="dico.js"></script>
-<script src="voix.js"></script>
+<script src="voix.js" type="module"></script>
 <script src="hud.js"></script>
+<script src="app-vitesse.js" type="module"></script>
+<script src="app-tuiles.js" type="module"></script>
 <script src="pfms.js"></script>
 <script src="ciel.js"></script>
 <script src="eau.js"></script>
-<script src="technomade.js"></script>
+<script src="technomade.js" type="module"></script>
 <script src="tout.js"></script>
+<script src="app-risques.js" type="module"></script>
+<script src="app-lieux.js" type="module"></script>
+<script src="app-veille.js" type="module"></script>
+<script src="app-tout.js" type="module"></script>
 <script src="app-noyau.js"></script>
 <script src="app-accueil.js"></script>
 <script src="app-meteo.js"></script>
+<script src="app-previsions.js" type="module"></script>
 <script src="app-lecture.js"></script>
 <script src="app-instruments.js"></script>
-<script src="app-carnet.js"></script>
-<script src="app-conversions.js"></script>
+<script src="app-carnet.js" type="module"></script>
+<script src="app-conversions.js" type="module"></script>
+<script src="app-calculatrice.js" type="module"></script>
+<script src="app-capteurs.js" type="module"></script>
+<script src="app-podometre.js" type="module"></script>
+<script src="app-signaux.js" type="module"></script>
+<script src="app-ciel.js" type="module"></script>
+<script src="app-radio.js" type="module"></script>
+<script src="app-partage.js" type="module"></script>
+<script src="app-sauvegarde.js" type="module"></script>
+<script src="app-carburants.js" type="module"></script>
+<script src="app-synchro.js" type="module"></script>
+<script src="app-points.js" type="module"></script>
+<script src="app-trace.js" type="module"></script>
+<script src="app-guidage.js" type="module"></script>
 <script src="app-navigation.js"></script>
 <script src="app-mesures.js"></script>
 <script src="app-etat.js"></script>
 <script src="app-divers.js"></script>
 <script src="app-urgence.js"></script>
-<script src="app.js"></script>
+<!-- Modules (type="module") : le navigateur les exécute après tous les scripts classiques, dans l'ordre de cette page, avec les
+     scripts « defer ». app.js, qui démarre l'application, est « defer » et dernier : tous les modules sont alors prêts.
+     À l'ancienne adresse (file:, gardée tant que les données n'ont pas été transférées, Transfert.java), le navigateur refuse
+     les modules : les mêmes fichiers y sont chargés en scripts classiques. Ils n'utilisent donc ni import ni export. -->
+<script>if (location.protocol === 'file:') document.querySelectorAll('script[type=module]').forEach(function (s) { document.write('<script defer src=' + s.getAttribute('src') + '><\/script>'); });</script>
+<script src="app.js" defer></script>
 </body>
 </html>

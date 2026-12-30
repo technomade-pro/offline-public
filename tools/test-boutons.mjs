@@ -96,13 +96,13 @@ const ESSAIS = [
     await H.patiente(() => T.d.querySelector('#cexpr').textContent === '15,5'); T.verifie(T.d.querySelector('#cexpr').textContent === '15,5', '2 + 3 × 4,5 donne ' + T.d.querySelector('#cexpr').textContent);`],
   ['Sauvegarde : exporter, effacer, importer', `
     let copie = ''; const S = T.w.Sauvegarde; S.export = t => { copie = t; }; S.pick = () => T.w.onBackup('import:1');
-    S.loaded = () => JSON.stringify({ date: Date.now(), local: JSON.parse(copie) }); S.restoreParts = () => true;
+    S.loaded = () => JSON.stringify({ date: Date.now(), local: JSON.parse(copie) }); let pose = null; S.importPreparer = d => { pose = JSON.parse(d).pose; return 'ok'; };
     await T.va('#/sauvegarde'); const notes = T.w.localStorage.getItem('notes'), points = T.w.localStorage.getItem('points');
     await T.appuie('#bkexp'); await T.attend(() => copie, 'copie des données'); T.verifie(JSON.parse(copie).notes === notes, 'notes absentes de la sauvegarde');
     T.w.localStorage.setItem('notes', '[]'); T.w.localStorage.setItem('points', '[]');
     await T.appuie('#bkimp'); await T.appuie('#bkgo'); T.verifie(T.w.localStorage.getItem('notes') === '[]', 'importée sans confirmation');
-    const memoire = window.localStorage; T.d.querySelector('#bkgo').click();
-    T.verifie(memoire.getItem('notes') === notes && memoire.getItem('points') === points, 'données non retrouvées après import');`],
+    T.d.querySelector('#bkgo').click();
+    T.verifie(pose && pose.notes === notes && pose.points === points, 'données non retrouvées après import');`],
 ];
 
 let echecs = 0;

@@ -79,7 +79,7 @@ public class MeteoWatch extends JobService {
                 String url = String.format(Locale.US, Weather.API, d.getDouble("latitude"), d.getDouble("longitude"));
                 JSONObject o = new JSONObject();
                 o.put("at", now);
-                o.put("data", new JSONObject(Weather.get(url)));
+                o.put("data", Prevision.lue(Weather.get(url)));
                 meteo.edit().putString("data", o.toString()).apply();
                 d = o.getJSONObject("data");
             } catch (Exception ignored) { }
@@ -99,7 +99,9 @@ public class MeteoWatch extends JobService {
         String[] k = new String[end];
         double[] g = new double[end];
         for (int i = i0; i < end; i++) {
-            k[i] = kind(code.optInt(i), pp == null ? 0 : pp.optDouble(i, 0), pr == null ? 0 : pr.optDouble(i, 0));
+            double p = pp == null ? 0 : pp.optDouble(i, 0), mm = pr == null ? 0 : pr.optDouble(i, 0);
+            // Temps inconnu à cette heure : celui de l'heure d'avant, pour ne pas annoncer à tort la fin de la pluie.
+            k[i] = !code.isNull(i) ? kind(code.optInt(i), p, mm) : i == i0 || k[i - 1].equals("soleil") || k[i - 1].equals("nuages") ? kind(3, p, mm) : k[i - 1];
             g[i] = gust == null ? 0 : gust.optDouble(i, 0);
         }
         SharedPreferences sp = c.getSharedPreferences("meteowatch", Context.MODE_PRIVATE);

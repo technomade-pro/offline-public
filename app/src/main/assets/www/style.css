@@ -1801,6 +1801,8 @@ body.mapfull .mfab-voile { top: var(--map-top); }
 #content .trad-l select { flex: 1; min-width: 0; padding: 0 10px; border: 1px solid var(--outline); border-radius: 12px; background: var(--surface); color: var(--on-surface); font: inherit; }
 .trad-dl { margin-top: 0; }
 .trad-dl .crow:first-child { border-top: 0; }
+.trad-vieux { margin-top: 0; padding: 12px 16px; }
+.trad-vieux p { margin: 0; }
 
 /* ----- Icônes sans contour (2.0.35, demande de Jim) : tuiles d'accueil et d'Outils, pastilles de vigilance ----- */
 .tile, .tile.edit { border-color: transparent; background: none; }
@@ -2119,6 +2121,9 @@ html.viseur-natif body > *:not(.viseur) { visibility: hidden; }
 :root[data-fond="ardoise"] { --f1: #222f3d; --f2: #1c2936; --f3: #15212e; --f4: #212e3b; --f5: #323f4d; --f6: #2e3b49; --f7: #3c4a59; --f8: #435160; --f9: #627180; }
 :root[data-fond="chaud"] { --f1: #322d28; --f2: #2c2722; --f3: #241f1a; --f4: #312c27; --f5: #423d37; --f6: #3e3933; --f7: #4d4742; --f8: #544e49; --f9: #746e68; }
 :root[data-fond="olive"] { --f1: #2c3026; --f2: #262920; --f3: #1e2118; --f4: #2b2f25; --f5: #3c4035; --f6: #373b31; --f7: #464a40; --f8: #4d5247; --f9: #6c7166; }
+/* Fond des icônes : disque carbone percé d'un anneau transparent (1 px au moins), en proportion du rond. Le dessin de l'icône
+   n'est pas touché. --icbg reste la couleur pleine (textes, puces, carrés de la Veille nationale). */
+:root { --icfond: radial-gradient(circle closest-side, var(--icbg) min(82.7%, 90.4% - 1.6px), transparent min(84.6%, 90.4% - 1px), transparent 90.4%, var(--icbg) 92.3%); }
 :root { --bar: var(--f1); --icbg: var(--f1); --brand: var(--f1); --g-tr: var(--f7); --g-tx: #f2f2f2; --g-l: #b8b8bd; }
 :root[data-theme="light"] { --bg: #f4f4f5; --surface: #ffffff; --surface-2: #e9e9eb; }
 :root[data-theme="dark"] { --bg: var(--f3); --surface: var(--f4); --surface-2: var(--f6); --outline-var: var(--f5); --outline: #6b7079;
@@ -2143,11 +2148,11 @@ html.viseur-natif body > *:not(.viseur) { visibility: hidden; }
 :root[data-theme="night"] .theme-t { display: none; }
 /* Raccourcis et outils : icône à l'accent dans un rond carbone. */
 .tile svg.ic.rx, .home-view .tiles .tile svg.ic.rx, #content .tiles .tile svg.ic.rx { width: 26px; height: 26px; padding: 13px; box-sizing: content-box;
-  border-radius: 50%; background: var(--icbg); color: var(--acc); }
+  border-radius: 50%; background: var(--icfond); color: var(--acc); }
 #content .tools-grid .tile svg.ic.rx { width: 24px; height: 24px; padding: 12px; }
 .tile.edit svg.ic.rx, .home-view .tiles .tile.edit svg.ic.rx { background: none; color: var(--on-surface-var); }
 /* Veille nationale : carré carbone, icône à la couleur du niveau. */
-.vic i, :root .vic i { background: var(--icbg); border-color: transparent; }
+.vic i, :root .vic i { padding: 2px; border: 2px solid var(--icbg); background: var(--icbg) content-box; }
 .vic i .ic.rx { color: var(--lv); }
 :root[data-theme="dark"] .vic i .ic.rx { color: var(--lv-text); }
 .vsheet-h .ic.rx { color: var(--lv-text); }
@@ -2396,13 +2401,13 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .ar-ev .ev-sun .ic.rx { color: var(--sun); stroke: none; fill: currentColor; }
 :root[data-theme="night"] .ar-time b { color: var(--on-surface); }
 /* Lignes : icône ronde à l'accent sur carbone ; le texte passe à la ligne au lieu d'être coupé. */
-.pic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--icbg); color: var(--acc); font-style: normal; }
+.pic { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--icfond); color: var(--acc); font-style: normal; }
 .pic .ic { width: 22px; height: 22px; }
 .prow > .pic + span { flex: 1; display: flex; flex-direction: column; min-width: 0; }
 .prow > .pic + span small { white-space: normal; }
 .prow { border-color: var(--line); }
 :is(.chap, .result, .tool-r, .medoc, .doc, .mcell, .ckey, .cscreen, .mode, .cday, .shape, .prow2, .crow) { border-color: var(--line); }
-.tool-r .ic.rx, .doc > .ic.rx { width: 22px; height: 22px; padding: 9px; border-radius: 50%; background: var(--icbg); color: var(--acc); box-sizing: content-box; }
+.tool-r .ic.rx, .doc > .ic.rx { width: 22px; height: 22px; padding: 9px; border-radius: 50%; background: var(--icfond); color: var(--acc); box-sizing: content-box; }
 /* Champs : même bord que les cartes. */
 #content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(:focus) { border-color: var(--outline); }
 /* Fiches : citations, tableaux et sommaire. */
@@ -2410,7 +2415,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 #content h3 { border-bottom-color: var(--acc); }
 .voix-b.on { background: var(--acc); color: var(--acc-ink); }
 .need-t { padding: 4px 14px 4px 5px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
-.need-t .ic.rx { width: 18px; height: 18px; padding: 7px; box-sizing: content-box; border-radius: 50%; background: var(--icbg); color: var(--acc); stroke: none; }
+.need-t .ic.rx { width: 18px; height: 18px; padding: 7px; box-sizing: content-box; border-radius: 50%; background: var(--icfond); color: var(--acc); stroke: none; }
 /* Résultats sur carbone : conversion, morse, traduction, écran de la calculatrice. */
 .conv-row output, .mout, .trad-out, .cscreen { background: var(--card); border-color: transparent; color: var(--ctx); }
 .conv-row output { font-weight: 700; }
@@ -2429,7 +2434,7 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .shape .north, .shape .nl, .fshape .north { fill: var(--ctx2); }
 .prof polygon { fill: var(--g-tr); }
 .prof polyline { stroke: var(--acc); }
-.mpt > b { background: var(--icbg); color: var(--acc); }
+.mpt > b { background: var(--icfond); color: var(--acc); }
 .mprog i, .mprog > * { background: var(--acc); }
 /* Agenda : météo du jour choisi. */
 .cal-wx { background: var(--card); color: var(--ctx); border-radius: 16px; padding: 10px 14px; }
@@ -2472,10 +2477,10 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .pf-tete small { color: var(--ctx2); font-size: 14px; font-variant-numeric: tabular-nums; }
 .pf-tete .pf-prog { flex-basis: 100%; margin: 0; }
 .pf-sec, .pf-sec[open] { border-color: var(--line); background: var(--surface); }
-.pf-sec > summary .ic.rx { width: 22px; height: 22px; padding: 9px; box-sizing: content-box; border-radius: 50%; background: var(--icbg); color: var(--acc); }
+.pf-sec > summary .ic.rx { width: 22px; height: 22px; padding: 9px; box-sizing: content-box; border-radius: 50%; background: var(--icfond); color: var(--acc); }
 .pf-sec > summary .chev .ic, .pf-sec > summary .chev svg { padding: 0; background: none; color: inherit; }
 .pf-st.ok { background: var(--icbg); color: var(--v-0); }
-.pf-call { background: var(--icbg); color: var(--acc); }
+.pf-call { background: var(--icfond); color: var(--acc); }
 .pf-urg a { background: var(--card); color: var(--ctx); border-radius: 14px; }
 :root:not([data-theme="night"]) .pf-urg b { color: var(--v-3); }
 .pf-risk { border-left-color: var(--acc); }
@@ -2496,12 +2501,12 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .switch i { background: var(--outline); }
 .switch.on i { background: var(--acc); }
 .rrow { border: 1px solid var(--line); border-radius: 16px; padding: 10px 12px; }
-.rmark { width: 32px; height: 32px; background: var(--icbg); color: var(--v-na); }
+.rmark { width: 32px; height: 32px; background: var(--icfond); color: var(--v-na); }
 .rmark svg, .rmark .ic { width: 18px; height: 18px; }
-.rrow.ok .rmark { background: var(--icbg); color: var(--v-0); }
-.rrow.ko .rmark { background: var(--icbg); color: var(--v-3); }
-.rrow.wait .rmark { background: var(--icbg); color: var(--v-1); }
-.rrow.run .rmark { background: var(--icbg); color: var(--acc); }
+.rrow.ok .rmark { background: var(--icfond); color: var(--v-0); }
+.rrow.ko .rmark { background: var(--icfond); color: var(--v-3); }
+.rrow.wait .rmark { background: var(--icfond); color: var(--v-1); }
+.rrow.run .rmark { background: var(--icfond); color: var(--acc); }
 .prog i, .cgauge i { background: var(--acc); }
 .ann { background: var(--card); color: var(--ctx); border-radius: 18px; }
 .ann-p { border-color: var(--line); background: var(--surface); }
@@ -2516,12 +2521,12 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .toast { background: var(--bar); color: #fff; border-radius: 16px; padding: 12px 18px; box-shadow: 0 6px 18px rgba(0, 0, 0, .35); }
 :root[data-theme="dark"] .toast { border: 1px solid var(--line); }
 :root[data-theme="night"] .toast { background: var(--surface); color: var(--on-surface); border: 1px solid var(--outline); }
-.vsheet-h .ic.rx { width: 24px; height: 24px; padding: 10px; box-sizing: content-box; border-radius: 50%; background: var(--icbg); color: var(--lv-v); stroke: none; }
+.vsheet-h .ic.rx { width: 24px; height: 24px; padding: 10px; box-sizing: content-box; border-radius: 50%; background: var(--icfond); color: var(--lv-v); stroke: none; }
 /* Carte plein écran : commandes carbone, choix à l'accent. */
 .mbtn .ic.rx { fill: currentColor; stroke: none; }
 #content .mpanel button.on:not(.mfam) { background: var(--acc); color: var(--acc-ink); font-weight: 600; }
 .mici, .mfab { background: var(--acc); color: var(--acc-ink); }
-.mfab-i i { background: var(--icbg); color: var(--acc); }
+.mfab-i i { background: var(--icfond); color: var(--acc); }
 :root[data-theme="night"] :is(.pf-tete, .pf-kit, .pf-urg a, .ann, .mfab-i i, .rmark) { border: 1px solid var(--outline-var); }
 @media print { .pf-tete { display: none !important; } }
 .nav-i.sos.on { color: var(--on-color); }

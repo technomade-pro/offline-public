@@ -183,7 +183,7 @@ function renderChapter(id, q, s, f) {
     linkify($('#content'), id);
     lectureMarque();
     chapterToc();
-    voixInit();
+    if (window.voixInit) voixInit(); // voix.js
   }
 
   const prev = seq[idx - 1], next = seq[idx + 1];
@@ -194,7 +194,7 @@ function renderChapter(id, q, s, f) {
   // Favoris (2.0.15) : dans le menu ⋮ de chaque fiche, et non plus en étoile dans la barre (aucune icône au milieu).
   $('#fav').hidden = true;
   const plus = MORE['/c/' + id] || [], sommaire = id === ENCYCLO || id === AUTO || (eau && !fiche);
-  const ouvreMenu = () => openMore([...plus, ...(sommaire ? [] : voixMenu()), [favs().includes(id) ? 'Retirer des favoris' : 'Ajouter aux favoris', () => {
+  const ouvreMenu = () => openMore([...plus, ...(sommaire || !window.voixMenu ? [] : voixMenu()), [favs().includes(id) ? 'Retirer des favoris' : 'Ajouter aux favoris', () => {
     toggleFav(id);
     toast(favs().includes(id) ? 'Ajouté aux favoris' : 'Retiré des favoris', true);
   }], ...(sommaire ? [] : [['Partager', ficheShare]]),

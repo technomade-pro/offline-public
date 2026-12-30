@@ -4,10 +4,12 @@
 // est demandé à Open Food Facts (Produits.chercher, Produits.java) s'il y a du réseau.
 // Ajout guidé en trois étapes : photo du code-barres (OCR.barcode, ZXing), photo de la date limite (Tesseract, ocrImage de
 // trad.js), vérification. Chaque photo est aussi lue comme code 2D GS1 (DataMatrix, QR) : la date limite y est parfois.
-// Rappels : une notification à 9 h, STOCK_AVANT jours avant chaque date limite (syncReminders, app.js).
+// Rappels : une notification à 9 h, STOCK_AVANT jours avant chaque date limite (stockReminders, app-noyau.js).
 // Android ferme souvent l'app pendant la prise de vue : l'ajout en cours est gardé (store 'stockEnCours') et repris à la
 // réouverture du Stock, avec la photo restée prête (OCR.prete).
-// Chargé avant app.js : n'utilise ses fonctions qu'à l'appel.
+// Module (type="module" dans index.html), comme app-carnet.js : noms privés, sauf ceux posés sur window à la fin ; ni import
+// ni export. La lecture du stock (stockLots) et les rappels (stockReminders), utilisés aussi au démarrage, sont dans
+// app-noyau.js : ils marchent même si ce fichier ne se charge pas.
 const STOCK_CATS = ['Eau et boissons', 'Lait et laitages', 'Conserves', 'Féculents et légumineuses', 'Sucré et petit-déjeuner',
   'Condiments et huiles', 'Surgelés', 'Frais', 'Bébé', 'Animaux', 'Hygiène et santé', 'Autre'];
 // Catégories Open Food Facts (categories_tags) → catégorie du stock ; la première qui correspond l'emporte.
@@ -23,18 +25,17 @@ const STOCK_TAGS = [
   ['Eau et boissons', /^en:(waters|beverages|coffees|teas|juices)$/],
   ['Frais', /^en:(meats|fishes|seafood|fruits|vegetables|eggs)$/],
 ];
-const STOCK_AVANT = 7;
-const stockLots = () => store.get('stock', []);
 const stockBase = () => store.get('stockBase', {});
 // stockStep : null (liste), 'code', 'date', 'form'. stockF : produit en cours d'ajout ou de modification.
 // stockLookup : '' | 'run' (recherche en ligne) | 'absent' | 'reseau' (échec) | 'hors' (pas de réseau).
 let stockStep = null, stockF = null, stockBusy = false, stockLookup = '', stockQ = '';
 // Photo demandée depuis le formulaire : 'code' (relire le code-barres) ou 'date'.
 let stockCible = 'date', stockReprise = false, stockFocusDate = false;
-const stockGarde = () => store.set('stockEnCours', stockStep && stockF ? { step: stockStep, F: stockF, cible: stockCible } : null);
+// stockBrut : texte tel que tapé, par champ (code-barres, date incomplète), gardé avec l'ajout en cours.
+let stockBrut = {};
+const stockGarde = () => store.set('stockEnCours', stockStep && stockF ? { step: stockStep, F: stockF, cible: stockCible, tape: stockBrut } : null);
 
 const stockCatOf = tags => (STOCK_TAGS.find(([, re]) => (tags || []).some(t => re.test(t))) || [''])[0];
-const stockFmt = d => fromYmd(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 const stockOnline = () => window.Maint ? Maint.online() : navigator.onLine;
 const pad2 = n => String(n).padStart(2, '0');
 const lastDay = (y, m) => new Date(y, m, 0).getDate();
@@ -127,16 +128,6 @@ function stockParseDate(text) {
   return found.sort().pop() || '';
 }
 
-function stockReminders() {
-  if (!toolVu(['#/stock'])) return [];
-  const jours = {};
-  stockLots().filter(l => l.dlc).forEach(l => (jours[l.dlc] = jours[l.dlc] || []).push(l.nom));
-  return Object.entries(jours).map(([d, noms]) => ({
-    id: 'stock-' + d, at: fromYmd(d).getTime() - STOCK_AVANT * DAY + 9 * 3600e3,
-    title: t('Stock'), text: t('Avant le {date} : {noms}', { date: stockFmt(d), noms: noms.join(', ') }),
-  }));
-}
-
 // Code tapé : les 2 ou 5 chiffres du petit code ajouté à droite de certains codes-barres (numéro d'édition, « 02 »)
 // sont retirés quand le reste est un code EAN-13 (ou EAN-8) valide.
 const eanOk = c => {
@@ -153,6 +144,7 @@ let stockAttente = 0;
 function stockSetCode(code) {
   code = stockNormCode(code);
   stockF.code = code;
+  delete stockBrut.code;
   const b = stockBase()[code];
   if (b) {
     if (!stockF.nom) stockF.nom = b.nom;
@@ -190,6 +182,7 @@ const stockStatus = () => ({ run: t('Recherche…'), absent: t('Produit inconnu'
 function stockStart(lot) {
   stockF = lot ? { ...lot } : { code: '', nom: '', cat: '', dlc: '', qte: 1 };
   stockStep = lot ? 'form' : 'code';
+  stockBrut = {};
   stockLookup = '';
   stockBusy = false;
   renderStock();
@@ -198,6 +191,7 @@ function stockStart(lot) {
 function stockStop() {
   stockStep = null;
   stockF = null;
+  stockBrut = {};
   stockGarde();
   renderStock();
 }
@@ -672,7 +666,7 @@ function stockFlow() {
   if (stockStep === 'code') {
     html = `${btn(t('Photo du code-barres'), { kind: 'solid', id: 'skphoto', icon: icon('camera'), wide: true })}
       <div class="actions">${btn(t('Galerie'), { id: 'skgal', icon: icon('image') })}${btn(t('Sans code-barres'), { id: 'sknext' })}</div>
-      <form class="todo-add" id="skcode"><div class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" placeholder="${t('Code-barres')}" aria-label="${t('Code-barres')}">
+      <form class="todo-add" id="skcode"><div class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" value="${uiEsc(stockBrut.code ?? '')}" placeholder="${t('Code-barres')}" aria-label="${t('Code-barres')}">
         <button class="btn">OK</button></div></form>
       <div class="actions">${annuler}</div>`;
   } else if (stockStep === 'date') {
@@ -680,16 +674,18 @@ function stockFlow() {
       <div class="actions">${btn(t('Galerie'), { id: 'skgal', icon: icon('image') })}${btn(t('Saisir à la main'), { id: 'sknext' })}</div>`}
       <div class="actions">${annuler}</div>`;
   } else {
+    // Date tapée, même incomplète, tant qu'une photo ne l'a pas remplacée.
+    const tape = stockBrut.dlc && stockSaisie(stockBrut.dlc) === F.dlc ? stockBrut.dlc : stockAffiche(F.dlc);
     html = `<form class="todo-add stock-form" id="skform">
       ${field({ label: t('Nom'), id: 'skn', value: F.nom, attrs: 'autocomplete="off"' })}
       <small class="field-hint" id="skst" aria-live="polite">${stockStatus()}</small>
-      <label class="field" for="skd"><span>${t('Date limite')}</span><span class="todo-row"><input id="skd" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="${t('JJ/MM/AA')}" value="${stockAffiche(F.dlc)}">
+      <label class="field" for="skd"><span>${t('Date limite')}</span><span class="todo-row"><input id="skd" inputmode="numeric" enterkeyhint="done" autocomplete="off" placeholder="${t('JJ/MM/AA')}" value="${uiEsc(tape)}">
         <button type="button" class="mv" id="skphoto" aria-label="${t('Photo de la date')}">${stockBusy ? '…' : icon('camera')}</button></span></label>
       <small class="field-hint" id="skdh" aria-live="polite">${F.dlc ? stockFmt(F.dlc) : ''}</small>
       <label class="field" for="skq"><span>${t('Quantité')}</span><span class="todo-row stock-qte"><button type="button" class="mv" id="skm" aria-label="${t('Un de moins')}">${icon('minus')}</button>
         <input id="skq" type="number" min="1" inputmode="numeric" value="${F.qte}"><button type="button" class="mv" id="skp" aria-label="${t('Un de plus')}">${icon('plus')}</button></span></label>
       <div class="field"><span>${t('Catégorie')}</span>${chipGroup(t('Catégorie'), STOCK_CATS.map(c => chip(t(c), { on: c === F.cat, data: { fc: c } })))}</div>
-      <div class="field"><span>${t('Code-barres')}</span><span class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" value="${F.code}">
+      <div class="field"><span>${t('Code-barres')}</span><span class="todo-row"><input id="skc" inputmode="numeric" autocomplete="off" value="${uiEsc(stockBrut.code ?? F.code)}">
         <button type="button" class="mv" id="skcam" aria-label="${t('Lire le code-barres')}">${icon('camera')}</button></span></div>
       <div class="actions">${btn(t('Enregistrer'), { kind: 'solid' })}${F.id ? '' : btn(t('Enregistrer et suivant'), { id: 'sknext' })}</div>
       <div class="actions">${annuler}${F.id ? `<button type="button" class="btn" id="skdel">${t('Supprimer')}</button>` : ''}</div></form>`;
@@ -702,7 +698,8 @@ function stockFlow() {
   if (cam) cam.onclick = e => { e.preventDefault(); stockRead(); stockCible = 'code'; if (!stockBusy) stockPhoto(); };
   if (gal) gal.onclick = () => { stockCible = 'date'; if (window.OCR) OCR.gallery(); };
   if (stockStep === 'code') {
-    $('#sknext').onclick = () => { stockStep = 'date'; renderStock(); };
+    $('#skc').oninput = () => { stockBrut.code = $('#skc').value; stockGarde(); };
+    $('#sknext').onclick = () => { stockStep = 'date'; stockBrut = {}; renderStock(); };
     $('#skcode').onsubmit = e => {
       e.preventDefault();
       const c = $('#skc').value.replace(/\D/g, '');
@@ -723,12 +720,20 @@ function stockFlow() {
     };
     if (stockFocusDate) { stockFocusDate = false; dd.focus(); }
     const q = $('#skq');
-    $('#skm').onclick = () => { q.value = Math.max(1, (parseInt(q.value, 10) || 1) - 1); };
-    $('#skp').onclick = () => { q.value = (parseInt(q.value, 10) || 0) + 1; };
+    // À la frappe : tout est gardé, sauf le code-barres validé (F.code), qui ne change qu'à l'enregistrement ou à la photo.
+    const garde = () => {
+      F.nom = $('#skn').value.trim(); F.dlc = stockSaisie(dd.value); F.qte = Math.max(1, parseInt(q.value, 10) || 1);
+      stockBrut = { dlc: dd.value, ...($('#skc').value === F.code ? {} : { code: $('#skc').value }) };
+      stockGarde();
+    };
+    $('#skform').oninput = garde;
+    $('#skm').onclick = () => { q.value = Math.max(1, (parseInt(q.value, 10) || 1) - 1); garde(); };
+    $('#skp').onclick = () => { q.value = (parseInt(q.value, 10) || 0) + 1; garde(); };
     document.querySelectorAll('[data-fc]').forEach(c => c.onclick = e => {
       e.preventDefault();
       F.cat = F.cat === c.dataset.fc ? '' : c.dataset.fc;
       document.querySelectorAll('[data-fc]').forEach(x => x.classList.toggle('on', x.dataset.fc === F.cat));
+      garde();
     });
     $('#skform').onsubmit = e => { e.preventDefault(); if (stockSave()) { toast('Enregistré', true); stockStop(); } };
     const next = $('#sknext');
@@ -875,7 +880,7 @@ function stockEcheance(dlc) {
 function renderStock() {
   if (!stockStep) {
     const g = store.get('stockEnCours', null);
-    if (g && g.step && g.F) { stockStep = g.step; stockF = g.F; stockCible = g.cible || 'date'; }
+    if (g && g.step && g.F) { stockStep = g.step; stockF = g.F; stockCible = g.cible || 'date'; stockBrut = g.tape || {}; }
   }
   // Photo prise avant une fermeture d'Offline : traitée une fois la page redessinée.
   if (stockStep && !stockReprise && window.OCR && OCR.prete && OCR.prete()) {
@@ -934,3 +939,12 @@ function stockProduit(p) {
     })), 'trash', 'danger'],
   ], l.nom, `${t('{n} en stock', { n: stockTotal(p) })} · ${quand}${p.length > 1 ? ` (${l.qte})` : ''}`);
 }
+
+// ----- Visible des autres fichiers -----
+window.renderStock = renderStock; // page ouverte par app.js (TOOLS)
+window.stockImage = stockImage; // photo revenue de l'appareil ou de la galerie (onOCRImage, trad.js)
+window.stockExport = stockExport; // menu ⋮ (MORE, app-urgence.js)
+window.stockPrint = stockPrint;
+window.stockRechercheHtml = stockRechercheHtml; // recherche générale (documents.js)
+window.stockRechercheClic = stockRechercheClic;
+// Appelées par Android et posées plus haut : onProduit (Produits.java), onViseur (Viseur.java), onExport (Impression.java).

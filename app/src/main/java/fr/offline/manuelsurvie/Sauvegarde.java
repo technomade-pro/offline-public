@@ -36,6 +36,8 @@ final class Sauvegarde {
     static final int REQ_EXPORT = 31, REQ_IMPORT = 32, REQ_FOLDER = 33;
     private static final String PREFIX = "offline-sauvegarde-";
     private static final int KEEP = 30;
+    // Bien au-delà d'une vraie sauvegarde (quelques Mo) ; évite de remplir la mémoire avec un autre fichier.
+    private static final int TAILLE_MAX = 100_000_000;
 
     private final Activity activity;
     private final WebView web;
@@ -109,6 +111,8 @@ final class Sauvegarde {
     // ---------- Export ----------
     @JavascriptInterface
     public void export(String local) {
+        // Import à terminer : l'état du moment serait un mélange.
+        if (ImportSur.attend(activity)) { js("onBackup", "export:0"); return; }
         try {
             pendingExport = build(local);
             keep("export", pendingExport);
@@ -134,6 +138,30 @@ final class Sauvegarde {
         return loaded == null ? "" : loaded;
     }
 
+    // Import tout ou rien (ImportSur.java) : contrôle le fichier choisi, en garde une copie complète avec l'état voulu pour la
+    // page, puis pose le repère. « ok », « place » (pas assez de mémoire) ou « fichier » (abîmé) ; sauf « ok », rien n'a changé.
+    @JavascriptInterface
+    public String importPreparer(String donnees, boolean traces, boolean pas) {
+        synchronized (Sauvegarde.class) {
+            String r;
+            try { r = ImportSur.preparer(activity, loaded(), donnees, traces, pas); } catch (OutOfMemoryError e) { r = ImportSur.attend(activity) ? "ok" : "place"; }
+            if (r.equals("ok")) { loaded = null; tmp("import").delete(); }
+            return r;
+        }
+    }
+
+    // Import à terminer, demandé par la page avant de lire ses données (reprise.js) ; "" s'il n'y en a pas.
+    @JavascriptInterface
+    public String importEnCours() {
+        synchronized (Sauvegarde.class) { return ImportSur.enCours(activity); }
+    }
+
+    // La page a relu ses nouvelles données sur le disque : la copie est supprimée.
+    @JavascriptInterface
+    public boolean importFini() {
+        synchronized (Sauvegarde.class) { return ImportSur.fini(activity); }
+    }
+
     // Remplace l'historique des pas et les traces par ceux du fichier choisi ; la page remplace le reste.
     @JavascriptInterface
     public boolean restore() { return restoreParts(true, true); }
@@ -141,33 +169,9 @@ final class Sauvegarde {
     // Seulement les parties cochées sur la page : traces, historique des pas.
     @JavascriptInterface
     public boolean restoreParts(boolean traces, boolean pasOn) {
-        try {
-            JSONObject o = new JSONObject(loaded());
-            JSONObject pas = pasOn ? o.optJSONObject("pas") : null;
-            if (pas != null) {
-                // Le compteur du téléphone n'est pas repris (propre à chaque téléphone) : le prochain relevé sert de départ.
-                activity.getSharedPreferences("pas", Context.MODE_PRIVATE).edit()
-                        .putString("d", pas.optJSONObject("d") != null ? pas.getJSONObject("d").toString() : "{}")
-                        .putLong("c", pas.optLong("c")).putLong("t", -1).apply();
-            }
-            JSONObject tr = traces ? o.optJSONObject("traces") : null;
-            if (tr != null) {
-                File dir = TrackService.dir(activity);
-                File[] old = dir.listFiles();
-                if (old != null) for (File f : old) if (!f.getName().equals("current.csv")) f.delete();
-                JSONObject files = tr.optJSONObject("files");
-                if (files != null) for (Iterator<String> it = files.keys(); it.hasNext(); ) {
-                    String id = it.next();
-                    if (!id.matches("[a-z0-9]+")) continue;
-                    Files.write(new File(dir, id + ".csv").toPath(), files.getString(id).getBytes(StandardCharsets.UTF_8));
-                }
-                activity.getSharedPreferences("traces", Context.MODE_PRIVATE).edit()
-                        .putString("meta", tr.optJSONObject("meta") != null ? tr.getJSONObject("meta").toString() : "{}").apply();
-            }
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+        String id = "r" + Long.toString(System.currentTimeMillis(), 36);
+        if (!importPreparer("{\"id\":\"" + id + "\",\"garde\":\"\",\"pose\":{}}", traces, pasOn).equals("ok")) return false;
+        return !importEnCours().contains("\"erreur\"") && importFini();
     }
 
     // ---------- Sauvegarde automatique ----------
@@ -195,8 +199,11 @@ final class Sauvegarde {
     @JavascriptInterface
     public void auto(String local) {
         if (folder().isEmpty()) return;
+        int generation = ImportSur.generation;
         new Thread(() -> {
             synchronized (Sauvegarde.class) {
+                // Import commencé entre-temps : ces données de la page et les traces ne vont plus ensemble.
+                if (generation != ImportSur.generation || ImportSur.attend(activity)) return;
                 try {
                     String text = build(local);
                     Uri tree = Uri.parse(prefs.getString("tree", ""));
@@ -250,11 +257,14 @@ final class Sauvegarde {
                     ByteArrayOutputStream b = new ByteArrayOutputStream();
                     byte[] buf = new byte[65536];
                     int n;
-                    while ((n = in.read(buf)) > 0) b.write(buf, 0, n);
+                    while ((n = in.read(buf)) > 0) {
+                        if (b.size() + n > TAILLE_MAX) throw new Exception("trop grand");
+                        b.write(buf, 0, n);
+                    }
                     String text = b.toString("UTF-8");
                     JSONObject o = new JSONObject(text);
                     if ("Offline".equals(o.optString("app")) && o.optJSONObject("local") != null) { loaded = text; keep("import", text); }
-                } catch (Exception ignored) { }
+                } catch (Exception | OutOfMemoryError ignored) { }
                 js("onBackup", loaded != null ? "import:1" : "import:0");
             }).start();
         } else if (code == REQ_FOLDER) {

@@ -15,7 +15,8 @@ export const sleep = ms => new Promise(r => setTimeout(r, ms));
 // Un test attend ce dont il a besoin, jamais une durée devinée : sur une machine chargée, la page n'est pas encore prête.
 // Au bout de LIMITE, l'attente échoue, et le test avec elle. Après trois échecs, la panne est générale : les attentes
 // suivantes durent 3 s au plus, pour que le test finisse et dise tout ce qui manque.
-const LIMITE = 30e3, LIMITE_PANNE = 3e3;
+// ATTENTE (ms) raccourcit la limite quand on provoque des pannes.
+const LIMITE = Number(process.env.ATTENTE) || 30e3, LIMITE_PANNE = 3e3;
 let epuisees = 0;
 // Attend que f() (asynchrone, depuis Node) soit vraie. Une erreur pendant un changement de page compte comme « pas encore ».
 export async function attendre(f, quoi) {

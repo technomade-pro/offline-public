@@ -8,7 +8,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
-import { codeApp, lireScript, scriptsPage } from './sources-app.mjs';
+import { codeApp, lireScript, modulesPage, scriptsPage } from './sources-app.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const src = join(root, 'content', 'fr');
@@ -46,8 +46,9 @@ for (const [id, a] of Object.entries(index.art)) {
 // Chaque outil du menu Outils doit avoir sa partie « ### <libellé> » dans le mode d'emploi (bouton ?).
 const appJs = codeApp();
 // Erreur de syntaxe dans un fichier : toute l'app serait vide, on s'arrête tout de suite.
+// Un module est en mode strict ; import et export y sont aussi refusés ici (index.html, ancienne adresse).
 for (const f of scriptsPage()) {
-  try { new Function(lireScript(f)); } catch (e) { throw new Error(`Erreur de syntaxe dans ${f} : ${e.message}`); }
+  try { new Function((modulesPage().includes(f) ? '"use strict";' : '') + lireScript(f)); } catch (e) { throw new Error(`Erreur de syntaxe dans ${f} : ${e.message}`); }
 }
 const list = appJs.slice(appJs.indexOf('const TOOL_LIST'), appJs.indexOf('];', appJs.indexOf('const TOOL_LIST')));
 const labels = [...list.matchAll(/\['#\/[^']+', '[^']+', (?:'((?:[^'\\]|\\.)*)'|(\w+))\]/g)]

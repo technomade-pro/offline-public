@@ -1,3 +1,7 @@
+// Module (type="module" dans index.html), comme app-conversions.js : noms privés, sauf ceux posés sur window à la fin ; ni
+// import ni export. Les données (todos, events), les dates et les rappels, utilisés aussi par l'accueil, le stock et le
+// démarrage, sont dans app-noyau.js : ils marchent même si ce fichier ne se charge pas.
+
 // ----- Notes -----
 // Gardées dans le téléphone : [{ id, title, body, cat, at }], la plus récente en premier.
 const notes = () => store.get('notes', []);
@@ -73,35 +77,42 @@ function renderNote() {
   if (!n.title && !n.body) $('#ntitle').focus();
 }
 
-// ----- Dates locales -----
-const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
-const dayLabel = s => {
-  const auj = ymd(new Date()), dem = ymd(new Date(Date.now() + DAY));
-  return s === auj ? t('Aujourd\'hui') : s === dem ? t('Demain') : fromYmd(s).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+// ----- Saisies en cours (tâches et calendrier) -----
+// Texte tapé, pas encore enregistré : gardé à la frappe (store 'saisiesEnCours', hors de la sauvegarde) et remis dans les champs
+// au retour sur la page ou à la réouverture d'Offline. Oublié après l'enregistrement, l'annulation ou la suppression.
+// { tadd: { champ: valeur }, 'tedit:<id>': …, cadd: { …, jour }, 'cedit:<id>': … }
+const saisies = () => store.get('saisiesEnCours', null) || {};
+const saisieNote = (nom, v) => {
+  const { [nom]: _, ...reste } = saisies(), tout = v ? { ...reste, [nom]: v } : reste;
+  if (Object.keys(tout).length) store.set('saisiesEnCours', tout); else localStorage.removeItem('saisiesEnCours');
 };
-// Bouton de suppression en deux appuis (pas de boîte système dans la WebView).
-function armDelete(b, label, done) {
-  b.onclick = e => {
-    e.preventDefault();
-    if (!b.classList.contains('armed')) {
-      b.classList.add('armed');
-      const aria = b.getAttribute('aria-label');
-      b.textContent = t('Confirmer');
-      b.setAttribute('aria-label', t('Confirmer la suppression'));
-      setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.innerHTML = label; if (aria) b.setAttribute('aria-label', aria); } }, 4000);
-      return;
-    }
-    done();
-  };
+// Remet la saisie dans le formulaire, puis la garde à chaque frappe ; rien n'est gardé si les champs sont comme à l'ouverture.
+function saisieSuit(form, nom, plus = () => ({})) {
+  const champs = [...form.querySelectorAll('input[id], select[id]')], lire = () => Object.fromEntries(champs.map(c => [c.id, c.value]));
+  const depart = JSON.stringify(lire()), v = saisies()[nom];
+  if (v) champs.forEach(c => { if (typeof v[c.id] === 'string') c.value = v[c.id]; });
+  form.oninput = form.onchange = () => { const l = lire(); saisieNote(nom, JSON.stringify(l) === depart ? null : { ...l, ...plus() }); };
+}
+// Élément dont la modification était en cours à la fermeture d'Offline ; les saisies d'éléments disparus sont oubliées.
+function saisieReprise(type, liste) {
+  let repris = null;
+  Object.keys(saisies()).filter(k => k.startsWith(`${type}:`)).forEach(k => {
+    const x = liste.find(e => `${type}:${e.id}` === k);
+    if (x) repris = x; else saisieNote(k, null);
+  });
+  return repris;
 }
 
 // ----- Tâches -----
 // [{ id, text, cat, due (AAAA-MM-JJ ou ''), done, at }]
-const todos = () => store.get('todos', []);
-let todoView = 'todo', todoCat = '', todoEdit = null;
+let todoView = 'todo', todoCat = '', todoEdit = null, todoRepris = false;
 function renderTodos() {
   const all = todos();
+  if (!todoRepris) {
+    todoRepris = true;
+    const x = saisieReprise('tedit', all);
+    if (x) { todoEdit = x.id; todoView = x.done ? 'done' : 'todo'; }
+  }
   const cats = [...new Set(all.map(x => x.cat).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'fr'));
   if (todoCat && !cats.includes(todoCat)) todoCat = '';
   const today = ymd(new Date());
@@ -131,11 +142,13 @@ function renderTodos() {
       ${x.due || x.cat ? `<small>${x.due ? dayLabel(x.due) : ''}${x.due && x.cat ? ' · ' : ''}${x.cat ? escapeHtml(x.cat) : ''}</small>` : ''}</button></div>`).join('')}${list.length ? '</div>' : ''}
     ${todoView === 'done' && nDone ? `<button class="btn" id="tclear">${t('Effacer les tâches faites')}</button>` : ''}
   </div>`);
+  saisieSuit($('#tadd'), 'tadd');
   $('#tadd').onsubmit = e => {
     e.preventDefault();
     const text = $('#ttext').value.trim();
     if (!text) return;
     store.set('todos', [...todos(), { id: Date.now().toString(36), text, cat: $('#tcat').value.trim(), due: $('#tdue').value, done: false, at: Date.now() }]);
+    saisieNote('tadd', null);
     todoView = 'todo';
     renderTodos();
     $('#ttext').focus();
@@ -148,6 +161,7 @@ function renderTodos() {
   });
   document.querySelectorAll('[data-del]').forEach(b => armDelete(b, icon('close'), () => {
     store.set('todos', todos().filter(x => x.id !== b.dataset.del));
+    saisieNote(`tedit:${b.dataset.del}`, null);
     todoEdit = null;
     renderTodos();
   }));
@@ -155,12 +169,14 @@ function renderTodos() {
   document.querySelectorAll('[data-tedit]').forEach(b => b.onclick = () => { todoEdit = b.dataset.tedit; renderTodos(); });
   const form = $('#tedit');
   if (form) {
-    $('#tcancel').onclick = () => { todoEdit = null; renderTodos(); };
+    saisieSuit(form, `tedit:${todoEdit}`);
+    $('#tcancel').onclick = () => { saisieNote(`tedit:${todoEdit}`, null); todoEdit = null; renderTodos(); };
     form.onsubmit = e => {
       e.preventDefault();
       const text = $('#etext').value.trim();
       if (!text) return;
       store.set('todos', todos().map(x => x.id === todoEdit ? { ...x, text, due: $('#edue').value, cat: $('#ecat').value.trim() } : x));
+      saisieNote(`tedit:${todoEdit}`, null);
       todoEdit = null;
       renderTodos();
     };
@@ -171,23 +187,18 @@ function renderTodos() {
 
 // ----- Calendrier -----
 // Événements : [{ id, date (AAAA-MM-JJ), time (HH:MM ou ''), title }] ; les tâches à échéance s'y ajoutent.
-const events = () => store.get('events', []);
-let calMonth = null, calDay = null, calEdit = null;
+let calMonth = null, calDay = null, calEdit = null, calRepris = false;
 // Rappels : minutes avant l'événement ; « » pour aucun. Programmés par ReminderReceiver (Android).
 const REMS = [['0', 'À l\x27heure'], ['15', '15 min avant'], ['60', '1 h avant'], ['1440', 'La veille'], ['', 'Sans rappel']];
 const remOptions = v => REMS.map(([k, l]) => `<option value="${k}"${k === v ? ' selected' : ''}>${k === '' ? t(l) : t('Rappel : {quand}', { quand: t(l).toLowerCase() })}</option>`).join('');
-function syncReminders() {
-  if (!window.Rappels) return;
-  const now = Date.now();
-  const list = [...events().filter(e => e.time && e.rem !== '').map(e => {
-    const [y, mo, d] = e.date.split('-').map(Number), [h, mi] = e.time.split(':').map(Number);
-    const at = new Date(y, mo - 1, d, h, mi).getTime() - (+(e.rem ?? 0)) * 60000;
-    return { id: e.id, at, title: e.title, text: t('{jour} à {heure}', { jour: dayLabel(e.date), heure: e.time }) };
-  }), ...stockReminders()].filter(r => r.at > now);
-  Rappels.set(JSON.stringify(list.concat(pfRappels(now))));
-}
 function renderCalendar() {
   const today = ymd(new Date());
+  if (!calRepris) {
+    calRepris = true;
+    const x = saisieReprise('cedit', events()), n = saisies().cadd;
+    if (x) calEdit = x.id;
+    calDay = calDay || (n && n.jour) || (x && x.date);
+  }
   calDay = calDay || today;
   calMonth = calMonth || calDay.slice(0, 7);
   const [y, m] = calMonth.split('-').map(Number);
@@ -227,16 +238,22 @@ function renderCalendar() {
   $('#cprev').onclick = () => { const d = new Date(y, m - 2, 1); calMonth = ymd(d).slice(0, 7); renderCalendar(); };
   $('#cnext').onclick = () => { const d = new Date(y, m, 1); calMonth = ymd(d).slice(0, 7); renderCalendar(); };
   document.querySelectorAll('.cday').forEach(b => b.onclick = () => { calDay = b.dataset.d; renderCalendar(); });
+  // Le jour choisi est gardé avec la saisie ; il suit celui affiché, où l'événement sera ajouté.
+  saisieSuit($('#cadd'), 'cadd', () => ({ jour: calDay }));
+  const n = saisies().cadd;
+  if (n && n.jour !== calDay) saisieNote('cadd', { ...n, jour: calDay });
   $('#cadd').onsubmit = e => {
     e.preventDefault();
     const title = $('#ctitle').value.trim();
     if (!title) return;
     store.set('events', [...events(), { id: Date.now().toString(36), date: calDay, time: $('#ctime').value, rem: $('#crem').value, title }]);
+    saisieNote('cadd', null);
     syncReminders();
     renderCalendar();
   };
   document.querySelectorAll('[data-del]').forEach(b => armDelete(b, icon('close'), () => {
     store.set('events', events().filter(x => x.id !== b.dataset.del));
+    saisieNote(`cedit:${b.dataset.del}`, null);
     syncReminders();
     calEdit = null;
     renderCalendar();
@@ -245,12 +262,14 @@ function renderCalendar() {
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => { calEdit = b.dataset.edit; renderCalendar(); });
   const form = $('#cedit');
   if (form) {
-    $('#ecancel').onclick = () => { calEdit = null; renderCalendar(); };
+    saisieSuit(form, `cedit:${calEdit}`);
+    $('#ecancel').onclick = () => { saisieNote(`cedit:${calEdit}`, null); calEdit = null; renderCalendar(); };
     form.onsubmit = e => {
       e.preventDefault();
       const title = $('#etitle').value.trim(), date = $('#edate').value || calDay;
       if (!title) return;
       store.set('events', events().map(x => x.id === calEdit ? { ...x, title, date, time: $('#etime').value, rem: $('#erem').value } : x));
+      saisieNote(`cedit:${calEdit}`, null);
       syncReminders();
       calEdit = null;
       calDay = date;
@@ -260,3 +279,9 @@ function renderCalendar() {
   }
 }
 
+// ----- Visible des autres fichiers -----
+window.renderNotes = renderNotes; // pages ouvertes par app.js (TOOLS)
+window.renderNote = renderNote;
+window.renderTodos = renderTodos;
+window.renderCalendar = renderCalendar;
+// onDictee et onDicteeState, appelées par Android (Dictee.java), sont posées sur window par renderNote.

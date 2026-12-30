@@ -82,7 +82,9 @@ const MAP_CATS = [...MAP_SEARCH.flatMap(([, items]) => items), ...MAP_FOOD, MAP_
 
 // Lieux téléchargés par Places.java (OpenStreetMap, 15 km autour d'une position), lus une fois puis gardés en mémoire.
 // Ligne : type|lat|lon|amenity|natural|emergency|tourism|shop|shelter_type|name|brand|opening_hours|school:FR
+// placesBusy : téléchargement des lieux en cours ; les autres fichiers le changent par placesBusySet.
 let placesCache = null, placesBusy = false;
+function placesBusySet(on) { placesBusy = on; }
 function placesMeta() { try { const m = window.Lieux ? Lieux.meta() : ''; return m ? JSON.parse(m) : null; } catch { return null; } }
 function allPlaces() {
   const meta = placesMeta();
@@ -188,11 +190,11 @@ function renderMap(s) {
 // Position GPS pour les distances : la page est redessinée à la première position reçue.
 function mapFix(redraw) {
   let first = !lastFix;
-  onFix = st => {
+  onFixSet(st => {
     if (st.lat == null) return;
-    lastFix = { lat: st.lat, lon: st.lon };
+    lastFixSet({ lat: st.lat, lon: st.lon });
     if (first) { first = false; redraw(); }
-  };
+  });
   if (window.Offline) Offline.start();
 }
 // Détail d'un lieu : rupture et prix (stations-service, flux du ministère à moins de 150 m), enseigne, horaires.

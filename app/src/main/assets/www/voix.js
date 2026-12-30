@@ -1,5 +1,6 @@
 // Lecture à voix haute des fiches (pont Java Voix, synthèse vocale d'Android hors ligne).
 // Un haut-parleur au bout de chaque titre lit sa partie seule ; « Écouter » dans le menu ⋮ lit toute la fiche.
+// Chargé en module (index.html) : ses noms sont privés, sauf ceux posés sur window à la fin.
 const VOIX_EXCLU = '.ch-toc, .crumbs, .avis-l, .med-foot, .print-only, details, figure, figcaption, nav, .voix-b, .noprint';
 const VOIX_BLOCS = 'h1, h2, h3, h4, p, li, tr, dt, dd';
 let voixLangue = 'fr', voixGen = 0, voixEls = {}, voixDernier = '', voixBouton = null;
@@ -109,3 +110,5 @@ function voixMenu() {
   return voixEnCours() ? [['Arrêter la lecture', voixStop]] : [['Écouter', () => voixLire(voixBlocs())]];
 }
 window.addEventListener('hashchange', voixStop);
+window.voixInit = voixInit; // fiches (app-lecture.js)
+window.voixMenu = voixMenu;

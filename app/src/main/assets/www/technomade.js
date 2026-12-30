@@ -1,5 +1,5 @@
 // ----- Page Technomade (2.59) : votre avis, crédits, annonces -----
-// Chargé avant app.js : rien ici ne s'exécute avant que app.js soit chargé.
+// Chargé en module (index.html) : ses noms sont privés, sauf ceux posés sur window à la fin.
 // Rien ne part tout seul : la messagerie ou le navigateur s'ouvre avec le texte, l'envoi se fait là-bas.
 // Seule la version d'Offline est jointe au message.
 
@@ -77,3 +77,5 @@ function renderTechnomade() {
   });
   technoReseau(window.Maint ? Maint.online() : navigator.onLine);
 }
+window.renderTechnomade = renderTechnomade; // page ouverte par app.js (TOOLS)
+window.technoReseau = technoReseau; // onNet (app-etat.js)

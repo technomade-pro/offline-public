@@ -5,13 +5,19 @@
 // Langues proposées (2.0.29) ; sans l'anglais d'un côté, la traduction passe par l'anglais (deux modèles).
 // OCR (2.0.31) : texte lu sur une photo, voir ocrCharge.
 const TRAD_LANGUES = [['fr', t('Français')], ['en', t('Anglais')], ['es', t('Espagnol')], ['de', t('Allemand')], ['it', t('Italien')]];
-let tradDe = 'fr', tradVers = 'en', tradTexte = '', tradMoteur = null, tradImage = null;
+let tradVers = 'en', tradMoteur = null;
 const tradEtapes = (a, b) => a === 'en' || b === 'en' ? [[a, b]] : [[a, 'en'], ['en', b]];
 const tradNom = (a, b) => `trad-${a}${b}`;
+// WebView trop ancienne : avant la 91, le moteur (SIMD) ne se charge pas ; la 91 se trompe d'adresses quand il agrandit sa
+// mémoire (bogue V8 11863, « memory access out of bounds »). La traduction demande donc la 92 : message, aucun téléchargement.
+const TRAD_WEBVIEW = 92, tradWebView = +(/Chrome\/(\d+)/.exec(navigator.userAgent) || [])[1] || 0;
+const tradVieux = tradWebView > 0 && tradWebView < TRAD_WEBVIEW;
+const tradInutile = n => tradVieux && (n === 'moteur-trad' || n.startsWith('trad-'));
+const tradVieuxTexte = () => t('La traduction demande Android System WebView {min} ou plus récent (version de ce téléphone : {n}). Mettez à jour Android System WebView et Chrome, puis relancez Offline.', { min: TRAD_WEBVIEW, n: tradWebView });
 // Une langue s'installe d'un coup : son dictionnaire et la traduction dans les deux sens avec le français
 // (par l'anglais au besoin), qu'on la télécharge depuis le Dictionnaire ou la Traduction.
 const langueFichiers = lg => [...(typeof DICO_TAILLES !== 'undefined' && DICO_TAILLES[lg] ? [`dico-${lg}`] : []),
-  ...(lg !== 'fr' && TRAD_LANGUES.some(([c]) => c === lg) ? ['moteur-trad', ...[...tradEtapes('fr', lg), ...tradEtapes(lg, 'fr')].map(([x, y]) => tradNom(x, y))] : [])];
+  ...(lg !== 'fr' && TRAD_LANGUES.some(([c]) => c === lg) ? ['moteur-trad', ...[...tradEtapes('fr', lg), ...tradEtapes(lg, 'fr')].map(([x, y]) => tradNom(x, y))] : [])].filter(n => !tradInutile(n));
 // Fichiers absents (ni installés ni en cours) parmi ceux de ces langues, plus ceux donnés.
 function langueManque(langues, plus = []) {
   const e = carteEtat();
@@ -68,49 +74,15 @@ function ocrCharge(lang) {
   ocrMoteur.catch(() => { ocrMoteur = null; });
   return ocrMoteur;
 }
-// Tri des mots selon la confiance de Tesseract : le fond, les plis ou un objet devant le texte donnent des caractères
-// au hasard, peu sûrs. Gardés : mots sûrs (60 %) avec une lettre ou un chiffre, ponctuation très sûre (85 %), mots
-// moyens (40 %) d'au moins 4 lettres ou chiffres ; puis les lignes d'au moins 3 lettres ou chiffres.
-const ocrAlnum = s => (s.match(/[\p{L}\p{N}]/gu) || []).length;
-function ocrTrie(d) {
-  const lignes = (d.blocks || []).flatMap(b => b.paragraphs.flatMap(p => p.lines)).map(l => l.words.filter(w => {
-    const n = ocrAlnum(w.text), c = w.confidence;
-    return n ? c >= 60 || (c >= 40 && n >= 4 && n / w.text.length >= 0.7) : c >= 85;
-  }).map(w => w.text).join(' ')).filter(l => ocrAlnum(l) >= 3);
-  return lignes.length ? lignes.join('\n') : d.text.trim();
-}
-async function ocrImage(octets, lang) {
-  const w = await ocrCharge(lang);
-  const { data } = await w.recognize(octets);
-  return ocrTrie(data);
-}
-// Réponse de l'appareil photo ou de la galerie : l'image (JPEG en base64) se lit avec OCR.image().
+// Réponse de l'appareil photo ou de la galerie : au stock (code-barres et date limite, stock.js) ou à la page Traduction.
 window.onOCRImage = async ok => {
-  // Stock : photos du code-barres et de la date limite (stock.js).
-  if (location.hash.startsWith('#/stock')) return stockImage(ok);
-  if (!ok || !window.OCR || !location.hash.startsWith('#/traduction')) return;
-  const b64 = OCR.image();
-  if (!b64) return;
-  const octets = tradOctets(b64);
-  if (tradImage) URL.revokeObjectURL(tradImage);
-  tradImage = URL.createObjectURL(new Blob([octets], { type: 'image/jpeg' }));
-  tradTexte = '';
-  renderTraduction();
-  const q = $('#trq'), out = $('#trout');
-  if (!q) return;
-  q.disabled = true;
-  out.textContent = t('Lecture du texte…');
-  try {
-    tradTexte = q.value = await ocrImage(octets, tradDe);
-    out.textContent = tradTexte ? '' : t('Aucun texte trouvé');
-  } catch (err) {
-    out.textContent = t('Échec de la lecture : {erreur}', { erreur: err && err.message || err });
-  }
-  q.disabled = false;
+  if (location.hash.startsWith('#/stock')) return window.stockImage && stockImage(ok);
+  if (window.tradPhoto) return tradPhoto(ok); // app-traduction.js
 };
 
 // Moteur : un Worker créé depuis du texte (blob:), le WASM passé en mémoire.
 function tradCharge() {
+  if (tradVieux) return Promise.reject(new Error(tradVieuxTexte()));
   if (tradMoteur) return tradMoteur;
   tradMoteur = (async () => {
     const texte = p => new TextDecoder().decode(tradOctets(Cartes.asset(`carte/trad/${p}`)));
@@ -162,85 +134,11 @@ async function tradModeleCharge(m, a, b) {
   m.charges.add(k);
 }
 
-function renderTraduction() {
-  const etapes = tradEtapes(tradDe, tradVers);
-  const e = typeof carteEtat === 'function' ? carteEtat() : { fichiers: {}, encours: {} };
-  const tailles = store.get('carteVerif', {}).tailles || {};
-  const manque = ['moteur-trad', ...etapes.map(([x, y]) => tradNom(x, y))].filter(n => !(n in e.fichiers));
-  const nomL = c => TRAD_LANGUES.find(l => l[0] === c)[1];
-  const choix = (id, v, autre) => `<select id="${id}" aria-label="${id === 'trde' ? t('Langue du texte') : t('Traduire en')}">${TRAD_LANGUES.filter(([c]) => c !== autre).map(([c, l]) => `<option value="${c}"${c === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
-  const ligne = n => {
-    const [x, y] = [n.slice(5, 7), n.slice(7, 9)], run = e.encours[n];
-    return `<div class="crow"><span>${n === 'moteur-trad' ? t('Moteur de traduction') : `${nomL(x)} → ${nomL(y)}`}</span>${run ? `<small class="run" id="trp-${n}">${t('{n} %', { n: run[1] ? Math.floor(run[0] / run[1] * 100) : 0 })}</small>` : `<small>${carteOctets(tailles[n] || (n === 'moteur-trad' ? 1.9e6 : 25e6))}</small>${btn(t('Télécharger'), { kind: 'solid', data: { trdl: n } })}`}</div>`;
-  };
-  renderPage(t('Traduction'), `<div class="notes trad">
-    <div class="trad-l">${choix('trde', tradDe, tradVers)}<button class="icon" id="trsw" aria-label="${t('Inverser les langues')}">${icon('swap')}</button>${choix('trvers', tradVers, tradDe)}</div>
-    <div class="trad-c">${tradImage ? `<img class="trad-img" src="${tradImage}" alt="">` : ''}
-    <textarea id="trq" rows="5" placeholder="${t('Texte à traduire')}" aria-label="${t('Texte à traduire')}">${escapeHtml(tradTexte)}</textarea>
-    <div class="trad-ocr"><button class="btn" id="trcam">${icon('camera')} ${t('Photo')}</button><button class="btn" id="trgal">${icon('image')} ${t('Galerie')}</button><button class="btn" id="trmot" hidden>${icon('book')}<span></span></button></div></div>
-    ${manque.length ? `<div class="cacc trad-dl">${manque.map(ligne).join('')}</div>` : `<button class="btn solid wide" id="trgo">${t('Traduire')}</button>`}
-    <div id="trout" class="trad-out" aria-live="polite"></div>
-    <p class="attrib">${t('Moteur de traduction de Firefox · Mozilla')}</p></div>`);
-  const maj = () => { tradTexte = $('#trq') ? $('#trq').value : tradTexte; renderTraduction(); };
-  $('#trde').onchange = () => { tradDe = $('#trde').value; maj(); };
-  $('#trvers').onchange = () => { tradVers = $('#trvers').value; maj(); };
-  $('#trsw').onclick = () => { [tradDe, tradVers] = [tradVers, tradDe]; maj(); };
-  window.onTrad = (n, recu, total, etat) => {
-    if (!location.hash.startsWith('#/traduction')) return;
-    if (etat !== 'run') return setTimeout(renderTraduction, 200);
-    const p = document.getElementById(`trp-${n}`);
-    if (p && total) p.textContent = t('{n} %', { n: Math.floor(recu / total * 100) }); else if (!p) renderTraduction();
-  };
-  document.querySelectorAll('[data-trdl]').forEach(b => b.onclick = () => {
-    if (!window.Cartes) return;
-    if (!(window.Maint ? Maint.online() : navigator.onLine)) return toast(t('Pas de réseau'));
-    tradTexte = $('#trq').value;
-    // La langue s'installe d'un coup : la taille annoncée est celle de tous ses fichiers, pas de la seule ligne touchée.
-    const noms = langueManque([tradDe, tradVers].filter(c => c !== 'fr'), [b.dataset.trdl]);
-    carteAccord(noms, () => { noms.forEach(n => Cartes.telecharger(n)); setTimeout(renderTraduction, 300); });
-  });
-  if ($('#trcam')) $('#trcam').onclick = () => { if (window.OCR && moteurOcrPret()) OCR.photo(); };
-  if ($('#trgal')) $('#trgal').onclick = () => { if (window.OCR && moteurOcrPret()) OCR.gallery(); };
-  // Photo prise pendant que la page était rechargée (Android a fermé l'app derrière l'appareil photo).
-  if (window.OCR && OCR.prete && OCR.prete()) setTimeout(() => onOCRImage(true));
-  // Dictionnaire (2.0.36) : mot sélectionné dans le texte, ou mot touché dans la traduction.
-  const q = $('#trq'), mot = $('#trmot');
-  if (q && mot) {
-    const sel = () => {
-      const m = q.value.slice(q.selectionStart, q.selectionEnd).trim();
-      const ok = m.length >= 2 && m.length <= 40 && /^\p{L}[\p{L}'’ -]*$/u.test(m);
-      mot.hidden = !ok;
-      if (ok) mot.querySelector('span').textContent = m;
-    };
-    ['select', 'selectionchange', 'keyup', 'pointerup'].forEach(ev => q.addEventListener(ev, sel));
-    mot.onclick = () => dicoFenetre(mot.querySelector('span').textContent, tradDe);
-    $('#trout').onclick = e => { if (e.target.classList.contains('dico-m')) dicoFenetre(e.target.textContent, tradVers); };
-  }
-  if ($('#trgo')) $('#trgo').onclick = async () => {
-    tradTexte = $('#trq').value.trim();
-    if (!tradTexte) return;
-    const out = $('#trout'), go = $('#trgo');
-    go.disabled = true; out.textContent = t('Préparation…');
-    const t0 = Date.now();
-    try {
-      const m = await tradCharge();
-      for (const [x, y] of etapes) await tradModele(m, x, y);
-      out.textContent = t('Traduction…');
-      const [r] = await m.appel('translate', { models: etapes.map(([x, y]) => ({ from: x, to: y })), texts: [{ text: tradTexte, html: false }] });
-      out.innerHTML = dicoMotsHtml(r.target.text);
-      out.dataset.temps = `${((Date.now() - t0) / 1000).toFixed(1)} s`;
-    } catch (err) {
-      out.textContent = t('Échec de la traduction : {erreur}', { erreur: err.message });
-    }
-    go.disabled = false;
-  };
-}
-
 // Synchronisation, ligne « Langues » : la vérification est commune avec les cartes (Cartes.verifier → onCartesVerif).
 const tradAny = () => { try { return Object.keys(carteEtat().fichiers).some(carteLangue); } catch { return false; } };
 function tradSync() {
   if (!window.Cartes) return refreshMark('langues', false, t('Indisponible'));
   if (!tradAny()) return refreshMark('langues', true, t('Aucune langue'));
-  if (!carteAny()) carteAuto = refreshAuto;
+  if (!carteAny()) carteAutoSet(refreshAuto);
   if (!carteAny()) Cartes.verifier(); // sinon la ligne Cartes vient de lancer la vérification
 }

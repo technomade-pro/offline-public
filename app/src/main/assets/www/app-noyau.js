@@ -82,6 +82,8 @@ const store = {
     try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; }
   },
   set(k, v) {
+    // Import à terminer : une saisie serait remplacée à la reprise, elle est donc refusée et signalée.
+    if (window.importAttente && !BACKUP_SKIP.test(k)) { if (BACKUP_USER.includes(k)) toast(t('Import à terminer : rien n’est enregistré')); return; }
     try { localStorage.setItem(k, JSON.stringify(v)); } catch {}
   },
 };
@@ -473,3 +475,55 @@ function getBacklinks() {
   return backlinks;
 }
 
+// ----- Dates locales -----
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const fromYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const dayLabel = s => {
+  const auj = ymd(new Date()), dem = ymd(new Date(Date.now() + DAY));
+  return s === auj ? t('Aujourd\'hui') : s === dem ? t('Demain') : fromYmd(s).toLocaleDateString(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });
+};
+// Bouton de suppression en deux appuis (pas de boîte système dans la WebView).
+function armDelete(b, label, done) {
+  b.onclick = e => {
+    e.preventDefault();
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed');
+      const aria = b.getAttribute('aria-label');
+      b.textContent = t('Confirmer');
+      b.setAttribute('aria-label', t('Confirmer la suppression'));
+      setTimeout(() => { if (b.isConnected) { b.classList.remove('armed'); b.innerHTML = label; if (aria) b.setAttribute('aria-label', aria); } }, 4000);
+      return;
+    }
+    done();
+  };
+}
+
+// ----- Stock : lecture des lots et rappels, sans le module stock.js -----
+const STOCK_AVANT = 7;
+const stockLots = () => store.get('stock', []);
+const stockFmt = d => fromYmd(d).toLocaleDateString(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
+function stockReminders() {
+  if (!toolVu(['#/stock'])) return [];
+  const jours = {};
+  stockLots().filter(l => l.dlc).forEach(l => (jours[l.dlc] = jours[l.dlc] || []).push(l.nom));
+  return Object.entries(jours).map(([d, noms]) => ({
+    id: 'stock-' + d, at: fromYmd(d).getTime() - STOCK_AVANT * DAY + 9 * 3600e3,
+    title: t('Stock'), text: t('Avant le {date} : {noms}', { date: stockFmt(d), noms: noms.join(', ') }),
+  }));
+}
+
+// ----- Tâches, événements et rappels : lus aussi hors du carnet (accueil, stock, plan familial, démarrage) -----
+const todos = () => store.get('todos', []);
+const events = () => store.get('events', []);
+// Rappels programmés par ReminderReceiver (Android), qui garde la dernière liste reçue.
+function syncReminders() {
+  // Import à terminer : les rappels déjà programmés sont gardés.
+  if (!window.Rappels || window.importAttente) return;
+  const now = Date.now();
+  const list = [...events().filter(e => e.time && e.rem !== '').map(e => {
+    const [y, mo, d] = e.date.split('-').map(Number), [h, mi] = e.time.split(':').map(Number);
+    const at = new Date(y, mo - 1, d, h, mi).getTime() - (+(e.rem ?? 0)) * 60000;
+    return { id: e.id, at, title: e.title, text: t('{jour} à {heure}', { jour: dayLabel(e.date), heure: e.time }) };
+  }), ...stockReminders()].filter(r => r.at > now);
+  Rappels.set(JSON.stringify(list.concat(pfRappels(now))));
+}
