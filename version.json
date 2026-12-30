@@ -1,7 +1,7 @@
 {
-  "versionCode": 169,
-  "versionName": "2.61\n\nChargement des pages plus sûr, toujours sans Internet\nPremière ouverture parfois un peu plus longue : Offline range vos données (notes, stock, points, réglages) à leur nouvel emplacement\nRien d'autre ne change à l'écran\nSauvegarde : pensez à exporter vos données de temps en temps",
-  "version": "2.61",
-  "notes": "Chargement des pages plus sûr, toujours sans Internet\nPremière ouverture parfois un peu plus longue : Offline range vos données (notes, stock, points, réglages) à leur nouvel emplacement\nRien d'autre ne change à l'écran\nSauvegarde : pensez à exporter vos données de temps en temps",
-  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.61/offline-2.61.apk"
+  "versionCode": 176,
+  "versionName": "2.62\n\nImport plus sûr : la sauvegarde est vérifiée avant de remplacer vos données, un import interrompu se termine à la réouverture\nSaisies conservées : texte du stock, des tâches et du calendrier retrouvé si vous quittez avant d'enregistrer\nMétéo plus sûre : une réponse incomplète n'efface plus la bonne prévision et n'empêche plus une alerte d'orage\nIcônes : nouvel anneau\nTraduction hors ligne : message clair si le téléphone est trop ancien\nCode mieux séparé, vos données ne changent pas",
+  "version": "2.62",
+  "notes": "Import plus sûr : la sauvegarde est vérifiée avant de remplacer vos données, un import interrompu se termine à la réouverture\nSaisies conservées : texte du stock, des tâches et du calendrier retrouvé si vous quittez avant d'enregistrer\nMétéo plus sûre : une réponse incomplète n'efface plus la bonne prévision et n'empêche plus une alerte d'orage\nIcônes : nouvel anneau\nTraduction hors ligne : message clair si le téléphone est trop ancien\nCode mieux séparé, vos données ne changent pas",
+  "apk": "https://github.com/technomade-pro/offline-public/releases/download/v2.62/offline-2.62.apk"
 }
